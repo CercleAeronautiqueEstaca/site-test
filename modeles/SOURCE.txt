@@ -1,0 +1,9 @@
+jetson-one.glb
+Tire de jetson-one-flying-sports-car.zip (fichier fourni par le CAE), auteur indique dans le fichier : VTX
+Licence : A VERIFIER sur la page de telechargement avant mise en ligne (credit parfois obligatoire)
+Modifie : geometrie allegee (10,8 Mo -> 2,3 Mo), matieres refaites dans evtol.js, moteurs et helices du dessous ajoutes, logo Jetson remplace par celui du CAE
+
+spitfire.glb
+"Supermarine Spitfire Mk.IIa" par barking_dogo, https://sketchfab.com/3d-models/supermarine-spitfire-mkiia-a49be5ab6d624e75b55231948a31b1b3
+Licence : CC BY 4.0, credit obligatoire (il est en bas de la page d'accueil, ne pas le retirer)
+Modifie : train d'atterrissage retire, pieces fusionnees, textures en webp (archives/allege-spitfire.py), verriere et flou d'helice refaits dans spitfire.js

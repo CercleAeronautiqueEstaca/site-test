@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/icone.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icone.png">
+<title>Événements du CAE</title>
+<meta name="description" content="Conférences, visites, voyages et soirées du Cercle Aéronautique de l’ESTACA.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Cercle Aéronautique de l’ESTACA"><meta property="og:image" content="https://cercleaero.estaca.eu/site-test/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="projet.css?v=23ca76c6">
+<link rel="stylesheet" href="commun.css?v=b99ae994">
+<link rel="stylesheet" href="evenements.css?v=3c20a185">
+</head>
+<body class="event">
+
+<header class="hall">
+  <nav><a href="index.html"><img src="img/logo-blanc.png" alt="CAE, retour à l’accueil"></a>
+    <ul><li><a href="index.html">Accueil</a></li><li><a href="evenements.html" aria-current="page">Événements</a></li><li><a href="sport.html">Sport</a></li><li><a href="index.html#projets">Projets</a></li><li><a href="#contact">Contact</a></li><li><a class="adherer" href="index.html#embarquer">Adhérer</a></li></ul></nav>
+  <h1 data-m="m1">Événements</h1>
+  <div class="panneau">
+    <div class="entete" aria-hidden="true"><span>Date</span><span>Événement</span><span>Type</span><span>Statut</span></div>
+    <ul id="tableau" aria-label="Prochains et derniers événements"></ul>
+  </div>
+</header>
+
+<main data-liste="">
+  <section data-m="m2" aria-labelledby="t-venir">
+    <h2 data-m="m3" id="t-venir">À venir</h2>
+    <div id="venir" data-collection="evenements.aVenir"></div>
+  </section>
+
+  <section data-m="m4" aria-labelledby="t-passes" class="carnet">
+    <div class="tete"><h2 data-m="m5" id="t-passes">Déjà passés</h2>
+      <div class="filtres" role="group" aria-label="Filtrer par type d’événement"></div></div>
+    <div id="passes" data-collection="evenements.passes"></div>
+    <noscript><p>Activez JavaScript pour voir la liste des événements.</p></noscript>
+  </section>
+</main>
+
+<footer data-m="m6" id="contact">Une idée de conférence ou de visite ? Écrivez au pôle Événements.<br><a href="mailto:cercleaero@estaca.eu">cercleaero@estaca.eu</a></footer>
+
+<script src="commun.js?v=733c09c8"></script>
+<script src="evenements.js?v=55f8add0"></script>
+</body>
+</html>

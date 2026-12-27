@@ -1,0 +1,70 @@
+{
+ "partenaires": [
+  {
+   "nom": "ESTACA",
+   "logo": "img/estaca_logo.png",
+   "lien": "https://www.estaca.fr"
+  },
+  {
+   "nom": "Groupe ISAE",
+   "logo": "img/accueil/p-isae.webp",
+   "lien": "https://www.groupe-isae.fr"
+  },
+  {
+   "nom": "Safran",
+   "logo": "img/accueil/p-safran.webp",
+   "lien": "https://www.safran-group.com/fr/societes/safran-landing-systems"
+  },
+  {
+   "nom": "Thales",
+   "logo": "img/Thales-Logo.png",
+   "lien": "https://www.thalesgroup.com/fr"
+  },
+  {
+   "nom": "agap2",
+   "logo": "img/Agap2_logo.png",
+   "lien": "https://www.agap2.fr"
+  },
+  {
+   "nom": "Aéroclub du Val de Seine",
+   "logo": "img/ACVS.png",
+   "lien": "https://www.acvs.fr"
+  },
+  {
+   "nom": "AISLER",
+   "logo": "img/AISLER.png",
+   "lien": "https://aisler.net"
+  },
+  {
+   "nom": "norelem",
+   "logo": "img/Norelem.png",
+   "lien": "https://www.norelem.fr/fr/"
+  },
+  {
+   "nom": "Alu Steel France",
+   "logo": "img/alusteelfrance.png",
+   "fond": "#12305c",
+   "lien": "https://www.alusteelfrance.fr"
+  },
+  {
+   "nom": "Crous de Versailles",
+   "logo": "img/CrousVersailles.png",
+   "lien": "https://www.crous-versailles.fr"
+  },
+  {
+   "nom": "AFMAé",
+   "logo": "img/afmae.png",
+   "lien": "https://www.afmae.fr"
+  },
+  {
+   "nom": "Aéroclub des Alcyons",
+   "logo": "img/LogoAlcyons400.png",
+   "lien": "https://www.alcyons.com"
+  },
+  {
+   "nom": "Aéroclub C. G. Jousse",
+   "logo": "img/accueil/p-jousse.webp",
+   "lien": "https://www.aeroclub-jousse.fr"
+  }
+ ]
+}

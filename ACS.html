@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/icone.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icone.png">
+<title>Airbus Cockpit System</title>
+<meta name="description" content="L’Airbus Cockpit System : un cockpit d’A320 à l’échelle 1:1, conçu et construit par les étudiants du Cercle Aéronautique de l’ESTACA.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Cercle Aéronautique de l’ESTACA"><meta property="og:image" content="https://cercleaero.estaca.eu/site-test/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="projet.css?v=23ca76c6">
+<link rel="stylesheet" href="acs.css?v=79f3a3c4">
+</head>
+<body class="acs">
+
+<section class="scene">
+  <h1 class="sr">Airbus Cockpit System (ACS), simulateur d'A320</h1>
+  <div id="photo" role="img" aria-label="Poste de pilotage d'un Airbus de nuit, au-dessus des nuages, balayé par une lumière">
+    <canvas id="ciel" width="1600" height="1080"></canvas><img class="ombre" src="img/acs_poste_ombre.webp?v=dc8ae7fd" alt=""><img class="lampe" src="img/acs_poste_lampe.webp?v=ecd325a4" alt=""><i class="halo"></i>
+    <b data-m="m1" class="titre">ACS</b><b data-m="m2" class="titre droite">A320</b>
+  </div>
+  <nav><a href="index.html"><img src="img/logo-blanc.png" alt="CAE, retour à l'accueil"></a>
+    <ul><li><a href="index.html">Accueil</a></li><li><a href="evenements.html">Événements</a></li><li><a href="sport.html">Sport</a></li><li><a href="index.html#projets" aria-current="page">Projets</a></li><li><a href="#contact">Contact</a></li><li><a class="adherer" href="index.html#embarquer">Adhérer</a></li></ul></nav>
+</section>
+
+<main>
+  <div class="choix" role="tablist" aria-label="Contenu du projet">
+    <button role="tab" id="t-histoire" aria-controls="histoire" aria-selected="true">Histoire</button>
+    <button role="tab" id="t-avancees" aria-controls="avancees" aria-selected="false">Avancées</button>
+  </div>
+
+  <section id="histoire" role="tabpanel" aria-labelledby="t-histoire">
+    <h2 data-m="m3">L'objet du projet</h2>
+    <p data-m="m4" class="chapo">L'Airbus Cockpit System est un projet étudiant : recréer un cockpit d'Airbus A320 entièrement fonctionnel, à l'échelle 1:1. Les étudiants le conçoivent et le construisent eux-mêmes.</p>
+    <p data-m="m5" class="chapo">Le simulateur sert à se former, à faire découvrir l'aviation et à expérimenter. Futurs ingénieurs et passionnés y explorent les systèmes d'un avion de ligne dans un environnement fidèle à la réalité.</p>
+    <div data-liste="Ajouter une carte" class="trio">
+      <article data-m="m6"><img data-m="m7" src="img/acs_27.jpg" alt="Structure du cockpit"><h3 data-m="m8">Structure</h3><p data-m="m9">La coque du cockpit, découpée, assemblée et peinte à l'ESTACA.</p></article>
+      <article data-m="m10"><img data-m="m11" src="img/acs_17.jpg" alt="Panneau gravé au laser"><h3 data-m="m12">Électronique</h3><p data-m="m13">Les panneaux gravés au laser, les boutons Korry et les circuits imprimés.</p></article>
+      <article data-m="m14"><img data-m="m15" src="img/acs_11.jpg" alt="Joystick du simulateur"><h3 data-m="m16">Commandes de vol</h3><p data-m="m17">Le joystick, les manettes des gaz et le pédestal.</p></article>
+    </div>
+  </section>
+
+  <section id="avancees" role="tabpanel" aria-labelledby="t-avancees" hidden>
+    <h2 data-m="m18">Ce que nous avons fait</h2>
+    <p data-m="m19" class="chapo">De la première idée en 2019 au cockpit que l'on peut essayer aujourd'hui.</p>
+    <ol data-liste="Ajouter une étape">
+      <li data-m="m20"><span data-m="m21" class="quand">2019</span><div><h3 data-m="m22">Le projet est lancé</h3><p data-m="m23">Un groupe d'étudiants passionnés d'aviation et d'ingénierie crée l'ACS et commence la conception du simulateur A320.</p></div></li>
+      <li data-m="m24"><span data-m="m25" class="quand">2020</span><div><h3 data-m="m26">Les pôles se mettent en place</h3><p data-m="m27">De nouveaux locaux sont aménagés dans la pépinière.</p><p data-m="m28">Le pôle structure découpe et assemble une première partie du cockpit.</p></div><figure><img data-m="m29" src="img/acs_03.jpg" alt="L'atelier du projet" loading="lazy"></figure></li>
+      <li data-m="m30"><span data-m="m31" class="quand">2022</span><div><h3 data-m="m32">Les premiers prototypes</h3><p data-m="m33">Les pôles structure, électronique et instruments avancent ensemble : conception des boutons Korry, gravure laser du MCDU, supports de structure et manettes des gaz.</p></div><figure><img data-m="m34" src="img/acs_04.jpg" alt="Façade du MCDU" loading="lazy"></figure></li>
+      <li data-m="m35"><span data-m="m36" class="quand">2023</span><div><h3 data-m="m37">La CAO de la structure est finalisée</h3><p data-m="m38">La modélisation est terminée. Côté électronique, l'équipe conçoit les MCDU, les manettes des gaz, les panneaux et les boutons.</p></div><figure><img data-m="m39" src="img/acs_05.jpg" alt="CAO du panneau central" loading="lazy"></figure></li>
+      <li data-m="m40"><span data-m="m41" class="quand">2024</span><div><h3 data-m="m42">La structure principale est debout</h3><p data-m="m43">Elle est achevée, peinte et assemblée. Les principaux éléments électroniques et les instruments sont fabriqués puis intégrés.</p><p data-m="m44">Joysticks et manettes des gaz sont conçus, les Korry repensés, et toutes les plaques visibles gravées et découpées au laser.</p><p data-m="m45">Des écrans affichent le paysage grâce à Microsoft Flight Simulator.</p></div><figure><img data-m="m46" src="img/acs_12.jpg" alt="La structure du cockpit" loading="lazy"></figure></li>
+      <li data-m="m47"><span data-m="m48" class="quand">2025</span><div><h3 data-m="m49">Le simulateur vole</h3><p data-m="m50">Le 24 avril, à la soirée du CAE, l'ACS réussit un vol test devant les invités.</p><p data-m="m51">Les commandes de vol principales et les instruments prennent place dans le pédestal. L'équipe fabrique les circuits imprimés et les actionneurs, et le PC est mis à niveau.</p><p data-m="m52">Les caissons central, latéraux et overhead sont développés, avec les racks Overpanel et FrontPanel. La manette des gaz est prototypée et les instruments sont renforcés.</p></div><figure><img data-m="m53" src="img/acs_29.jpg" alt="Le cockpit et ses écrans" loading="lazy"><img data-m="m54" src="img/acs_14.jpg" alt="Prototype de la manette des gaz" loading="lazy"></figure></li>
+      <li data-m="m55"><span data-m="m56" class="quand">2026</span><div><h3 data-m="m57">Les avancées présentées au public</h3><p data-m="m58">Le 22 avril, à la soirée annuelle, l'équipe présente les progrès du simulateur et la suite du projet aux membres, aux anciens et aux partenaires.</p></div><figure><img data-m="m59" src="img/acs_equipe2026.jpg" alt="L'équipe ACS à la soirée 2026" loading="lazy"></figure></li>
+      <li data-m="m60"><span data-m="m61" class="quand">2027</span><div><h3 data-m="m62">L'objectif</h3><p data-m="m63">Finir la structure définitive à mesure que les instruments sont prêts, et achever le simulateur complet.</p></div></li>
+    </ol>
+    <h2 data-m="m64" class="suite">En images</h2>
+    <div data-liste="Ajouter une photo" class="galerie">
+      <button data-m="m65" type="button"><img data-m="m66" src="img/acs_24.jpg" alt="Le simulateur exposé dans le hall de l'ESTACA" loading="lazy"></button>
+      <button data-m="m67" type="button"><img data-m="m68" src="img/acs_23.jpg" alt="Deux membres aux commandes" loading="lazy"></button>
+      <button data-m="m69" type="button"><img data-m="m70" src="img/acs_26.jpg" alt="Le poste de pilotage, écrans allumés" loading="lazy"></button>
+      <button data-m="m71" type="button"><img data-m="m72" src="img/acs_25.jpg" alt="Le siège et la planche de bord" loading="lazy"></button>
+      <button data-m="m73" type="button"><img data-m="m74" src="img/acs_21.jpg" alt="Vol de nuit dans le simulateur" loading="lazy"></button>
+      <button data-m="m75" type="button"><img data-m="m76" src="img/acs_30.jpg" alt="Le simulateur vu de l'extérieur" loading="lazy"></button>
+      <button data-m="m77" type="button"><img data-m="m78" src="img/acs_07.jpg" alt="Les panneaux du pédestal" loading="lazy"></button>
+      <button data-m="m79" type="button"><img data-m="m80" src="img/acs_10.jpg" alt="Assemblage d'un caisson en aluminium" loading="lazy"></button>
+      <button data-m="m81" type="button"><img data-m="m82" src="img/acs_13.jpg" alt="Un module de commande gravé" loading="lazy"></button>
+      <button data-m="m83" type="button"><img data-m="m84" src="img/acs_18.jpg" alt="Une plaque d'aluminium en cours de montage" loading="lazy"></button>
+      <button data-m="m85" type="button"><img data-m="m86" src="img/acs_28.jpg" alt="Le mécanisme du joystick" loading="lazy"></button>
+      <button data-m="m87" type="button"><img data-m="m88" src="img/acs_15.jpg" alt="Impression 3D d'une pièce" loading="lazy"></button>
+    </div>
+  </section>
+</main>
+<nav class="autres" aria-label="Autres projets"><span data-m="m89">Nos autres projets</span><a data-m="m90" href="Heritage.html">Héritage 1876</a><a data-m="m91" href="evtol.html">eVTOL</a></nav>
+<section class="sponsors" id="sponsors" hidden>
+  <h2 data-m="m92">Nos partenaires</h2>
+  <ul data-collection="partenaires.partenaires"></ul>
+</section>
+<footer data-m="m94" id="contact">Airbus Cockpit System, un projet du Cercle Aéronautique de l'ESTACA.<br><a href="mailto:cercleaero@estaca.eu">cercleaero@estaca.eu</a></footer>
+
+<script src="projet.js?v=4468fc7f"></script>
+<script src="acs-ciel.js?v=89143da7"></script>
+<script src="acs-lumiere.js?v=4dd99f0d"></script>
+</body>
+</html>

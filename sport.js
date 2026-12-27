@@ -1,0 +1,47 @@
+// Page Sport : les activités viennent de data/sport.json, le Rafale de img/sp/rafale.mp4 (source et licence : img/sp/SOURCE.txt).
+fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).then(({activites})=>{
+  for(const [a,n] of visibles(activites)){
+    const l=el('a','',a.titre);l.href='#'+a.id;l.append(el('span','',a.court));$('.activites').append(l);
+    const s=el('section','activite'),h=el('h2','',a.titre),i=el('img'),c=el('div','corps'),g=el('div'),d=el('div'),dl=el('dl');
+    s.id=a.id;s.dataset.fiche='sport.activites.'+n;h.id='t-'+a.id;s.setAttribute('aria-labelledby',h.id);if(a.photo)i.src=photoDe('img/sp/',a.photo);i.alt=a.alt||'';i.loading='lazy';
+    g.append(...a.texte.map(t=>el('p','',t)));if(a.photos?.length)g.append(vignettes(a,'img/sp/'));
+    // la date réglée dans la fiche remplace la ligne « Prochaine… »
+    const faits=(a.faits||[]).map(([k,v])=>[k,a.debut&&/^prochaine/i.test(k)?(a.debut<iso(new Date())?'À préciser':long(a.debut)):v]);
+    if(a.debut&&!faits.some(([k])=>/^prochaine/i.test(k)))faits.unshift(['Prochaine date',long(a.debut)]);
+    for(const [k,v] of faits)dl.append(el('dt','',k),el('dd','',v));d.append(dl);
+    const mot=a.bouton||'S’inscrire';
+    if(a.inscription){const semaine='jourSemaine' in a,x={...a,mot:'Activité',debut:semaine?'':a.debut,jours:semaine?joursOuverts(a.jourSemaine,a.sansSeance):null};
+      if(!semaine&&a.inscription==='formulaire'&&/\d/.test(a.places??'')){const p=el('dd'),maj=()=>p.textContent=motPlaces(x);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
+      d.append(porte(x,mot));}
+    c.append(g,d);s.append(h,...(a.photo?[i]:[]),c);
+    if(visibles(a.editions).length){s.append(el('h3','','Déjà passés'),...visibles(a.editions).map(([e,k])=>ligneCarnet(e,'img/sp/','',`sport.activites.${n}.editions.${k}`)));}
+    $('#liste').append(s);}
+  suivreAncre();
+}).catch(e=>{console.error(e);$('#liste').append(el('p','','Les activités ne se sont pas chargées. Rechargez la page.'));});
+
+// ---------- Le Rafale ----------
+// Vraie vidéo de l'avion, verrouillée au centre de l'image. Chaque image contient l'avion en haut et sa transparence en bas : la carte graphique recompose les deux.
+// Les nuages défilent derrière et devant lui. Sans vidéo (vieux navigateur, animations réduites), la photo fixe reste affichée.
+(()=>{
+  const avion=$('#rafale'),toile=$('#rafale canvas'),scene=$('.ciel'),petit=matchMedia('(max-width:800px)').matches;
+  if(calme)return;
+  const {film,image}=Ciel.avion(toile,petit?'img/sp/rafale-p.mp4?v=d3e6b4d8':'img/sp/rafale.mp4?v=1d89d53b',petit?{l:960,h:448,clair:true}:{l:1600,h:752,clair:true},()=>avion.classList.add('film'));
+  const nuages=Ciel.nuages([...document.querySelectorAll('.nuages')].map((c,i)=>[c,i]));
+
+  let debut=0,avant=0,suivi=0;
+  function tour(t){
+    requestAnimationFrame(tour);
+    const r=scene.getBoundingClientRect();
+    if(r.bottom<=0){if(!film.paused)film.pause();return;}
+    if(film.paused)film.play().catch(()=>{});
+    if(!$('#rafale img').complete)return;
+    if(!debut)debut=avant=t;
+    const dt=Math.min(100,t-avant);avant=t;image();
+    nuages(t/1000);
+    const part=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));suivi+=(part-suivi)*(1-Math.exp(-dt/120));
+    const u=Math.min(1,(t-debut)/3000),reste=(1-u)**4,d=suivi**1.9,W=innerWidth,s=t/1000,k=W/1440;
+    const x=1.1*W*reste-1.5*W*d+(Math.sin(s*.47)*16+Math.sin(s*.81+1)*7)*k,y=.12*W*reste-.55*W*d+(Math.sin(s*.63)*11+Math.sin(s*1.13+2)*5)*k;
+    avion.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${(5+7*d+4*reste+Math.sin(s*.55+.6)*1.1).toFixed(3)}deg) scale(${(1-.15*reste+.4*d).toFixed(4)})`;
+    avion.style.visibility='visible';}
+  requestAnimationFrame(tour);
+})();

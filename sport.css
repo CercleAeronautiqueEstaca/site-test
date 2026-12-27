@@ -1,0 +1,35 @@
+/* Page Sport : bleu du ciel et orange de visibilité. */
+body.sport{--vif:#ff5a2b;--encre:#0f2233;--nuit:#eef5fa;--texte:#0f2233;--doux:#40566a;--trait:#c4d5e2;--accent:#0f2233;--actif:#0f2233;--sur-actif:#fff;overflow-x:clip}
+/* Le Rafale repart avec le défilement : la scène reste fixe pendant une hauteur d'écran de plus */
+.ciel{height:200vh;background:linear-gradient(#6f9cc4 0,#a9c7de 40%,#eef5fa 100%)}
+.fixe{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.ciel h1{position:absolute;inset:0 0 26vh;display:grid;place-items:center;font:italic 800 min(29vw,62vh)/.8 Archivo,Poppins,sans-serif;font-stretch:125%;letter-spacing:-.05em;color:var(--vif);white-space:nowrap}
+#rafale{position:absolute;left:10%;top:21%;width:min(80vw,146vh);aspect-ratio:1600/752;pointer-events:none;will-change:transform;visibility:hidden}
+#rafale img,#rafale canvas{position:absolute;inset:0;width:100%;height:100%}#rafale canvas,#rafale.film img{visibility:hidden}#rafale.film canvas{visibility:inherit}
+.nuages{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ciel nav:not(.activites){position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px clamp(16px,4vw,56px);font-size:.95rem;font-weight:500}
+.ciel nav img{filter:brightness(0)}
+.activites{position:absolute;z-index:2;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);bottom:clamp(20px,4vh,44px);display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.activites a{border-top:3px solid var(--encre);padding-top:12px;font-weight:600;font-size:1.15rem;line-height:1.3}
+.activites span{display:block;font-weight:400;font-size:.95rem;line-height:1.45;margin-top:4px}
+body.sport .ciel nav a:hover{text-decoration-color:var(--vif);text-decoration-thickness:3px}
+/* Activités : la photo recouvre le bas du titre */
+.activite{scroll-margin-top:30px}
+.activite+.activite{margin-top:clamp(90px,13vw,170px)}
+.activite>h2{font:italic 800 clamp(2.1rem,7.2vw,5.1rem)/1 Archivo,Poppins,sans-serif;font-stretch:125%;letter-spacing:-.045em;color:var(--vif);margin:0 0 -.17em -.03em;position:relative}
+.activite>img{position:relative;display:block;width:100%;aspect-ratio:21/10;object-fit:cover;border-radius:8px;background:#ccdbe6}
+.activite .corps{display:grid;grid-template-columns:1.35fr 1fr;gap:30px 70px;margin-top:34px}
+.activite .corps p{color:var(--doux);max-width:62ch}.activite .corps p+p{margin-top:12px}
+.activite dl{margin-bottom:24px}
+.activite dt{color:var(--doux);font-size:.95rem}.activite dd{font-weight:600;margin-bottom:12px}
+.activite>h3{margin:54px 0 16px;font-size:1.2rem}
+body.sport .vol .couv,body.sport .photos button{background:#ccdbe6}
+@media(max-width:800px){
+  .ciel{height:170vh}
+  .ciel h1{inset:0 0 53vh;font-size:29vw}
+  #rafale{width:102vw;left:-1vw;top:22%}
+  .activites{grid-template-columns:1fr;gap:0}
+  .activites a{border-top:1.5px solid var(--encre);padding:9px 0 10px;font-size:1.05rem}.activites span{font-size:.88rem;margin:0}
+  .activite>img{aspect-ratio:4/3}.activite .corps{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.ciel{height:auto}.fixe{position:relative}#rafale{visibility:visible;transform:rotate(5deg)}}

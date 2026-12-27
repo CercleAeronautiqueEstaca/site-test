@@ -1,0 +1,88 @@
+/* Style commun aux trois projets. Chaque page choisit ses couleurs ici, avec sa classe sur <body>. */
+body.heritage{--nuit:#05172a;--texte:#fff;--doux:#c3d2e8;--trait:rgba(255,255,255,.18);--accent:#ff6a4d;--actif:#fff;--sur-actif:#0c3e74;
+  --decor:radial-gradient(ellipse at 50% 45%,rgba(120,170,235,.28),transparent 62%),linear-gradient(#0c3e74 0%,#0c3e74 45%,#05172a 100%)}
+body.evtol{--nuit:#0b2c20;--texte:#f0f7f1;--doux:#b9d1c3;--trait:rgba(200,240,215,.2);--accent:#8fe0ae;--actif:#c9f2d6;--sur-actif:#0b2c20;
+  --decor:radial-gradient(ellipse at 50% 56%,#6fae8e 0%,#2f7355 42%,#0b2c20 100%)}
+body.acs{--nuit:#070a10;--texte:#f4f1ea;--doux:#b4b9c2;--trait:rgba(255,170,90,.24);--accent:#ff9a3c;--actif:#ff9a3c;--sur-actif:#170c02;--decor:#070a10}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--nuit);color:var(--texte);font-family:Poppins,system-ui,sans-serif;line-height:1.65;overflow-x:hidden}
+h2,h3{font-weight:600;line-height:1.2}
+a{color:inherit}
+.scene{position:relative;height:100vh;height:100svh;min-height:520px;background:var(--decor)}
+.fond{position:absolute;left:0;right:0;top:clamp(84px,12vh,130px);display:grid;place-items:center;pointer-events:none}
+.fond img{width:min(94vw,1500px,150vh);height:auto}
+#vue{position:absolute;inset:0;z-index:1}
+#vue canvas{display:block;cursor:grab;touch-action:pan-y!important}
+#vue canvas:active{cursor:grabbing}
+.scene nav{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px clamp(18px,4vw,56px);font-size:.95rem}
+nav img{width:92px;display:block}
+nav ul{display:flex;gap:clamp(14px,3vw,40px);list-style:none}
+nav a{text-decoration:none} nav a:hover,nav [aria-current]{text-decoration:underline;text-underline-offset:7px}
+/* Adhérer : le seul bouton plein du menu */
+nav ul{align-items:center}
+nav a.adherer{display:block;background:var(--actif);color:var(--sur-actif);font-weight:600;padding:9px 18px;border-radius:6px;white-space:nowrap}
+nav a.adherer:hover{text-decoration:none;box-shadow:0 0 0 2px var(--nuit),0 0 0 4px var(--actif)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#message{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px}
+main{max-width:1100px;margin:0 auto;padding:80px 24px 110px}
+.choix{display:flex;gap:6px;width:max-content;margin:0 auto 64px;padding:6px;border:1px solid var(--trait);border-radius:99px}
+.choix button{font:600 1rem Poppins,sans-serif;color:var(--texte);background:none;border:0;border-radius:99px;padding:11px 30px;cursor:pointer}
+.choix button[aria-selected=true]{background:var(--actif);color:var(--sur-actif)}
+main h2{font-size:clamp(1.8rem,4vw,2.8rem);margin-bottom:18px}
+.chapo{max-width:62ch;color:var(--doux)}
+ol{list-style:none;margin-top:52px}
+ol li{display:grid;grid-template-columns:150px 1fr 1fr;gap:34px;padding:42px 0;border-top:1px solid var(--trait)}
+.quand{font-weight:700;font-size:1.5rem;color:var(--accent)}
+h3{font-size:1.35rem;margin-bottom:8px}
+ol li p{color:var(--doux)}
+figure img{width:100%;display:block;border-radius:12px;background:#fff}
+figure img+img{margin-top:12px}
+figcaption{font-size:.82rem;color:var(--doux);margin-top:8px}
+[hidden]{display:none!important}
+.sponsors{background:#fff;color:#0c3e74;padding:44px 24px 48px;text-align:center}
+.sponsors h2{font-size:1.25rem;margin-bottom:26px}
+.sponsors ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:22px 56px;max-width:1200px;margin:0 auto}
+.sponsors img{display:block;height:64px;width:auto;max-width:190px;object-fit:contain}
+.sponsors a,.defile a{display:block;border-radius:6px;transition:transform .2s}.sponsors a:hover,.defile a:hover{transform:scale(1.06)}
+.sponsors a:focus-visible,.defile a:focus-visible{outline-color:#0c3e74}
+footer{border-top:1px solid var(--trait);padding:40px 24px;text-align:center;color:var(--doux);font-size:.9rem}
+@media(max-width:800px){ol li{grid-template-columns:1fr;gap:14px} nav{font-size:.84rem!important;gap:12px!important} nav img{width:62px} nav ul{gap:13px} main{padding-top:56px}
+  /* téléphone : logo et Adhérer sur la première ligne, le reste dessous */
+  nav:not(.autres,.activites){flex-wrap:wrap;position:relative}.scene nav:not(.autres){position:absolute}nav:not(.autres,.activites)>ul{width:100%;justify-content:space-between;gap:6px}nav li:has(.adherer){position:absolute;top:18px;right:clamp(16px,4vw,56px)}nav a.adherer{padding:8px 15px}}
+.vide{border:1.5px dashed var(--accent);border-radius:12px;padding:16px 18px;color:var(--doux)}
+.vide.photo{display:grid;place-items:center;min-height:190px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:52px}
+.trio img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;margin-bottom:16px}
+.trio p{color:var(--doux)}
+.autres{max-width:1100px;margin:0 auto;padding:0 24px 90px;display:flex;flex-wrap:wrap;gap:12px 34px;align-items:baseline}
+.autres a{font-weight:600;font-size:1.15rem;text-underline-offset:7px}
+@media(max-width:800px){.trio{grid-template-columns:1fr}}
+body.acs .scene::before{content:'';position:absolute;z-index:2;top:0;left:0;right:0;height:110px;background:linear-gradient(rgba(5,7,12,.85),transparent);pointer-events:none}
+.sponsors img.sombre{box-sizing:border-box;padding:0 16px;border-radius:8px}
+.chapo+.chapo,ol li p+p{margin-top:12px}
+main h2.suite{margin-top:70px;font-size:clamp(1.5rem,3vw,2.1rem)}
+.sponsors h2+p{margin:-16px auto 28px;max-width:60ch}
+.frise{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:26px 20px;margin-top:30px}
+.frise img{aspect-ratio:4/3;object-fit:cover}
+.frise figcaption{font-size:.92rem;line-height:1.5}
+.frise b{display:block;font-size:1.3rem;color:var(--accent)}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:30px}
+.galerie button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden}
+.galerie img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .3s}
+.galerie button:hover img{transform:scale(1.04)}
+.agrandi{margin:auto;padding:0;border:0;background:none;color:#fff;max-width:94vw;max-height:94vh;text-align:center}
+.agrandi::backdrop{background:rgba(0,0,0,.86)}
+.agrandi img{display:block;max-width:94vw;max-height:84vh;margin:0 auto 10px;border-radius:8px}
+.agrandi button{font:600 1rem Poppins,sans-serif;color:#fff;background:none;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:6px 20px;margin-top:8px;cursor:pointer}
+@media(max-width:800px){.frise,.galerie{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.galerie img{transition:none}}
+.frise img[src*=bleriot]{object-position:30% 12%}
+body.acs ol figure img{aspect-ratio:4/3;object-fit:cover}
+
+/* Mode admin : l'élément masqué disparaît du site, le bouton d'entrée est tout en bas */
+html:not(.cae-admin) [data-masque]{display:none!important}
+.acces{text-align:center;padding:0 24px 26px;font-size:.85rem}
+.acces button{font:inherit;color:var(--doux);background:none;border:0;padding:10px 14px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.acces button:hover{color:var(--texte)}
+body.accueil .acces{background:var(--marine)}body.accueil .acces button{color:#a9bdd6}body.accueil .acces button:hover{color:#fff}

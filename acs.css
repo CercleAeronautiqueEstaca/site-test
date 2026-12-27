@@ -1,0 +1,16 @@
+/* Accueil ACS : le poste de pilotage dans la pénombre, une lumière le balaie ou suit la souris */
+.scene{background:#000}
+#photo{position:absolute;inset:0;z-index:1;overflow:hidden;touch-action:pan-y;--x:50%;--y:70%;--r:clamp(190px,25vw,460px)}
+#photo{background:url(img/acs_ciel_fixe.webp) 50% 15%/cover}
+#ciel{opacity:0;transition:opacity .6s}
+#ciel.pret{opacity:1}
+#photo img,#ciel{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+#photo .lampe{-webkit-mask-image:radial-gradient(circle var(--r) at var(--x) var(--y),#000 26%,rgba(0,0,0,.66) 56%,transparent);mask-image:radial-gradient(circle var(--r) at var(--x) var(--y),#000 26%,rgba(0,0,0,.66) 56%,transparent)}
+#photo .halo{position:absolute;inset:0;background:radial-gradient(circle var(--r) at var(--x) var(--y),rgba(255,206,150,.16),rgba(255,186,120,.06) 50%,transparent);mix-blend-mode:screen}
+/* Le menu reste lisible devant les inscriptions du plafond */
+body.acs .scene::before{height:150px;background:linear-gradient(rgba(3,4,7,.94) 25%,rgba(3,4,7,.55) 60%,transparent)}
+/* Les titres sont posés dans le ciel. Ils suivent la photo : --l et --h sont sa taille affichée, --o ce qui dépasse en haut */
+#photo{--l:max(100vw,148.24svh,771px);--h:calc(var(--l)*.67458);--o:calc((max(100svh,520px) - var(--h))*.15)}
+.titre{position:absolute;top:calc(var(--o) + var(--h)*.248);left:7%;width:38%;transform:translateY(-50%);text-align:center;font-weight:700;font-size:min(calc(var(--l)*.074),9rem);line-height:1;color:#f2efe8;opacity:.95}
+.titre.droite{left:auto;right:7%}
+@media(max-aspect-ratio:1/1){.titre{left:0;width:46%;font-size:min(14vw,7rem)}.titre.droite{right:0}}

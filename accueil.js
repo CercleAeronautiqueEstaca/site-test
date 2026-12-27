@@ -1,0 +1,48 @@
+// Accueil : récit, choix du projet, réservation du simulateur, partenaires.
+const charge=f=>fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw r.status;return r.json();});
+
+// ---------- Partenaires : data/partenaires.json ----------
+charge('partenaires').then(({partenaires})=>{
+  const bande=$('.defile'),liste=$('ul',bande);
+  for(const [p,n] of visibles(partenaires)){const l=el('li'),i=el('img');l.dataset.fiche='partenaires.partenaires.'+n;i.src=p.logo;i.alt=p.nom;if(p.fond){i.style.background=p.fond;i.className='sombre';}
+    if(p.lien){const a=el('a');a.href=p.lien;a.target='_blank';a.rel='noopener';a.append(i);l.append(a);}else l.append(i);liste.append(l);}
+  const copie=liste.cloneNode(true);copie.setAttribute('aria-hidden','true');for(const a of copie.querySelectorAll('a'))a.tabIndex=-1;bande.append(copie);
+}).catch(e=>console.error(e));
+
+// ---------- Simulateur : mêmes jours et mêmes textes que la page Sport ----------
+charge('sport').then(({activites})=>{
+  const a=activites.find(x=>x.id==='simulateur'),jours=joursOuverts(a.jourSemaine,a.sansSeance);
+  $('#jeudi').textContent=jour(jours[0]).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+  $('#simu').onclick=()=>a.inscription==='formulaire'?embarquer({...a,mot:'Activité',jours}):location.href='sport.html#simulateur';
+}).catch(e=>{console.error(e);$('#simu').onclick=()=>{location.href='sport.html#simulateur';};});
+
+// ---------- Récit : les mots s'allument quand on arrive sur l'histoire ----------
+{const recit=$('.recit'),p=$('p',recit);let mots=[];const coupe=()=>{mots=p.textContent.split(' ').map(m=>el('span','',m));p.replaceChildren(...mots.flatMap(m=>[m,' ']));};coupe();
+ if(!calme){let prevu=0;
+  const avance=()=>{prevu=0;const d=Math.min(1,Math.max(0,(innerHeight*.92-recit.getBoundingClientRect().top)/(innerHeight*.6)))*(mots.length+5);
+    mots.forEach((m,i)=>m.style.opacity=.13+.87*Math.min(1,Math.max(0,(d-i)/4)));};
+  const demande=()=>{prevu||=requestAnimationFrame(avance);};p.addEventListener('cae:texte',()=>{coupe();demande();});addEventListener('scroll',demande,{passive:true});addEventListener('resize',demande);avance();}}
+
+// ---------- Projets : data/projets.json ; on en choisit un, son plan s'affiche ----------
+charge('projets').then(({projets})=>{
+  const onglets=[],liste=$('.atelier .liste'),vitrine=$('.vitrine');
+  for(const [p,n] of visibles(projets)){
+    const o=el('button'),e=el('img'),a=el('article'),i=el('img'),d=el('div');o.type='button';
+    o.setAttribute('role','tab');o.id='c-'+p.id;o.setAttribute('aria-controls','p-'+p.id);a.setAttribute('role','tabpanel');a.id='p-'+p.id;a.setAttribute('aria-labelledby',o.id);
+    o.dataset.fiche=a.dataset.fiche='projets.projets.'+n;for(const x of [o,a])x.style.setProperty('--monde',p.couleur||'#12305c');
+    if(p.ecusson){e.src=p.ecusson;e.alt='';o.append(e);}else o.append(el('i'));o.append(el('b','',p.nom));
+    d.append(el('p','',p.texte));if(p.page){const l=el('a','bouton','Voir le projet');l.href=p.page;l.setAttribute('aria-label','Voir le projet '+p.nom);d.append(l);}
+    if(p.plan){i.src=p.plan;i.alt=p.alt||'';a.append(i);}a.append(d);liste.append(o);vitrine.append(a);onglets.push(o);}
+  const choisit=o=>onglets.forEach(x=>{const oui=x===o;x.setAttribute('aria-selected',oui);x.tabIndex=oui?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!oui;});
+  onglets.forEach((o,i)=>{o.onclick=()=>choisit(o);o.onkeydown=e=>{const pas={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!pas)return;e.preventDefault();const s=onglets[(i+pas+onglets.length)%onglets.length];choisit(s);s.focus();};});
+  choisit(onglets[0]);
+}).catch(e=>console.error(e));
+
+// ---------- Arrivée depuis une autre page (Adhérer, Projets) : on se place au bon endroit, et on y reste pendant que la page se remplit ----------
+if(location.hash.length>1){
+  const vise=document.getElementById(location.hash.slice(1));let suivi=!!vise;const stop=()=>{suivi=false;};
+  for(const e of ['wheel','touchstart','keydown','pointerdown'])addEventListener(e,stop,{once:true,passive:true});
+  // on ne bouge que si la cible s'est déplacée, pour ne jamais lutter contre la personne qui défile
+  let avant=null;const place=()=>{const y=Math.round(vise.getBoundingClientRect().top+scrollY);if(suivi&&y!==avant){avant=y;vise.scrollIntoView({behavior:'instant'});}};
+  place();const tic=setInterval(place,150);addEventListener('load',()=>setTimeout(()=>{place();clearInterval(tic);},3000));
+}

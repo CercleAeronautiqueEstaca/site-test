@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/icone.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icone.png">
+<title>Héritage 1876</title>
+<meta name="description" content="Héritage 1876 : les étudiants du Cercle Aéronautique de l’ESTACA font renaître l’aéroplane imaginé par Alphonse Pénaud et Paul Gauchot.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Cercle Aéronautique de l’ESTACA"><meta property="og:image" content="https://cercleaero.estaca.eu/site-test/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="projet.css?v=23ca76c6">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body class="heritage">
+
+<section class="scene">
+  <div class="fond"><img src="img/h_titre.svg" alt=""></div>
+  <h1 class="sr">Héritage 1876</h1>
+  <div id="vue" role="img" aria-label="Modèle 3D de l'aéroplane de Pénaud et Gauchot"><p id="message">Chargement de l'aéroplane…</p></div>
+  <nav><a href="index.html"><img src="img/logo-blanc.png" alt="CAE, retour à l'accueil"></a>
+    <ul><li><a href="index.html">Accueil</a></li><li><a href="evenements.html">Événements</a></li><li><a href="sport.html">Sport</a></li><li><a href="index.html#projets" aria-current="page">Projets</a></li><li><a href="#contact">Contact</a></li><li><a class="adherer" href="index.html#embarquer">Adhérer</a></li></ul></nav>
+</section>
+
+<main>
+  <div class="choix" role="tablist" aria-label="Contenu du projet">
+    <button role="tab" id="t-histoire" aria-controls="histoire" aria-selected="true">Histoire</button>
+    <button role="tab" id="t-avancees" aria-controls="avancees" aria-selected="false">Avancées</button>
+  </div>
+
+  <section id="histoire" role="tabpanel" aria-labelledby="t-histoire">
+    <h2 data-m="m1">L'objet du projet</h2>
+    <p data-m="m2" class="chapo">En 1876, Alphonse Pénaud et Paul Gauchot imaginent un aéroplane qui ne verra jamais le jour. Les étudiants du Cercle Aéronautique relèvent le défi de le faire renaître, avec les outils d'aujourd'hui et l'ambition de l'époque.</p>
+    <p data-m="m3" class="chapo">L'idée vient de l'association <a href="https://amvsqy.fr/wp/" target="_blank" rel="noopener">Les Amis du Musée de la Ville de Saint-Quentin-en-Yvelines</a>.</p>
+    <ol data-liste="Ajouter une étape">
+      <li data-m="m4"><span data-m="m5" class="quand">1871</span><div><h3 data-m="m6">Le Planophore</h3><p data-m="m7">Pénaud fait voler un petit modèle à hélice, l'un des premiers du genre. Il étudie aussi la portance et la stabilité des appareils.</p></div>
+        <figure><img data-m="m8" src="img/h_plano.jpg" alt="Le Planophore d'Alphonse Pénaud"><figcaption data-m="m9">Le Planophore</figcaption></figure></li>
+      <li data-m="m10"><span data-m="m11" class="quand">1876</span><div><h3 data-m="m12">L'aéroplane</h3><p data-m="m13">Pénaud s'associe à Paul Gauchot (1855-1900), un ingénieur qui travaille sur l'aérodynamique et la propulsion.</p><p data-m="m14">Leur brevet décrit une grande aile elliptique tendue de soie vernie, deux hélices, un poste de pilotage vitré et un train escamotable. L'appareil devait emporter deux personnes.</p></div>
+        <figure><img data-m="m15" src="img/h_vue.jpg" alt="L'aéroplane de 1876 vu de dessus et de face" loading="lazy"><figcaption data-m="m16">L'aéroplane imaginé en 1876</figcaption></figure></li>
+      <li data-m="m17"><span data-m="m18" class="quand">1880</span><div><h3 data-m="m19">Un projet inachevé</h3><p data-m="m20">Pénaud meurt à 30 ans et son aéroplane reste sur le papier. Ses travaux inspirent pourtant de nombreux ingénieurs, et on le considère souvent comme l'un des précurseurs de l'aviation moderne.</p></div>
+        <figure><img data-m="m21" src="img/h_penaud.jpg" alt="Portrait d'Alphonse Pénaud" style="max-width:240px"><figcaption data-m="m22">Alphonse Pénaud (1850-1880)</figcaption></figure></li>
+    </ol>
+    <h2 data-m="m23" class="suite">Après lui, l'aviation décolle</h2>
+    <div data-liste="Ajouter une date" class="frise">
+      <figure data-m="m24"><img data-m="m25" src="img/h_eole.jpg" alt="Gravure de l'Éole de Clément Ader" loading="lazy"><figcaption data-m="m26"><b>1890</b>Premier vol motorisé de l'Éole, par Clément Ader.</figcaption></figure>
+      <figure data-m="m27"><img data-m="m28" src="img/h_wright.jpg" alt="Le Flyer des frères Wright" loading="lazy"><figcaption data-m="m29"><b>1903</b>Premier vol contrôlé des frères Wright.</figcaption></figure>
+      <figure data-m="m30"><img data-m="m31" src="img/h_santos.jpg" alt="Le 14-bis de Santos-Dumont" loading="lazy"><figcaption data-m="m32"><b>1906</b>Premier vol public de Santos-Dumont.</figcaption></figure>
+      <figure data-m="m33"><img data-m="m34" src="img/h_bleriot.jpg" alt="L'avion de Blériot au-dessus de la Manche" loading="lazy"><figcaption data-m="m35"><b>1909</b>Louis Blériot traverse la Manche.</figcaption></figure>
+      <figure data-m="m36"><img data-m="m37" src="img/h_garros.jpg" alt="Portrait de Roland Garros" loading="lazy"><figcaption data-m="m38"><b>1913</b>Roland Garros traverse la Méditerranée.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="avancees" role="tabpanel" aria-labelledby="t-avancees" hidden>
+    <h2 data-m="m39">Ce que nous avons fait</h2>
+    <p data-m="m40" class="chapo">Le projet est en phase d'étude technique approfondie : traduire le rêve de Pénaud en un avion viable, sûr et fidèle à l'original.</p>
+    <p data-m="m41" class="chapo">L'équipe avance chaque semaine comme un vrai bureau d'étude : faisabilité, modélisation, calculs, itérations et revues de conception.</p>
+    <ol data-liste="Ajouter une étape">
+      <li data-m="m42"><span data-m="m43" class="quand">Fait</span><div><h3 data-m="m44">Poser les bases</h3><p data-m="m45">Définir les objectifs du projet et comprendre l'aéroplane d'origine à partir du plan de 1876.</p></div><figure><img data-m="m46" src="img/h_brevet.jpg" alt="Plan de l'aéroplane issu du brevet de 1876" loading="lazy"></figure></li>
+      <li data-m="m47"><span data-m="m48" class="quand">En cours</span><div><h3 data-m="m49">Comprendre le comportement en vol</h3><p data-m="m50">Avant de construire, il faut s'assurer que l'appareil volera de façon stable et prévisible : assez de portance, un bon équilibre et des commandes qui répondent bien.</p><p data-m="m51">Les simulations permettent déjà d'ajuster la forme et la position des ailes, sans attendre les essais réels.</p></div><figure><img data-m="m52" src="img/h_cfd.jpg" alt="Simulation de l'écoulement autour du profil d'aile" loading="lazy"><img data-m="m53" src="img/h_profil.jpg" alt="CAO d'une nervure de l'aile" loading="lazy"></figure></li>
+      <li data-m="m54"><span data-m="m55" class="quand">En cours</span><div><h3 data-m="m56">Modéliser la structure</h3><p data-m="m57">Fuselage, longerons et nervures sont dessinés en CAO.</p></div><figure><img data-m="m58" src="img/h_cao.jpg" alt="CAO de la structure" loading="lazy"><img data-m="m59" src="img/h_cote.jpg" alt="CAO de la structure vue de côté" loading="lazy"><img data-m="m60" src="img/h_ailes.jpg" alt="CAO des longerons et nervures" loading="lazy"></figure></li>
+      <li data-m="m61"><span data-m="m62" class="quand">En cours</span><div><h3 data-m="m63">Calculer la résistance</h3><p data-m="m64">Les premières études servent à dimensionner les longerons et les jonctions critiques, et à anticiper les efforts subis en vol. Le choix des matériaux est en cours.</p></div><figure><img data-m="m65" src="img/h_rdm.jpg" alt="Calcul de résistance d'un longeron" loading="lazy"></figure></li>
+      <li data-m="m66"><span data-m="m67" class="quand">À venir</span><div><h3 data-m="m68">Construire</h3><p data-m="m69">La fabrication commencera une fois l'étude terminée.</p></div><figure><img data-m="m70" src="img/h_fus.jpg" alt="CAO du fuselage" loading="lazy"></figure></li>
+    </ol>
+  </section>
+</main>
+<nav class="autres" aria-label="Autres projets"><span data-m="m71">Nos autres projets</span><a data-m="m72" href="ACS.html">Airbus Cockpit System</a><a data-m="m73" href="evtol.html">eVTOL</a></nav>
+<section class="sponsors" id="sponsors" hidden>
+  <h2 data-m="m74">Nos partenaires</h2>
+  <ul data-collection="partenaires.partenaires"></ul>
+</section>
+<footer data-m="m75" id="contact">Héritage 1876, un projet du Cercle Aéronautique de l'ESTACA.<br><a href="mailto:cercleaero@estaca.eu">cercleaero@estaca.eu</a></footer>
+
+<script src="projet.js?v=4468fc7f"></script>
+
+<script type="module">
+const boite=document.getElementById('vue'), message=document.getElementById('message');
+try{
+const THREE=await import('three');
+const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+const rendu=new THREE.WebGLRenderer({antialias:true,alpha:true});
+rendu.setPixelRatio(Math.min(devicePixelRatio,2));
+rendu.shadowMap.enabled=true; rendu.shadowMap.type=THREE.PCFShadowMap;
+rendu.toneMapping=THREE.NeutralToneMapping; rendu.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+// Studio : grands panneaux lumineux qui se reflètent dans le vernis et le laiton
+{const st=new THREE.Scene();st.background=new THREE.Color(0x27384f);
+ const panneau=(c,i,w,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);st.add(m);};
+ panneau(0xfff1dc,7,7,3,-5,7,-4);panneau(0xdfeaff,3.5,9,2,6,5,4);panneau(0xffffff,2.5,1.2,6,-8,2,3);panneau(0xffd9b0,1.6,8,2,0,1,-9);panneau(0x8496ad,1.3,20,20,0,-6,0);
+ scene.environment=new THREE.PMREMGenerator(rendu).fromScene(st,.03).texture;}
+scene.environmentIntensity=.75;
+const contre=new THREE.DirectionalLight(0xa9c8ff,.9);contre.position.set(7,3,6);scene.add(contre);
+scene.add(new THREE.HemisphereLight(0xc9dcff,0x5d6f86,.75)); // lumière renvoyée par le sol, pour lire le dessous
+const cam=new THREE.PerspectiveCamera(32,1,.1,100);
+const soleil=new THREE.DirectionalLight(0xfff0d8,2.3);
+soleil.position.set(-5,8,-4); soleil.castShadow=true; soleil.shadow.mapSize.set(4096,4096);soleil.shadow.radius=5;soleil.shadow.normalBias=.035;
+Object.assign(soleil.shadow.camera,{left:-6.5,right:6.5,top:6.5,bottom:-6.5});
+scene.add(soleil);
+
+// Matières dessinées : chacune a sa couleur et son relief
+const hasard=(()=>{let g=1876;return()=>(g=(g*16807)%2147483647)/2147483647;})(); // même aspect à chaque visite
+function matiere(l,h,dessin,serre=false){const faire=()=>{const c=document.createElement('canvas');c.width=l;c.height=h;return c;};
+  const a=faire(),b=faire(),g=a.getContext('2d'),k=b.getContext('2d');k.fillStyle='#808080';k.fillRect(0,0,l,h);dessin(g,k,l,h);
+  const t=c=>{const x=new THREE.CanvasTexture(c);x.anisotropy=16;if(!serre)x.wrapS=x.wrapT=THREE.RepeatWrapping;return x;};
+  const map=t(a);map.colorSpace=THREE.SRGBColorSpace;return{map,bumpMap:t(b)};}
+const trait=(g,c,e,x1,y1,x2,y2)=>{g.strokeStyle=c;g.lineWidth=e;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();};
+function trame(g,l,h,a){const c=document.createElement('canvas');c.width=c.height=256;const k=c.getContext('2d'),d=k.createImageData(256,256);
+  for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4,v=((x>>1)+(y>>1))%2?255:0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=a*255*(.3+.7*hasard());}
+  k.putImageData(d,0,0);g.fillStyle=g.createPattern(c,'repeat');g.fillRect(0,0,l,h);}
+function nuages(g,l,h,n,tons,rmin,rmax){for(let i=0;i<n;i++){const x=hasard()*l,y=hasard()*h,q=rmin+hasard()*(rmax-rmin),d=g.createRadialGradient(x,y,0,x,y,q),c=tons[i%tons.length];d.addColorStop(0,`rgba(${c})`);d.addColorStop(1,`rgba(${c.replace(/[^,]+$/,'0')})`);g.fillStyle=d;g.fillRect(x-q,y-q,2*q,2*q);}}
+
+const DEMI=4.7, NERVURES=33, PAS=DEMI/NERVURES, LISSES=[-1.32,-1.02,-.72,-.42,-.12,.18,.48,.78,1.08,1.34];
+// Soie vernie de l'aile : la charpente se devine par transparence, comme sur le plan
+const soie=matiere(4096,1360,(g,k,l,h)=>{const X=x=>(x+DEMI)/(2*DEMI)*l,Z=z=>(z+1.6)/3.2*h;
+  g.fillStyle='#93261a';g.fillRect(0,0,l,h);
+  for(let i=-NERVURES;i<NERVURES;i+=3){g.fillStyle=`rgba(${hasard()<.5?'70,8,0':'225,80,45'},${hasard()*.13})`;g.fillRect(X(i*PAS),0,3*PAS/(2*DEMI)*l,h);} // lés de soie
+  nuages(g,l,h,130,['70,6,0,.16','235,105,60,.13','120,20,5,.14'],70,380);trame(g,l,h,.06);trame(k,l,h,.12);
+  const ombre=(x1,y1,x2,y2,e)=>{trait(g,'rgba(50,8,2,.07)',e*3.4,x1,y1,x2,y2);trait(g,'rgba(45,8,2,.15)',e*1.7,x1,y1,x2,y2);trait(g,'rgba(35,8,2,.17)',e,x1,y1,x2,y2);};
+  for(const z of LISSES)ombre(0,Z(z),l,Z(z),6);
+  for(const z of [-.72,.48])ombre(0,Z(z),l,Z(z),13); // les deux longerons
+  for(let i=-NERVURES;i<=NERVURES;i++){const x=X(i*PAS);ombre(x,0,x,h,5);
+    trait(g,'rgba(205,75,45,.5)',9,x,0,x,h);trait(k,'#a8a8a8',9,x,0,x,h); // bande cousue sur la nervure
+    for(let y=0;y<h;y+=17){g.fillStyle='rgba(240,200,160,.48)';g.fillRect(x-1.2,y,2.4,7);k.fillStyle='#4a4a4a';k.fillRect(x-1.5,y,3,7);}}
+  // plis de tension autour des attaches et le long du bord d'attaque
+  const pli=(x,y,a,q)=>{for(const [e,o] of [[13,.05],[7,.09],[3,.12]]){for(const [d,c] of [[0,'255,255,255'],[e*.8,'0,0,0']]){k.strokeStyle=`rgba(${c},${o})`;k.lineWidth=e;k.lineCap='round';k.beginPath();k.moveTo(x+Math.cos(a)*14-Math.sin(a)*d,y+Math.sin(a)*14+Math.cos(a)*d);k.quadraticCurveTo(x+Math.cos(a+.12)*q*.5,y+Math.sin(a+.12)*q*.5,x+Math.cos(a)*q,y+Math.sin(a)*q);k.stroke();}}};
+  for(const s of [-1,1])for(const [x,z] of [[2.14,-1.25],[2.74,-.63],[2.44,-.15],[1.84,.41],[3.55,-.6],[.5,-1.23],[.5,.39],[.5,-.4]]){const c=X(s*x),d=Z(z),t=g.createRadialGradient(c,d,0,c,d,70);t.addColorStop(0,'rgba(45,10,2,.5)');t.addColorStop(1,'rgba(45,10,2,0)');g.fillStyle=t;g.fillRect(c-70,d-70,140,140);for(let i=0;i<9;i++)pli(c,d,i*.7+hasard()*.4,60+hasard()*130);}
+  for(let i=0;i<150;i++)pli(hasard()*l,hasard()*h,Math.PI/2+(hasard()-.5)*1.1,50+hasard()*120);
+  // traînées d'huile derrière les hélices, usure près de la coque
+  for(const s of [-1,1])for(let i=0;i<46;i++){const x=X(s*(.96+(hasard()-.5)*.7)),q=200+hasard()*760,t=g.createLinearGradient(0,0,0,q);t.addColorStop(0,'rgba(35,12,4,.13)');t.addColorStop(1,'rgba(35,12,4,0)');g.fillStyle=t;g.fillRect(x,0,3+hasard()*20,q);}
+  for(let i=0;i<900;i++){g.fillStyle=`rgba(40,12,4,${hasard()*.28})`;g.beginPath();g.arc(hasard()*l,hasard()*h,.6+hasard()*2.2,0,7);g.fill();}
+},true);
+// Patine : le brillant n'est jamais uniforme
+const patine=matiere(1024,1024,(g,k,l,h)=>{g.fillStyle='#d2d2d2';g.fillRect(0,0,l,h);nuages(g,l,h,120,['255,255,255,.3','110,110,110,.3'],30,190);for(let i=0;i<260;i++){const x=hasard()*l,y=hasard()*h,a=hasard()*6.3,q=20+hasard()*90;trait(g,`rgba(255,255,255,${hasard()*.3})`,.8,x,y,x+Math.cos(a)*q,y+Math.sin(a)*q);}}).map;patine.colorSpace=THREE.NoColorSpace;
+const vieilli=(clair,sombre)=>matiere(256,256,(g,k,l,h)=>{g.fillStyle=clair;g.fillRect(0,0,l,h);nuages(g,l,h,50,[sombre+',.28','255,240,200,.14'],14,70);}).map;
+const voile=(fond,sombre)=>matiere(512,512,(g,k,l,h)=>{g.fillStyle=fond;g.fillRect(0,0,l,h);nuages(g,l,h,40,[sombre+',.13','255,245,215,.12'],40,170);trame(g,l,h,.07);trame(k,l,h,.2);
+  for(let y=64;y<h;y+=128){trait(g,`rgba(${sombre},.16)`,16,0,y,l,y);trait(g,`rgba(${sombre},.3)`,6,0,y,l,y);}});
+const ocre=voile('#cda24a','105,55,0'), rouge=voile('#93261a','50,6,0');
+function fibres(g,k,l,h,y0,y1,n,clair,sombre){for(let i=0;i<n;i++){const y=y0+hasard()*(y1-y0),x=hasard()*l,w=150+hasard()*400,o=hasard()*4-2,c=hasard()<.55;
+  for(const [q,co] of [[g,`rgba(${c?sombre:clair},${.08+hasard()*.22})`],[k,c?'rgba(70,70,70,.35)':'rgba(170,170,170,.3)']]){q.strokeStyle=co;q.lineWidth=.6+hasard()*1.8;q.beginPath();q.moveTo(x,y);q.bezierCurveTo(x+w*.3,y+o,x+w*.6,y-o,x+w,y+o);q.stroke();}}}
+const frene=matiere(1024,256,(g,k,l,h)=>{g.fillStyle='#a27a4e';g.fillRect(0,0,l,h);fibres(g,k,l,h,0,h,700,'235,190,125','80,38,10');});
+const noyer=matiere(1024,256,(g,k,l,h)=>{g.fillStyle='#6e3c1a';g.fillRect(0,0,l,h);for(let i=0;i<6;i++){g.fillStyle=i%2?'rgba(165,100,50,.45)':'rgba(60,28,10,.3)';g.fillRect(0,i*h/6,l,h/6);}fibres(g,k,l,h,0,h,600,'190,125,70','35,14,4');});
+const BORDES=18;
+const cedre=matiere(2048,1536,(g,k,l,h)=>{const e=h/BORDES;
+  for(let i=0;i<BORDES;i++){const t=hasard();g.fillStyle=`rgb(${206+t*28|0},${154+t*28|0},${96+t*24|0})`;g.fillRect(0,i*e,l,e);fibres(g,k,l,h,i*e+3,(i+1)*e-3,130,'240,200,140','95,48,14');
+    const j=(i*.37%1)*l;trait(g,'rgba(40,18,5,.8)',2.5,j,i*e,j,(i+1)*e);trait(k,'#202020',3,j,i*e,j,(i+1)*e);}
+  for(let i=0;i<=BORDES;i++){trait(g,'rgba(40,18,5,.85)',4,0,i*e,l,i*e);trait(k,'#101010',6,0,i*e,l,i*e);}
+  for(let c=1;c<16;c++)for(let i=0;i<BORDES;i++)for(const d of [.25,.75]){const x=c*l/16,y=(i+d)*e;g.fillStyle='#b98743';g.beginPath();g.arc(x,y,3.4,0,7);g.fill();g.strokeStyle='rgba(60,30,8,.7)';g.lineWidth=1.2;g.stroke();}
+  nuages(g,l,h,40,['60,28,8,.12','255,225,170,.08'],100,380);});
+const M=o=>new THREE.MeshStandardMaterial(o), P=o=>new THREE.MeshPhysicalMaterial(o), D=THREE.DoubleSide;
+const mToile=P({vertexColors:true,roughnessMap:patine,...soie,bumpScale:1.4,roughness:.62,clearcoat:.16,clearcoatRoughness:.5,envMapIntensity:.7,specularIntensity:.4,emissive:0xffffff,emissiveMap:soie.map,emissiveIntensity:.05,side:D});
+const mDessous=mToile.clone();mDessous.emissiveIntensity=.42; // le soleil traverse la soie
+mDessous.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb*vColor.rgb;');};
+const mOcre=P({...ocre,bumpScale:1,emissive:0xffffff,emissiveMap:ocre.map,emissiveIntensity:.12,roughness:.55,clearcoat:.3,clearcoatRoughness:.4,side:D});
+const mRouge=P({...rouge,bumpScale:1,roughness:.62,clearcoat:.16,clearcoatRoughness:.5,specularIntensity:.4,emissive:0xffffff,emissiveMap:rouge.map,emissiveIntensity:.16,side:D});
+const mBois=P({roughnessMap:patine,...frene,bumpScale:.6,roughness:.45,clearcoat:.5,clearcoatRoughness:.3});
+const mPale=P({...noyer,bumpScale:.4,roughness:.3,clearcoat:1,clearcoatRoughness:.12,side:D});
+const mBorde=P({vertexColors:true,roughnessMap:patine,...cedre,bumpScale:2,roughness:.55,clearcoat:.55,clearcoatRoughness:.22,side:D});
+const mFil=M({color:0xc5cad1,metalness:1,roughness:.32});
+const mAcier=M({color:0x8b929b,map:vieilli('#b9bdc2','60,45,35'),roughnessMap:patine,metalness:1,roughness:.5});
+const mLaiton=M({color:0xe0ab5a,map:vieilli('#e8dcc8','85,55,20'),roughnessMap:patine,metalness:1,roughness:.36});
+const mVerre=P({color:0xd8eef5,roughness:.02,transparent:true,opacity:.24,clearcoat:1,side:D,depthWrite:false});
+const mPneu=M({color:0x2b2723,roughness:.85});
+const mCuir=P({color:0x3d1f12,roughness:.55,clearcoat:.2});
+
+const avion=new THREE.Group(); scene.add(avion);
+const ajoute=(geo,mat,parent=avion)=>{const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
+const tige=(a,b,r=.025,mat=mBois,parent=avion)=>{const d=b.clone().sub(a),geo=new THREE.CylinderGeometry(r,r,d.length(),12),uv=geo.attributes.uv,dep=hasard();
+  for(let i=0;i<uv.count;i++)uv.setXY(i,dep+uv.getY(i)*d.length()*.8,uv.getX(i)*.4+dep);const m=ajoute(geo,mat,parent);
+  m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m;};
+const courbe=(pts,r,mat=mBois,ferme=false,parent=avion,seg=100)=>{const c=new THREE.CatmullRomCurve3(pts,ferme,'catmullrom',.2),geo=new THREE.TubeGeometry(c,seg,r,10,ferme),uv=geo.attributes.uv,q=c.getLength()*.8;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*q,uv.getY(i)*.4);return ajoute(geo,mat,parent);};
+const inter=(table,x,i)=>{for(let k=1;k<table.length;k++)if(x<=table[k][0]){const a=table[k-1],b=table[k],t=(x-a[0])/(b[0]-a[0]);return a[i]+(b[i]-a[i])*t;}return table.at(-1)[i];};
+function nappe(nu,nv,f,mat,echelle=[1,1],parent=avion,ombre=null){const p=[],uv=[],idx=[],col=[];
+  for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const q=f(i/nu,j/nv);p.push(q.x,q.y,q.z);uv.push(i/nu*echelle[0],j/nv*echelle[1]);if(mat.vertexColors){const o=ombre?ombre(q):1;col.push(o,o,o);}}
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;idx.push(a,a+1,b,b,a+1,b+1);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(col.length)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return ajoute(g,mat,parent);}
+
+// Échelle : 1 unité = 100 px du plan de dessus. z négatif = avant.
+// Aile, contour relevé sur le plan [demi-envergure, bord d'attaque, bord de fuite]
+const releves=[[0,-1.55,1.51],[.74,-1.55,1.5],[.9,-1.545,1.43],[1.2,-1.54,1.25],[1.6,-1.53,1.05],[2,-1.51,.9],[2.4,-1.48,.75],[2.8,-1.44,.57],[3.2,-1.38,.37],[3.6,-1.31,.15],[4,-1.21,-.1],[4.3,-1.1,-.31],[4.5,-.99,-.48],[4.62,-.9,-.59],[4.68,-.83,-.66],[4.7,-.745,-.745]];
+const plan=new THREE.CatmullRomCurve3(releves.map(q=>V(...q)),false,'centripetal').getPoints(400).map(q=>[q.x,q.y,q.z]); // contour lissé
+const releve=x=>.02*x*x/9+.13*Math.pow(x/DEMI,4);           // bouts d'aile souples, relevés
+const cambre=t=>.05*Math.sin(Math.PI*Math.min(1,t*1.15))+.07*Math.pow(Math.max(0,t-.72)/.28,2); // arrière souple, relevé
+function point(x,t,face=1){const a=Math.min(Math.abs(x),DEMI),av=inter(plan,a,1),ar=inter(plan,a,2),c=ar-av;
+  const creux=1-.1*Math.pow(Math.sin(Math.PI*x/PAS),2)*Math.sin(Math.PI*t); // la soie se tend entre les nervures
+  const e=.034*c*2.6*Math.sqrt(t)*(1-t)*creux;
+  const feston=.022*Math.pow(Math.sin(Math.PI*x/PAS),2)*Math.pow(t,8)*Math.min(1,c); // bord de fuite en festons
+  return V(x,.01+releve(a)+cambre(t)*Math.min(1,c/2)+(face>0?e:-.35*e),av+c*t-feston);}
+for(const face of [1,-1]){const m=nappe(NERVURES*2*8,36,(u,v)=>point(-DEMI+2*DEMI*u,v*v*.35+v*.65,face),face>0?mToile:mDessous,[1,1],avion,q=>{const a=Math.abs(q.x);
+    if(face>0)return 1-.35*Math.exp(-Math.pow((a-.5)/.1,2)-Math.pow((q.z+.4)/.1,2))-.3*Math.exp(-Math.pow(q.x/.06,2))*(q.z>.7?1:0);
+    return 1-.72*(1-THREE.MathUtils.smoothstep(a,.45,1.35))*(1-THREE.MathUtils.smoothstep(q.z,1.2,1.7));});
+  const q=m.geometry.attributes;for(let i=0;i<q.position.count;i++)q.uv.setXY(i,(q.position.getX(i)+DEMI)/(2*DEMI),1-(q.position.getZ(i)+1.6)/3.2);}
+{const av=[],ar=[];for(let i=0;i<=160;i++){const x=-DEMI*Math.cos(Math.PI*i/160);av.push(point(x,0));ar.push(point(x,1));}
+ courbe(av,.026,mBois,false,avion,320);courbe(ar,.007,mFil,false,avion,400);}
+
+// Coque de bateau, d'après la vue de profil [z, demi-largeur, dessus, dessous]
+const gabarit=[[-2.37,.012,-.25,-.29],[-2.2,.13,-.19,-.4],[-1.95,.27,-.1,-.53],[-1.6,.42,-.03,-.62],[-1.1,.62,-.02,-.645],[-.5,.73,-.02,-.63],[.1,.72,-.02,-.58],[.7,.55,-.02,-.49],[1.25,.31,-.02,-.39],[1.7,.09,-.03,-.3],[1.86,.014,-.05,-.27]];
+const kA=new THREE.CatmullRomCurve3(gabarit.map(([z,w,h])=>V(w,h,z)),false,'centripetal'), kB=new THREE.CatmullRomCurve3(gabarit.map(([z,w,h,b])=>V(w,b,z)),false,'centripetal');
+const membrure=new THREE.CatmullRomCurve3([[1,0],[1,.22],[.95,.5],[.8,.78],[.52,.95],[.25,.995],[0,1]].map(([x,y])=>V(x,y,0)));
+const flanc=(u,v)=>{const a=kA.getPoint(u),b=kB.getPoint(u),q=membrure.getPoint(v<.5?v*2:2-v*2);return V((v<.5?-1:1)*Math.max(0,a.x)*q.x,a.y+(b.y-a.y)*q.y,a.z);};
+nappe(140,72,flanc,mBorde,[1,1],avion,q=>q.z<-1.6?1:1-.55*THREE.MathUtils.smoothstep(q.y,-.3,-.01)*THREE.MathUtils.smoothstep(q.z,-1.6,-1.35)); // assombri sous l'aile
+nappe(140,14,(u,v)=>{const a=kA.getPoint(u),x=2*v-1,avant=THREE.MathUtils.smoothstep(-a.z,1.45,1.75);return V(a.x*x,a.y+.1*(1-x*x)*avant*Math.min(1,a.x*4),a.z);},mBorde,[1,.6]);
+const liston=v=>{const p=[];for(let i=0;i<=80;i++)p.push(flanc(i/80,v));return p;};
+courbe(liston(0),.02,mPale,false,avion,160);courbe(liston(1),.02,mPale,false,avion,160);courbe(liston(.5),.022,mPale,false,avion,160);
+for(const c of [.12,.88])courbe(liston(c),.009,mPale,false,avion,160);
+// Étrave ferrée, perche avant et béquille arrière
+{const c=ajoute(new THREE.ConeGeometry(.045,.16,24),mLaiton);c.rotation.x=-Math.PI/2;c.position.set(0,-.27,-2.4);
+ tige(V(0,-.27,-2.4),V(0,-.262,-2.78),.011,mLaiton);const b=ajoute(new THREE.SphereGeometry(.018,16,12),mLaiton);b.position.set(0,-.262,-2.78);
+ courbe([V(0,-.27,1.84),V(0,-.31,1.95),V(0,-.345,2.02),V(0,-.335,2.08)],.014,mAcier);}
+// Cage vitrée du pilote, juste devant le bord d'attaque
+{const a=[-.17,.17],y0=.05,y1=.3,z0=-1.98,z1=-1.6,B=[V(a[0],-.02,z0),V(a[1],-.02,z0),V(a[1],y0-.02,z1),V(a[0],y0-.02,z1)],H=[V(a[0]*.8,y1-.05,z0+.1),V(a[1]*.8,y1-.05,z0+.1),V(a[1]*.85,y1,z1),V(a[0]*.85,y1,z1)];
+ for(let i=0;i<4;i++){const j=(i+1)%4;tige(B[i],B[j],.011,mLaiton);tige(H[i],H[j],.009,mLaiton);tige(B[i],H[i],.009,mLaiton);
+  const g=new THREE.BufferGeometry().setFromPoints([B[i],B[j],H[j],B[i],H[j],H[i]]);g.computeVertexNormals();ajoute(g,mVerre).castShadow=false;}
+ const g=new THREE.BufferGeometry().setFromPoints([H[0],H[1],H[2],H[0],H[2],H[3]]);g.computeVertexNormals();ajoute(g,mVerre).castShadow=false;
+ tige(B[0].clone().lerp(B[1],.5),H[0].clone().lerp(H[1],.5),.006,mLaiton);
+ const siege=ajoute(new THREE.CapsuleGeometry(.05,.16,8,16),mCuir);siege.rotation.z=Math.PI/2;siege.position.set(0,.07,-1.66);
+ tige(V(0,.03,-1.84),V(0,.15,-1.8),.009,mAcier);const v=ajoute(new THREE.TorusGeometry(.045,.009,10,28),mPale);v.position.set(0,.155,-1.8);v.rotation.x=1.1;} // levier unique de pilotage
+{const noir=M({color:0x0d0805,roughness:1}),fond=ajoute(new THREE.BoxGeometry(.25,.012,.27),noir);fond.position.set(0,.052,-1.76);fond.rotation.x=-.1;
+ const tb=new THREE.Group();tb.position.set(0,.1,-1.9);tb.rotation.x=-.35;avion.add(tb);ajoute(new THREE.BoxGeometry(.24,.085,.012),mPale,tb);
+ const cadran=matiere(128,128,(g,k)=>{g.fillStyle='#f3ead2';g.fillRect(0,0,128,128);for(let i=0;i<12;i++){const a=i*Math.PI/6;trait(g,'#1b130c',4,64+44*Math.cos(a),64+44*Math.sin(a),64+56*Math.cos(a),64+56*Math.sin(a));}trait(g,'#1b130c',6,64,64,92,34);}).map;
+ for(const x of [-.075,0,.075]){const c=ajoute(new THREE.CircleGeometry(.027,32),new THREE.MeshStandardMaterial({map:cadran,roughness:.3}),tb);c.position.set(x,0,.008);const b=ajoute(new THREE.TorusGeometry(.028,.005,10,32),mLaiton,tb);b.position.copy(c.position);}}
+
+// Deux hélices tractives à quatre pales, en sens contraire, sur bâtis latéraux
+const helices=[];
+for(const s of [-1,1]){const h=new THREE.Group();h.position.set(s*.96,-.12,-1.7);avion.add(h);
+  const moyeu=ajoute(new THREE.CylinderGeometry(.042,.042,.1,28),mLaiton,h);moyeu.rotation.x=Math.PI/2;
+  const nez=ajoute(new THREE.SphereGeometry(.042,24,12,0,Math.PI*2,0,Math.PI/2),mLaiton,h);nez.rotation.x=-Math.PI/2;nez.position.z=-.05;
+  for(let k=0;k<4;k++){const bras=new THREE.Group();bras.rotation.z=k*Math.PI/2;h.add(bras);
+    tige(V(0,.03,0),V(0,.17,0),.011,mAcier,bras);
+    for(const f of [1,-1])nappe(28,12,(u,v)=>{const q=.13+.26*u,l=.135*Math.pow(Math.sin(Math.PI*Math.min(.985,.06+u*.93)),.55)*(.62+.38*u),tour=s*(.95-.5*u),c=(v-.5)*l,e=f*.009*(1-Math.pow(2*v-1,2))*(1.2-u);
+      return V(c*Math.cos(tour)-e*Math.sin(tour),q,c*Math.sin(tour)+e*Math.cos(tour));},mPale,[.5,1],bras);}
+  h.userData.sens=s;helices.push(h);
+  const palier=V(s*.96,-.12,-1.58),pied=V(s*.76,-.5,-1.76),tete=V(s*.76,.1,-1.76);
+  tige(V(s*.96,-.12,-1.68),palier,.02,mAcier);const car=ajoute(new THREE.CylinderGeometry(.05,.05,.09,24),mLaiton);car.rotation.x=Math.PI/2;car.position.copy(palier);
+  tige(pied,tete,.02);tige(palier,V(s*.76,-.12,-1.76),.014,mAcier);tige(palier,V(s*.7,-.03,-1.3),.014);tige(palier,V(s*.52,-.4,-1.35),.014);
+  tige(tete,V(s*.4,-.05,-1.62),.016);tige(pied,V(s*.36,-.45,-1.68),.016);tige(tete,V(s*.36,-.45,-1.68),.006,mFil);tige(pied,V(s*.4,-.05,-1.62),.006,mFil);tige(tete,V(s*.6,-.03,-1.1),.014);
+  for(const q of [pied,tete]){const b=ajoute(new THREE.SphereGeometry(.028,16,12),mLaiton);b.position.copy(q);}}
+
+// Empennage : dérive arrondie, gouvernail ovale, deux gouvernes horizontales
+function panneauToile(pts,mat,parent=avion,ep=.012){const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a,b])=>new THREE.Vector2(a,b))),{depth:ep,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:4,curveSegments:32});
+  g.translate(0,0,-ep/2);return ajoute(g,mat,parent);}
+{const y0=.1,vert=new THREE.Group();vert.rotation.y=-Math.PI/2;avion.add(vert); // x local = z avion
+ const f=[[.7,.045]];for(let i=1;i<=24;i++){const t=i/24;f.push([.7+1.02*t,.06+.25*Math.sin(t*Math.PI/2*.98)+.0*y0]);}f.push([1.72,.03],[1.5,.05]);
+ panneauToile(f,mOcre,vert);courbe(f.slice(0,25).map(([a,b])=>V(a,b,0)),.013,mBois,false,vert);tige(V(1.74,.33,0),V(1.74,-.28,0),.017,mBois,vert);
+ const g=[];for(let i=0;i<64;i++){const a=i/64*Math.PI*2,c=Math.cos(a),n=Math.sin(a);g.push([c>0?1.95+.45*c:1.95+.17*c,.02+(.235-.035*c)*n]);}
+ const gouv=new THREE.Group();vert.add(gouv);panneauToile(g,mOcre,gouv);courbe(g.map(([a,b])=>V(a,b,0)),.012,mBois,true,gouv,160);
+ for(const y of [.17,-.13]){const c=ajoute(new THREE.CylinderGeometry(.026,.026,.05,16),mLaiton,vert);c.position.set(1.75,y,0);}
+ for(const s of [-1,1]){const pr=new THREE.Group();pr.position.set(0,.1,1.53);pr.rotation.x=Math.PI/2-.3;avion.add(pr);
+  const e=[];for(let i=0;i<=40;i++){const a=i/40*Math.PI;e.push([s*(.415-.345*Math.cos(a)),.4*Math.pow(Math.sin(a),.8)]);}
+  panneauToile(e,mRouge,pr);courbe(e.map(([a,b])=>V(a,b,0)),.011,mBois,false,pr);tige(V(s*.07,0,0),V(s*.76,0,0),.014,mBois,pr);
+  for(const x of [.24,.42,.6])tige(V(s*x,.01,.013),V(s*x,.36,.013),.006,mBois,pr);
+  tige(V(s*.3,-.24,1.5),V(s*.42,.13,1.68),.005,mFil);
+  tige(V(0,-.02,1.86),V(s*.12,-.02,1.86),.009,mLaiton);tige(V(s*.12,-.02,1.86),V(s*.36,-.12,1.15),.004,mFil);}}
+
+// Deux mâts courts et haubans d'acier, points d'attache relevés sur le plan
+const attaches=[[2.14,-1.25],[2.74,-.63],[2.44,-.15],[1.84,.41],[3.55,-.6]];
+const surAile=(x,z,f)=>{const a=Math.abs(x),av=inter(plan,a,1),ar=inter(plan,a,2);return point(x,(z-av)/(ar-av),f);};
+const hauban=(a,b)=>{tige(a,b,.0045,mFil);const d=b.clone().sub(a).normalize(),m=a.clone().lerp(b,.88);tige(m.clone().addScaledVector(d,-.045),m.clone().addScaledVector(d,.045),.011,mLaiton);const r=ajoute(new THREE.CylinderGeometry(.026,.026,.012,20),mLaiton);r.position.copy(b);};
+for(const s of [-1,1]){const h=V(s*.5,.6,-.4),b=V(s*.4,-.6,-.4);
+  tige(V(s*.5,-.02,-.4),h,.021);const p=ajoute(new THREE.SphereGeometry(.032,20,14),mLaiton);p.position.copy(h);const em=ajoute(new THREE.CylinderGeometry(.045,.055,.03,24),mLaiton);em.position.set(s*.5,.115,-.4);
+  for(const [x,z] of attaches){hauban(h,surAile(s*x,z,1));hauban(b,surAile(s*x,z,-1));}
+  hauban(h,surAile(s*.5,-1.23,1));hauban(h,surAile(s*.5,.39,1));
+  tige(h,V(-s*.5,.13,-.4),.0045,mFil);}
+tige(V(-.5,.6,-.4),V(.5,.6,-.4),.0045,mFil);
+
+// Train escamotable sorti : jambes à ressort, roues à rayons
+function roue(x,y,z,q){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=Math.PI/2;avion.add(g);
+  ajoute(new THREE.TorusGeometry(q,.016,14,56),mPneu,g);ajoute(new THREE.TorusGeometry(q-.02,.009,10,56),mAcier,g);
+  for(let k=0;k<20;k++){const a=k*Math.PI/10;tige(V(0,0,k%2?.022:-.022),V((q-.02)*Math.cos(a),(q-.02)*Math.sin(a),0),.0022,mFil,g);}
+  const m=ajoute(new THREE.CylinderGeometry(.016,.016,.07,18),mLaiton,g);m.rotation.x=Math.PI/2;}
+function ressort(a,b){const d=b.clone().sub(a),n=d.clone().normalize(),u=V(1,0,0).cross(n).normalize(),w=n.clone().cross(u),p=[];for(let i=0;i<=120;i++){const t=i/120,g=t*Math.PI*18;p.push(a.clone().addScaledVector(d,t).addScaledVector(u,.026*Math.cos(g)).addScaledVector(w,.026*Math.sin(g)));}courbe(p,.0055,mAcier,false,avion,360);}
+for(const s of [-1,1]){
+  const g=V(s*.76,-.78,-1.93),r1=V(s*.76,-.94,-1.8);tige(V(s*.76,-.5,-1.76),g,.017,mAcier);ressort(V(s*.76,-.53,-1.78),V(s*.76,-.74,-1.91));tige(g,r1,.014,mAcier);tige(g,V(s*.4,-.5,-1.6),.012,mAcier);roue(s*.8,-.94,-1.8,.115);
+  const k=V(s*.4,-.89,-.2),r2=V(s*.4,-.945,-.03);tige(V(s*.4,-.58,-.5),k,.015,mAcier);tige(V(s*.4,-.56,-.2),k,.015,mAcier);ressort(V(s*.4,-.6,-.2),V(s*.4,-.82,-.2));tige(k,r2,.014,mAcier);roue(s*.44,-.945,-.03,.11);}
+
+const sol=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.38}));
+sol.rotation.x=-Math.PI/2;sol.position.y=-1.07;sol.receiveShadow=true;scene.add(sol);
+
+message.remove(); boite.appendChild(rendu.domElement);
+const ctl=new OrbitControls(cam,rendu.domElement);
+ctl.enableZoom=false;ctl.enablePan=false;ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.82;
+rendu.domElement.style.touchAction='pan-y';
+const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const depart=V(0,1,.0001); // vue du dessus, nez vers le haut
+let distance=14;
+function taille(){const l=boite.clientWidth,h=boite.clientHeight;rendu.setSize(l,h);cam.aspect=l/h;cam.setViewOffset(l,h,0,-Math.round(h*(l>h?.13:.04)),l,h);
+  // recule la caméra pour que toute l'envergure tienne, même sur un écran étroit
+  distance=Math.max(12.6,5.3/(Math.tan(THREE.MathUtils.degToRad(16))*cam.aspect));}
+taille();cam.position.copy(depart).multiplyScalar(distance);addEventListener('resize',taille);
+let visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(boite);
+rendu.setAnimationLoop(()=>{if(!visible)return;
+  // plus l'envergure est verticale à l'écran, plus la caméra recule pour ne pas couper l'aile
+  const vertical=Math.abs(V(0,1,0).applyQuaternion(cam.quaternion).x);
+  const haut2=cam.position.y/cam.position.length();
+  cam.position.sub(ctl.target).setLength(Math.max(distance,12.6+2.9*haut2*haut2+9*vertical)).add(ctl.target);
+  if(!calme)helices.forEach(h=>h.rotation.z+=.16*h.userData.sens);
+  ctl.update();rendu.render(scene,cam);});
+window.__maquette={cam,avion,rendu,scene,THREE};
+}catch(e){console.error(e);message.textContent="Le modèle 3D ne peut pas s'afficher sur cet appareil. L'histoire du projet est juste en dessous.";}
+</script>
+</body>
+</html>

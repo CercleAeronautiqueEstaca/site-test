@@ -1,0 +1,253 @@
+{
+ "lire": "Pour ajouter une édition, copier un bloc de « editions ». inscription : « formulaire » = carte d'embarquement, une adresse https = HelloAsso, vide = pas d'inscription.",
+ "activites": [
+  {
+   "id": "journees-vol",
+   "titre": "Journées vol",
+   "court": "Voler en avion léger au-dessus des Yvelines",
+   "photo": "journee-vol-2026-photo2",
+   "alt": "Avion léger de l’Aéroclub des Alcyons au roulage pendant la journée vol de mars 2026",
+   "texte": [
+    "Chaque année, le CAE vous embarque pour une journée vol au-dessus des Yvelines. Que vous soyez passionné d’aéronautique ou simplement curieux, c’est l’occasion de découvrir les sensations du vol en avion léger, entre champs, forêts, châteaux et villages.",
+    "La journée se poursuit au sol autour d’un barbecue, pour partager anecdotes et souvenirs avec les autres membres."
+   ],
+   "faits": [
+    [
+     "Prochaine date",
+     "À préciser"
+    ],
+    [
+     "Départ",
+     "Les Mureaux ou Saint-Cyr"
+    ],
+    [
+     "Avec",
+     "Aéroclub du Val de Seine et Aéroclub des Alcyons"
+    ]
+   ],
+   "inscription": "formulaire",
+   "editions": [
+    {
+     "id": "jv-2026-10",
+     "titre": "Journée vol aux Mureaux",
+     "debut": "2026-10-10",
+     "texte": [
+      "Le samedi 10 octobre 2026, le pôle Sport du CAE a organisé une journée vol à l’aérodrome des Mureaux.",
+      "Les membres ont pu embarquer pour un vol et découvrir les avions de près, dans une ambiance conviviale."
+     ],
+     "couverture": "couv-octobre-2026",
+     "photos": [
+      {
+       "image": "journee-vol-10-10-26-1",
+       "affiche": true
+      },
+      {
+       "image": "journee-vol-10-10-26-2",
+       "affiche": true
+      },
+      {
+       "image": "journee-vol-10-10-26-3",
+       "affiche": true
+      },
+      {
+       "image": "journee-vol-10-10-26-4",
+       "affiche": true
+      },
+      {
+       "image": "journee-vol-10-10-26-5",
+       "affiche": true
+      }
+     ]
+    },
+    {
+     "id": "jv-2026-03",
+     "titre": "Journée vol à Saint-Cyr",
+     "debut": "2026-03-28",
+     "texte": [
+      "Le samedi 28 mars 2026, le pôle Sport du CAE a organisé un vol découverte au-dessus des Yvelines, au départ de Saint-Cyr, à l’Aéroclub des Alcyons.",
+      "Des membres pilotes de l’association ont enchaîné les vols pour faire découvrir les bases du vol, le fonctionnement de l’appareil et les sensations en vol au plus grand nombre.",
+      "Les conditions étaient idéales et tous les participants ont pu admirer la ville depuis les airs.",
+      "Pour finir, un barbecue était organisé le soir avec les membres des Alcyons. Un grand merci à l’Aéroclub des Alcyons pour leur accueil !"
+     ],
+     "couverture": "journee-vol-2026-photo4",
+     "photos": [
+      {
+       "image": "journee-vol-2026",
+       "affiche": true
+      },
+      {
+       "image": "journee-vol-2026-photo"
+      },
+      {
+       "image": "journee-vol-2026-photo2"
+      },
+      {
+       "image": "journee-vol-2026-photo3"
+      },
+      {
+       "image": "journee-vol-2026-photo4"
+      }
+     ]
+    },
+    {
+     "id": "jv-2025",
+     "titre": "Journée vol aux Mureaux",
+     "debut": "2025-04-05",
+     "texte": [
+      "Le samedi 5 avril 2025, les membres ont pris leur envol pour un vol découverte de 30 minutes au-dessus des Yvelines, au départ des Mureaux, avec l’Aéroclub du Val de Seine.",
+      "Avant de s’envoler, les pilotes bénévoles de l’aéroclub ont animé un briefing pour que chacun comprenne les bases du vol, les consignes de sécurité et le fonctionnement de l’appareil.",
+      "À midi, un barbecue a offert à tous l’occasion de se détendre.",
+      "Un immense merci à l’Aéroclub du Val de Seine et à ses pilotes bénévoles pour leur accueil chaleureux et leur professionnalisme. Cette journée n’aurait pas été possible sans leur engagement."
+     ],
+     "couverture": "jv2025-1",
+     "photos": [
+      {
+       "image": "jv2025-1"
+      },
+      {
+       "image": "jv2025-2"
+      },
+      {
+       "image": "jv2025-3"
+      },
+      {
+       "image": "jv2025-4"
+      }
+     ]
+    },
+    {
+     "id": "jv-2024",
+     "titre": "Journée vol aux Mureaux",
+     "debut": "2024-04-06",
+     "texte": [
+      "Le samedi 6 avril 2024, depuis l’aérodrome des Mureaux et grâce au partenariat avec l’Aéroclub du Val de Seine, chacun a pu s’offrir un vol découverte de 30 minutes au-dessus des Yvelines.",
+      "Avant le vol, les pilotes bénévoles ont animé un briefing sur les principes essentiels du vol et les mesures de sécurité.",
+      "Un grand merci aux pilotes de l’Aéroclub du Val de Seine pour leur professionnalisme et leur passion communicative."
+     ],
+     "couverture": "jv2024-1",
+     "photos": [
+      {
+       "image": "jv2024-1"
+      },
+      {
+       "image": "jv2024-2"
+      },
+      {
+       "image": "jv2024-3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "simulateur",
+   "titre": "Simulateur sur vérins",
+   "court": "S’entraîner au pilotage tous les jeudis",
+   "photo": "simu-sur-verins",
+   "alt": "Deux membres aux commandes du simulateur sur vérins",
+   "texte": [
+    "En partenariat avec le département Recherche de l’ESTACA, le pôle Sport exploite un simulateur sur vérins hydrauliques. Il fait ressentir les sensations du vol tout en restant au sol.",
+    "Il reproduit des conditions de vol variées, des manœuvres de base aux situations complexes. Les membres réservent un créneau pour s’entraîner ou découvrir le pilotage dans un cadre réaliste et contrôlé."
+   ],
+   "faits": [
+    [
+     "Quand",
+     "Tous les jeudis après-midi"
+    ],
+    [
+     "Pour qui",
+     "Les membres du CAE"
+    ],
+    [
+     "Avec",
+     "Département Recherche de l’ESTACA"
+    ]
+   ],
+   "bouton": "Réserver un créneau",
+   "inscription": "formulaire",
+   "jourSemaine": 4,
+   "sansSeance": [
+    "2026-12-31"
+   ],
+   "lieu": "Simulateur, ESTACA",
+   "photos": [
+    {
+     "image": "simu"
+    },
+    {
+     "image": "simu2"
+    }
+   ]
+  },
+  {
+   "id": "stages",
+   "titre": "Stages",
+   "court": "Partir plusieurs jours apprendre le planeur",
+   "photo": "stage2024-2",
+   "alt": "Deux planeurs dans l’herbe pendant le stage de juin 2024",
+   "texte": [
+    "Plusieurs jours sur un aérodrome pour découvrir une autre façon de voler. Le dernier stage était consacré au planeur, le vol sans moteur."
+   ],
+   "faits": [
+    [
+     "Prochaine date",
+     "À préciser"
+    ],
+    [
+     "Dernier stage",
+     "5 jours, à Angers Marcé"
+    ]
+   ],
+   "inscription": "formulaire",
+   "editions": [
+    {
+     "id": "planeur-2024",
+     "titre": "Stage planeur à Angers Marcé",
+     "debut": "2024-06",
+     "texte": [
+      "En juin 2024, le pôle Sport a organisé un stage planeur de 5 jours à l’aérodrome d’Angers Marcé.",
+      "Ce séjour a offert à nos membres une immersion totale dans le vol non motorisé, pour goûter à des sensations inédites et vivre une expérience aérienne toute en douceur."
+     ],
+     "couverture": "stage2024-3",
+     "photos": [
+      {
+       "image": "stage2024-3"
+      },
+      {
+       "image": "stage1"
+      },
+      {
+       "image": "stage2024-2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "formations",
+   "titre": "Formations",
+   "court": "Préparer le BIA avec des cours de soutien",
+   "photo": "bia",
+   "alt": "Cours de préparation au BIA",
+   "texte": [
+    "Le pôle Sport accompagne ses membres avec des cours de soutien pour préparer le BIA, le Brevet d’Initiation Aéronautique. Ces séances abordent pas à pas les connaissances théoriques nécessaires à l’examen.",
+    "Il organise aussi des travaux pratiques pour les étudiants de 2ᵉ année en technologie aéronautique, qui mettent en application les notions vues en cours."
+   ],
+   "faits": [
+    [
+     "Prochaine séance",
+     "À préciser"
+    ],
+    [
+     "Cours BIA",
+     "Pour les membres du CAE"
+    ],
+    [
+     "Travaux pratiques",
+     "Pour les étudiants de 2ᵉ année"
+    ]
+   ],
+   "inscription": "formulaire"
+  }
+ ]
+}
