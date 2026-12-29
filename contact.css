@@ -25,8 +25,7 @@ body.contact .destinataire,.sujets label img{display:none}
 .cachet{position:absolute;right:80px;top:62px;width:104px;height:104px;border:2.5px solid var(--encre);border-radius:50%;display:grid;place-content:center;text-align:center;font:600 .92rem/1.15 'Barlow Condensed',sans-serif;color:var(--encre);opacity:0;transform:rotate(-16deg) scale(1.7);pointer-events:none}
 .cachet::before{content:'';position:absolute;inset:6px;border:1.5px solid;border-radius:50%}
 .postee .cachet{opacity:.82;transform:rotate(-16deg);transition:transform .22s cubic-bezier(.3,0,.2,1),opacity .1s}
-.contact .champs textarea{display:block;width:100%;min-height:150px;margin-top:5px;font:500 1.05rem/1.55 Poppins,sans-serif;color:var(--encre);border:1.5px solid #8a8a8a;border-radius:6px;padding:11px 13px;resize:vertical}
-.contact .champs textarea:focus-visible,.contact .champs input:focus-visible,.contact .champs select:focus-visible{outline:3px solid #6f9fd6;border-color:var(--encre)}
+.contact .champs textarea{min-height:150px;font-weight:500;line-height:1.55;resize:vertical}
 .contact .valider{color:#fff}@media(hover:hover){.contact .valider:hover{background:#1c4684}}
 .contact .champs [hidden]{display:none}
 @media(max-width:800px){

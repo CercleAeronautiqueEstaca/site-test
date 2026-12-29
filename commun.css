@@ -37,42 +37,90 @@
 #photo img{display:block;max-width:94vw;max-height:80vh;margin:0 auto 10px;border-radius:6px}
 #photo div{display:flex;justify-content:center;gap:8px;margin-top:10px}
 #photo button{font:600 .95rem Poppins,sans-serif;background:none;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:8px 18px;cursor:pointer}
-#photo :focus-visible,#carte .souche :focus-visible{outline-color:var(--vif)}
+#photo :focus-visible{outline-color:var(--vif)}
 /* Inscription : état des places sous le bouton */
 .porte .etat{font-weight:500;margin-top:12px;max-width:44ch}.porte .etat:first-child{font-weight:600;margin-top:0}
 .piege{position:absolute;left:-9999px}.champs fieldset label[hidden]{display:none}
 .retour.mal{color:#a92a1c}.mention{font-size:.82rem;line-height:1.5;color:var(--doux);margin-top:16px}.mention a{color:inherit}
-.valide .champs,.valide .mention{display:none}.valide .billet{display:flex;flex-direction:column}.valide .retour{order:1;margin:0;font-size:1.25rem;font-weight:600;line-height:1.4;outline:0}.valide .valider{order:2}
-/* Carte d'embarquement */
-#carte{margin:auto;border:0;padding:14px 46px 22px 20px;background:none;width:min(100vw,986px);max-width:100vw;max-height:98vh;max-height:98dvh;overflow:hidden auto;overscroll-behavior:contain}
-#carte::backdrop{background:rgba(20,20,20,.72)}
-#carte form{display:grid;grid-template-columns:1fr 270px;color:var(--encre)}
-.billet{background:#fff;padding:30px 34px 32px;border-radius:14px 0 0 14px}
+/* Carte d'embarquement : le formulaire à gauche, le billet qui se remplit à droite. Une fois la place prise, le billet s'imprime sous le message. */
+#carte{margin:auto;border:0;padding:0;background:none;width:min(100vw - 32px,1040px);max-width:100vw;max-height:96vh;max-height:96dvh;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.75) transparent}
+#carte::backdrop{background:rgba(12,18,24,.78)}
+#carte form{display:grid;grid-template-columns:minmax(0,1fr) 300px;color:var(--encre)}
+.billet{background:#fff;padding:30px 34px 32px;border-radius:14px}
 .haut{display:flex;justify-content:space-between;align-items:center}
 .haut h2{font-size:1.7rem}.fermer{font:400 2rem/1 Poppins,sans-serif;background:none;border:0;cursor:pointer;width:44px;height:44px;margin-right:-10px}
-.quoi{color:var(--doux);margin:2px 0 22px}
-.champs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.champs .large{grid-column:1/-1}
-.champs>label,.champs legend{font-weight:500;font-size:.92rem}
-.champs input:not([type=radio]),.champs select{display:block;width:100%;margin-top:5px;font:500 1.05rem Poppins,sans-serif;color:var(--encre);border:1.5px solid #8a8a8a;border-radius:6px;padding:11px 13px;background:#fff}
-.champs input:focus-visible,.champs select:focus-visible{outline:3px solid var(--vif);outline-offset:0;border-color:var(--encre)}
-.champs fieldset{border:0}.champs fieldset label{display:inline-flex;align-items:center;gap:8px;margin:6px 26px 0 0;cursor:pointer}
-.champs input[type=radio]{width:20px;height:20px;accent-color:var(--encre)}
-.valider{margin-top:24px;width:100%;font:600 1.05rem Poppins,sans-serif;background:var(--encre);color:var(--vif);border:0;border-radius:6px;padding:15px;cursor:pointer}
-@media(hover:hover){.valider:hover{background:#333}}.retour{font-weight:500;margin-top:12px}.retour:empty{display:none}
-.souche{background:var(--vif);border-radius:0 14px 14px 0;border-left:2px dashed var(--encre);padding:30px 26px;display:flex;flex-direction:column;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-origin:0 100%;min-width:0}
-.souche img{width:92px;filter:brightness(0);margin-bottom:18px}
-.souche dt{font-size:.85rem}.souche dd{font:600 1.3rem/1.15 'Barlow Condensed',sans-serif;margin-bottom:12px;min-height:1.15em;overflow-wrap:anywhere}
-.barres{margin-top:auto;height:52px;background:repeating-linear-gradient(90deg,var(--encre) 0 2px,transparent 2px 5px,var(--encre) 5px 9px,transparent 9px 11px,var(--encre) 11px 12px,transparent 12px 16px)}
-.valide .souche{transform:translate(12px,-6px) rotate(3deg)}
-@media(max-width:800px){#carte{padding:12px}#carte form{grid-template-columns:minmax(0,1fr)}.billet{padding:22px 20px 24px;border-radius:14px 14px 0 0}.souche{border-left:0;border-top:2px dashed var(--encre);border-radius:0 0 14px 14px;padding:20px}.souche img{display:none}.barres{height:36px;margin-top:4px}.valide .souche{transform:translateY(10px) rotate(1.5deg)}.haut h2{font-size:1.4rem}}
-@media(prefers-reduced-motion:reduce){.souche{transition:none}}
+.quoi{color:var(--doux);margin:2px 0 22px}.quoi::first-letter{text-transform:uppercase}
+/* champs : une case par réponse, l'intitulé dedans */
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.champs .large{grid-column:1/-1}.champs fieldset{border:0;min-width:0}
+.champs h3,.jours legend,.creneaux legend{font-size:1.08rem;font-weight:600;line-height:1.3}.champs h3{margin-top:14px}.jours+.creneaux{margin-top:12px}
+.champs>label:not(.coche){display:block;background:#f4f6f8;border:1.5px solid #7c868f;border-radius:8px;padding:9px 14px 7px;font-size:.84rem;font-weight:500;line-height:1.35;color:var(--doux);cursor:text;transition:background .15s}
+.champs>label:not(.coche):focus-within{background:#fff;border-color:var(--encre);box-shadow:0 0 0 1.5px var(--encre),0 0 0 5px var(--vif)}
+.champs>label>input:not([type=checkbox]),.champs>label>select,.champs>label>textarea{display:block;width:100%;margin:1px 0 0;padding:3px 0 4px;font:600 1.1rem/1.4 Poppins,sans-serif;color:var(--encre);background:none;border:0;border-radius:0;outline:0}
+.champs>label>input:-webkit-autofill{-webkit-text-fill-color:var(--encre);transition:background-color 99999s}
+.champs>label:not(.coche):has(:user-invalid):not(:focus-within){border-color:#a92a1c;background:#fdf1ef}
+.champs input[type=radio],.champs input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--encre);flex:none}
+.champs>.coche{display:flex;align-items:center;gap:13px;min-height:58px;padding:9px 14px;border:1.5px solid #7c868f;border-radius:8px;font-weight:600;font-size:.98rem;line-height:1.35;cursor:pointer}
+.coche small{display:block;font-weight:400;font-size:.86rem;color:var(--doux)}.champs>[hidden]{display:none!important}
+.coche:has(:checked){border-color:var(--encre);background:color-mix(in srgb,var(--vif) 16%,#fff)}.coche:has(:focus-visible){box-shadow:0 0 0 1.5px var(--encre),0 0 0 5px var(--vif)}.coche :focus-visible{outline:0}
+/* les jours : des cases de calendrier */
+.jours>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px;margin-top:10px}
+.jours label{position:relative;display:grid;justify-items:center;align-content:start;padding:9px 4px 8px;border:1.5px solid #7c868f;border-radius:8px;font-size:.86rem;line-height:1.3;cursor:pointer;transition:background .15s}
+.jours b{font:600 2.35rem/1 'Barlow Condensed',sans-serif;letter-spacing:-.01em;margin:1px 0 2px}.jours small{margin-top:4px;font-size:.8rem;color:var(--doux)}.jours small:empty{display:none}
+.champs .jours input,.champs .creneaux input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.valider{margin-top:22px;width:100%;font:600 1.08rem Poppins,sans-serif;background:var(--encre);color:var(--vif);border:0;border-radius:8px;padding:17px;cursor:pointer}
+@media(hover:hover){.valider:hover{background:#333}.jours label:not(:has(:disabled)):hover,.creneaux label:not(:has(:disabled)):hover,.coche:hover{border-color:var(--encre);box-shadow:0 0 0 1px var(--encre)}}
+.retour{font-weight:500;margin-top:14px}.retour:empty{display:none}
+.agenda{display:block;text-align:center;margin-top:22px;font:600 1.08rem Poppins,sans-serif;background:var(--encre);color:var(--vif);border:2px solid var(--encre);border-radius:8px;padding:14px;text-decoration:none}.agenda[hidden]{display:none}
+/* le billet : encoches et pointillés entre la date et le vol, code-barres tiré de la saisie */
+.fente{min-width:0;border-left:2px dashed var(--encre);background:var(--vif);--r:13px}
+.pass{position:sticky;top:0;display:flex;flex-direction:column;min-height:min(100%,96vh);min-height:min(100%,96dvh);background:var(--vif);color:var(--encre)}
+.date{display:grid;justify-items:center;text-align:center;padding:30px 20px 24px;font-size:1.05rem;line-height:1.3;font-weight:500}
+.date b{font:600 8.4rem/.84 'Barlow Condensed',sans-serif;letter-spacing:-.035em;margin:8px 0 10px}.date strong{margin-top:12px;font:600 1.5rem/1.15 'Barlow Condensed',sans-serif;padding:5px 14px 6px;background:var(--encre);color:var(--vif);border-radius:5px}.date strong:empty{display:none}
+.vol-infos{display:flex;flex-direction:column;flex:1;padding:22px 24px 26px;border-top:2px dashed var(--encre)}
+.vol-infos img{width:78px;filter:brightness(0);margin-bottom:16px}
+.vol-infos dt{font-size:.84rem;line-height:1.3}.vol-infos dd{font:600 1.32rem/1.15 'Barlow Condensed',sans-serif;margin-bottom:12px;overflow-wrap:anywhere}.vol-infos .nom dd{font-size:1.75rem}.vol-infos .attend{opacity:.6}
+.barres{display:block;margin-top:auto;height:54px}
+#carte .billet{border-radius:14px 0 0 14px}#carte .fente{border-radius:0 14px 14px 0;overflow:clip}
+/* encoches découpées dans la carte, à la pliure */
+@media(min-width:861px){#carte form:not(.valide){-webkit-mask:radial-gradient(circle 13px at calc(100% - 299px) 0,#0000 12.5px,#000 13px) top/100% 51% no-repeat,radial-gradient(circle 13px at calc(100% - 299px) 100%,#0000 12.5px,#000 13px) bottom/100% 51% no-repeat;mask:radial-gradient(circle 13px at calc(100% - 299px) 0,#0000 12.5px,#000 13px) top/100% 51% no-repeat,radial-gradient(circle 13px at calc(100% - 299px) 100%,#0000 12.5px,#000 13px) bottom/100% 51% no-repeat}}
+/* place prise : le message, puis le billet entier qui sort de la fente */
+#carte:has(.valide){width:min(100vw - 32px,780px);overflow:hidden auto}
+#carte form.valide{grid-template-columns:minmax(0,1fr)}
+#carte .valide .billet{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;border-radius:14px;padding-bottom:26px;position:relative;z-index:1}
+.valide .champs,.valide .mention{display:none}.valide .billet>*{grid-column:1/-1}.valide .haut h2{font-size:1.05rem;color:var(--doux)}.valide .quoi{display:none}
+.valide .demo{margin:8px 0 14px}.valide .retour{margin:2px 0 0;font-size:1.5rem;font-weight:600;line-height:1.35;letter-spacing:-.015em;outline:0;max-width:30ch}
+#carte .valide .agenda{grid-column:1}.valide .valider{margin-top:20px;border:2px solid var(--encre);padding:14px;background:#fff;color:var(--encre)}.valide .agenda{margin-top:20px}.valide .agenda:not([hidden])+.valider{grid-column:2}
+@media(hover:hover){.valide .valider:hover{background:var(--encre);color:var(--vif)}.agenda:hover{background:#333}}
+#carte .valide .fente{border:0;background:none;border-radius:0;padding:0 14px 22px;margin-top:-6px}
+.valide .pass{position:relative;top:auto;min-height:0;display:grid;grid-template-columns:214px minmax(0,1fr);border-radius:0 0 14px 14px;animation:imprime 1.15s cubic-bezier(.3,.05,.25,1) both;
+  -webkit-mask:radial-gradient(circle 13px at 214px 100%,#0000 12.5px,#000 13px);mask:radial-gradient(circle 13px at 214px 100%,#0000 12.5px,#000 13px)}
+@keyframes imprime{from{transform:translateY(-101%)}}
+.valide .date{align-content:center;padding:32px 14px 28px}.valide .vol-infos{border-top:0;border-left:2px dashed var(--encre);padding:30px 28px 26px}
+.valide .vol-infos img{position:absolute;right:26px;top:28px;margin:0;width:84px}.valide dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}.valide dl .nom{grid-column:1/-1;padding-right:100px}.valide .vol-infos .nom dd{font-size:2.3rem;line-height:1}
+.en-attente .pass{background:#fff;box-shadow:inset 0 0 0 2px var(--encre)}.en-attente .date b{font-size:6.4rem}.en-attente .date strong{background:none;color:inherit;font-size:1.15rem;padding:0}.en-attente .barres{display:none}
+@media(max-width:860px){
+  #carte{width:min(100vw - 20px,620px)}#carte form{grid-template-columns:minmax(0,1fr)}
+  /* pas la place d'un aperçu : l'en-tête prend la couleur du billet, le billet entier arrive à la fin */
+  #carte form:not(.valide) .fente{display:none}#carte .billet{border-radius:14px;padding:0 18px 22px}.haut h2{font-size:1.4rem}
+  #carte form:not(.valide) .billet{background:linear-gradient(var(--vif),var(--vif)) top/100% var(--tete,96px) no-repeat,#fff;overflow:hidden}
+  #carte form:not(.valide) .haut{padding-top:14px}#carte form:not(.valide) .quoi{color:var(--encre);font-weight:500;margin:0 -18px 18px;padding:0 18px 16px;background:var(--vif);border-bottom:2px dashed var(--encre)}#carte form:not(.valide) .haut{background:var(--vif);margin:0 -18px;padding-inline:18px}#carte form:not(.valide) .billet{background:#fff}
+  .billet{padding:22px 20px 24px}#carte .demo{margin-top:0}
+  #carte .valide .billet{padding-top:12px}
+}
+@media(max-width:560px){
+  /* trois jours par ligne, puis le billet en hauteur */
+  .jours>div{grid-template-columns:repeat(3,1fr)}
+  #carte .valide .billet{grid-template-columns:minmax(0,1fr)}#carte .valide .agenda,.valide .agenda:not([hidden])+.valider{grid-column:1}.valide .agenda:not([hidden])+.valider{margin-top:10px}.valide .retour{font-size:1.3rem}
+  .valide .pass{grid-template-columns:minmax(0,1fr);-webkit-mask:none;mask:none}.valide .date{padding:32px 14px 18px}.valide .date b{font-size:5.8rem}.valide .vol-infos{border-left:0;border-top:2px dashed var(--encre);padding:16px 20px 22px}.valide .vol-infos img{top:28px;right:20px;width:66px}.valide .barres{margin-top:8px}
+  .valide .vol-infos .nom dd{font-size:1.9rem}.valide dl .nom{padding-right:76px}
+}
+@media(prefers-reduced-motion:reduce){.valide .pass{animation:none}}
 @media(max-width:800px){
   #photo{max-width:100vw}#photo img{max-width:100vw;max-height:72vh;max-height:72dvh;border-radius:0}#photo p{padding:0 16px;font-size:.92rem}#photo button{min-height:46px;padding:0 17px}
   .porte .bouton{width:100%;text-align:center}
-  .champs fieldset label{min-height:44px;margin:0 26px 0 0}
 }
-@media(max-width:480px){.champs{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media(max-width:480px){.champs{grid-template-columns:minmax(0,1fr);gap:10px}}
 /* Lien « Libérer ma place » des e-mails */
 #annuler{margin:auto;border:0;padding:0;background:none;width:min(100vw - 24px,480px);color:var(--encre)}#annuler::backdrop{background:rgba(20,20,20,.72)}#annuler .billet{border-radius:14px}#annuler .retour{margin-top:0}
 /* Annonce d’un événement, d’une journée vol ou d’un stage */
@@ -84,20 +132,20 @@
 .prochain dt{color:var(--doux)}.prochain dd{font-weight:600}
 @media(max-width:800px){.prochain{grid-template-columns:1fr}}
 /* Questions et documents demandés à l’inscription */
-.champs input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0;padding:0;accent-color:var(--encre);flex:none}
 .demo{background:var(--vif);font-weight:600;font-size:.92rem;border-radius:6px;padding:9px 13px;margin:-8px 0 20px}
 [data-questions],[data-documents]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}[data-questions]:empty,[data-documents]:empty{display:none}
 /* créneaux horaires : une case par créneau, avec les places qui restent */
-.creneaux>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.champs .creneaux label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 10px;margin:0;padding:9px 13px;min-height:58px;border:1.5px solid #8a8a8a;border-radius:6px;font-weight:600}
-.creneaux small{grid-column:2;font-weight:400;font-size:.86rem;color:var(--doux)}.creneaux small:empty{display:none}
-.creneaux label:has(:checked){background:var(--vif);border-color:var(--encre)}.creneaux label:has(:checked) small{color:var(--encre)}.creneaux label:has(:focus-visible){outline:3px solid var(--vif);outline-offset:2px}
-.creneaux label:has(:disabled){background:#efefef;color:#5c5c5c;cursor:not-allowed}
-@media(max-width:480px){.creneaux>div{grid-template-columns:minmax(0,1fr);gap:8px}.champs .creneaux label{grid-template-columns:auto 1fr auto;min-height:48px;padding:6px 13px}.creneaux small{grid-column:3}}
+.creneaux>div{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.creneaux label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:52px;border:1.5px solid #7c868f;border-radius:8px;cursor:pointer;transition:background .15s}
+.creneaux span{font:600 1.32rem/1.1 'Barlow Condensed',sans-serif}.creneaux small{font-size:.84rem;color:var(--doux);white-space:nowrap}.creneaux small:empty{display:none}
+.jours label:has(:checked),.creneaux label:has(:checked){background:var(--vif);border-color:var(--encre);box-shadow:0 0 0 1px var(--encre)}.jours label:has(:checked) small,.creneaux label:has(:checked) small{color:var(--encre)}
+.jours label:has(:focus-visible),.creneaux label:has(:focus-visible){outline:3px solid var(--encre);outline-offset:3px}
+.jours label:has(:disabled),.creneaux label:has(:disabled){background:#ececec;border-color:#c4c9ce;color:#5c5c5c;cursor:not-allowed}.jours label:has(:disabled) input,.creneaux label:has(:disabled) input{cursor:not-allowed}.jours label:has(:disabled) small,.creneaux label:has(:disabled) small{color:inherit}
+@media(max-width:480px){.creneaux>div{grid-template-columns:minmax(0,1fr)}}
 .seances{display:grid;gap:4px}.seances span{display:flex;justify-content:space-between;gap:14px}.seances small{font-size:.92em;font-weight:400;white-space:nowrap}
 /* oui ou non : deux boutons côte à côte, à droite de la question */
 [data-questions] fieldset{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-width:0}[data-questions] legend{float:left;flex:1 1 220px;padding:0}
-.champs [data-questions] label{position:relative;margin:0;min-height:44px;min-width:74px;padding:0 18px;justify-content:center;border:1.5px solid #8a8a8a;border-radius:6px;font-weight:600}
+.champs [data-questions] label{position:relative;display:flex;align-items:center;cursor:pointer;margin:0;min-height:44px;min-width:74px;padding:0 18px;justify-content:center;border:1.5px solid #8a8a8a;border-radius:6px;font-weight:600}
 .champs [data-questions] input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 [data-questions] label:has(:checked){background:var(--encre);border-color:var(--encre);color:var(--vif)}[data-questions] label:has(:focus-visible){outline:3px solid var(--vif);outline-offset:1px}
 /* document à joindre : toute la ligne ouvre le choix du fichier */
