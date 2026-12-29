@@ -95,7 +95,7 @@ async function appel(corps){const {inscriptions}=await reglages,d=await (await f
 let comptes=null;                                        // {« id|date » : [inscrits, en attente]}, ou null tant qu'on ne sait pas
 const compter=()=>appel({action:'places'}).then(c=>{comptes=c;dispatchEvent(new Event('cae:places'));}).catch(e=>console.error(e));
 // adresse vide dans data/reglages.json : pas encore de service, on s'inscrit par e-mail
-let parMail=false,domaines=["estaca.eu","estaca.fr"];reglages.then(r=>{if(r.domaines?.length)domaines=r.domaines;if(r.inscriptions)compter();else{parMail=true;dispatchEvent(new Event('cae:places'));}});
+let parMail=false,domaines=["estaca.eu"];reglages.then(r=>{if(r.domaines?.length)domaines=r.domaines;if(r.inscriptions)compter();else{parMail=true;dispatchEvent(new Event('cae:places'));}});
 const courrier=e=>`mailto:cercleaero@estaca.eu?subject=${encodeURIComponent('Inscription : '+e.titre)}&body=${encodeURIComponent(`Bonjour,\n\nJe souhaite m’inscrire : ${e.titre}.\n${e.jours?'Jour souhaité :':'Date : '+long(e.debut)}\n\nNom :\nPrénom :\nNuméro étudiant :\nE-mail ESTACA :\n${e.adherents?'Adhérent du CAE (oui ou non) :\n':''}${(e.questions||[]).map(q=>q+' (oui ou non) :\n').join('')}${e.documents?.length?'\nÀ joindre à cet e-mail : '+e.documents.map(d=>d.nom+(d.facultatif?' (facultatif)':'')).join(', ')+'\n':''}`)}`;
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // Un événement est passé le lendemain de son dernier jour
@@ -145,7 +145,7 @@ function embarquer(e){
 }
 form.addEventListener('input',()=>{souche('nom').textContent=`${form.prenom.value} ${form.nom.value}`.trim();if(!occupe)dit('');libelle();});
 // l'adresse doit être celle de l'école (domaines réglés dans data/reglages.json) ; le service d'inscription le vérifie aussi
-const mailEcole=m=>domaines.some(d=>new RegExp('[@.]'+d.replace(/\./g,'\\.')+'$','i').test(m.trim()));
+const mailEcole=m=>domaines.some(d=>m.trim().toLowerCase().endsWith('@'+d));
 form.mail.addEventListener('input',()=>form.mail.setCustomValidity(!form.mail.value||mailEcole(form.mail.value)?'':'Utilisez votre adresse de l’école, en @'+domaines.join(' ou @')+'.'));
 // Document joint : une photo est réduite et convertie, un PDF part tel quel
 async function piece(f,nom){
