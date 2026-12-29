@@ -40,7 +40,10 @@ charge('projets').then(({projets})=>{
   const etroit=matchMedia('(max-width:800px)'),panneau=o=>document.getElementById(o.getAttribute('aria-controls'));let ouvert=onglets[0];
   const choisit=o=>{ouvert=o;onglets.forEach(x=>{const oui=x===o;x.classList.toggle('actif',oui);x.setAttribute(etroit.matches?'aria-expanded':'aria-selected',oui);x.tabIndex=oui||etroit.matches?0:-1;panneau(x).hidden=!oui;});};
   const range=()=>{const m=etroit.matches;m?liste.removeAttribute('role'):liste.setAttribute('role','tablist');for(const o of onglets){const a=panneau(o);o.removeAttribute(m?'aria-selected':'aria-expanded');m?o.removeAttribute('role'):o.setAttribute('role','tab');a.setAttribute('role',m?'region':'tabpanel');m?o.after(a):vitrine.append(a);}choisit(ouvert||(m?null:onglets[0]));};
-  onglets.forEach((o,i)=>{o.onclick=()=>{if(!etroit.matches)return choisit(o);const y=o.getBoundingClientRect().top;choisit(ouvert===o?null:o);scrollBy({top:o.getBoundingClientRect().top-y,behavior:'instant'});};o.onkeydown=e=>{if(etroit.matches)return;const pas={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!pas)return;e.preventDefault();const s=onglets[(i+pas+onglets.length)%onglets.length];choisit(s);s.focus();};});
+  // le nom et son panneau au centre de l'écran, sous la barre du menu ; s'ils sont trop hauts, le nom juste sous la barre
+  const centre=o=>{const barre=document.querySelector('.haut-mobile')?.offsetHeight||0,r=o.getBoundingClientRect(),h=panneau(o).getBoundingClientRect().bottom-r.top,libre=innerHeight-barre;
+    scrollBy({top:r.top-barre-Math.max(8,(libre-h)/2),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});};
+  onglets.forEach((o,i)=>{o.onclick=()=>{if(!etroit.matches)return choisit(o);const y=o.getBoundingClientRect().top;choisit(ouvert===o?null:o);scrollBy({top:o.getBoundingClientRect().top-y,behavior:'instant'});if(ouvert)centre(o);};o.onkeydown=e=>{if(etroit.matches)return;const pas={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!pas)return;e.preventDefault();const s=onglets[(i+pas+onglets.length)%onglets.length];choisit(s);s.focus();};});
   range();etroit.addEventListener('change',range);
 }).catch(e=>console.error(e));
 
