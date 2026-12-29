@@ -78,12 +78,12 @@ body.accueil .billet-a .bouton{margin-top:auto;background:var(--sur);color:var(-
 /* Partenaires */
 .partenaires{padding:20px 0 90px;overflow:hidden}
 .partenaires h2{color:var(--marine);font-size:1.5rem;text-align:center;margin-bottom:34px;letter-spacing:-.02em}
-.defile{display:flex;width:max-content;animation:defile 48s linear infinite}
-@media(hover:hover){.defile:hover{animation-play-state:paused}}
+.defile{display:flex;width:max-content;animation:defile 25s linear infinite}
+.defile:has(:focus-visible){animation-play-state:paused}   /* au clavier seulement : la souris ne l'arrête pas */
 @keyframes defile{to{transform:translateX(-50%)}}
 .defile ul{list-style:none;display:flex;align-items:center;gap:76px;padding-right:76px}
-.defile img{display:block;height:62px;width:auto;max-width:210px;object-fit:contain}
-.defile img.sombre{padding:0 16px;border-radius:4px}   /* logo blanc : sa couleur de fond est réglée dans sa fiche */
+.defile{--k:76px}.defile img{display:block;width:calc(var(--k)*var(--q,1.8));height:auto}
+.defile img.sombre{box-sizing:content-box;padding:12px 14px;border-radius:4px}   /* logo blanc : sa couleur de fond est réglée dans sa fiche */
 /* Contact */
 body.accueil footer{background:var(--marine);color:#dfe8f3;border:0;text-align:left;font-size:1rem;display:grid;grid-template-columns:1.6fr 1fr auto;gap:34px 60px;align-items:end;padding:clamp(56px,7vw,90px) clamp(16px,4vw,56px)}
 footer h2{color:#fff;font-size:1.25rem;margin-bottom:8px}
@@ -101,7 +101,7 @@ body.accueil footer :focus-visible{outline-color:#fff}
   .atelier{grid-template-columns:1fr;min-height:0}.liste button{grid-template-columns:60px 1fr;padding:12px 14px 12px 0;gap:16px}.liste button[aria-selected=true]{padding-left:14px}.liste img{width:60px;height:60px}
   .vitrine article{padding:22px 18px;gap:20px}.vitrine article>img{height:56vw;flex:none}.vitrine div{flex-direction:column;align-items:flex-start;gap:18px}
   .billet-a{grid-template-columns:1fr 118px}.billet-a>div{padding:24px 20px}.billet-a>.talon{padding:24px 14px}.talon b{font-size:1.35rem}.talon .barres{margin-top:auto}
-  .defile img{height:48px}.defile ul{gap:50px;padding-right:50px}
+  .partenaires{padding-bottom:64px}.defile{--k:54px}.defile ul{gap:34px;padding-right:34px}.defile img.sombre{padding:8px 10px}
   body.accueil footer{grid-template-columns:1fr;gap:28px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.defile{animation:none}.envol{height:auto}.envol .fixe{position:relative}.recit span{opacity:1}.vitrine article{animation:none}.defile{width:auto}.defile ul{flex-wrap:wrap;justify-content:center;gap:30px 50px;padding:0 20px}.defile ul+ul{display:none}.billet-a>.talon,.lignes a{transition:none}}
