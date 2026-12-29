@@ -12,6 +12,27 @@ charge('partenaires').then(async({partenaires})=>{
   const copie=liste.cloneNode(true);copie.setAttribute('aria-hidden','true');for(const a of copie.querySelectorAll('a'))a.tabIndex=-1;bande.append(copie);
 }).catch(e=>console.error(e));
 
+// ---------- Actus : data/actus.json, complétées toutes seules par les événements et les activités ----------
+// ordre : ce qui est épinglé, puis les deux prochaines dates, puis le plus récent ; quatre en tout
+Promise.all([charge('actus'),charge('evenements'),charge('sport'),typesPrets]).then(([{actus},ev,sp])=>{
+  const auj=iso(new Date()),L=[],met=(liste,fiche,dossier,page,genre)=>{for(const [e,n] of visibles(liste))if(!e.exemple&&(e.debut||page==='')){const futur=!!page&&!estPasse(e);L.push({e,fiche:fiche+'.'+n,dossier,lien:page?page+'#'+e.id:e.lien||'',genre:genre||(page?typeDe(e)[0]:''),futur,rang:e.une?0:futur?1:2});}};
+  met(actus,'actus.actus','img/ajouts/','');
+  met(ev.aVenir,'evenements.aVenir','img/ev/','evenements.html');met(ev.passes,'evenements.passes','img/ev/','evenements.html');
+  met(sp.aVenir,'sport.aVenir','img/sp/','sport.html');met(sp.passes,'sport.passes','img/sp/','sport.html');
+  sp.activites.forEach((a,k)=>{if(!a.masque)met(a.editions,`sport.activites.${k}.editions`,'img/sp/','sport.html',a.type?typeDe(a)[0]:a.titre);});
+  const d=x=>x.e.debut||'';L.sort((a,b)=>a.rang-b.rang||(a.rang===1?d(a).localeCompare(d(b)):d(b).localeCompare(d(a))));
+  let prochains=0;const choix=L.filter(x=>x.rang!==1||++prochains<=2).slice(0,4);
+  $('#actus').hidden=!choix.length;
+  $('.actus').replaceChildren(...choix.map((x,i)=>{const {e}=x,l=el('li'),t=el('div'),h=el('h3'),quand=d(x)&&(d(x).length<8?jour(d(x)+'-01').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):jour(d(x)).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}));
+    l.dataset.fiche=x.fiche;t.append(el('span','quand',[x.futur&&'À venir',quand,x.genre.toLowerCase()].filter(Boolean).join(', ')));
+    // un lien : toute la case y mène
+    if(x.lien){const a=el('a','',e.titre);a.href=x.lien;if(/^https?:/.test(x.lien)){a.target='_blank';a.rel='noopener';}h.append(a);}else h.textContent=e.titre;
+    t.append(h);const p=(e.texte||[]).filter(y=>!y.startsWith('# '));if(p.length)t.append(...(x.lien?p.slice(0,1):p).map(y=>el('p',x.lien?'court':'',y)));
+    if(x.lien)t.append(el('span','plus',x.futur?(e.inscription?'Voir et s’inscrire':'Voir l’événement'):/instagram\.|linkedin\.|facebook\./.test(x.lien)?'Voir le post':/^https?:/.test(x.lien)?'En savoir plus':'Lire la suite'));
+    if(e.couverture){const im=el('img'),grande=photoDe(x.dossier,e.couverture);im.alt='';im.loading='lazy';if(i)im.onerror=()=>{im.onerror=null;im.src=grande;};im.src=i?photoDe(x.dossier,e.couverture,'-p'):grande;l.append(im);}
+    l.append(t);return l;}));
+}).catch(e=>{console.error(e);$('#actus').hidden=true;});
+
 // ---------- Simulateur : mêmes jours et mêmes textes que la page Sport ----------
 charge('sport').then(({activites})=>{
   const a=activites.find(x=>x.id==='simulateur'),jours=joursOuverts(a);
