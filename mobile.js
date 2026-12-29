@@ -55,3 +55,11 @@ function fluide(rendu){
  const suit=()=>{prevu=0;const y=Math.max(0,scrollY),d=y-y0;y0=y;cumul=d*cumul>0?cumul+d:d;
    const montre=y>innerHeight*.9&&(barre.inert?cumul<-24:cumul<24);if(montre===barre.inert){barre.inert=!montre;barre.classList.toggle('visible',montre);}};
  addEventListener('scroll',()=>{prevu||=requestAnimationFrame(suit);},{passive:true});}
+
+// ---------- Bas de page : les cases du cartouche viennent de data/pied.json (mode admin), les projets de data/projets.json ----------
+{const c=document.querySelector('footer .cartouche'),lis=f=>fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw r.status;return r.json();}),cree=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e;};
+ if(c)Promise.all([lis('pied'),lis('projets').catch(()=>({projets:[]}))]).then(([{cases},{projets}])=>{
+   c.replaceChildren(...cases.map((k,n)=>{if(k.masque)return'';const d=cree('div'),u=cree('ul');d.dataset.fiche='pied.cases.'+n;
+     for(const [t,l] of [...(k.projets?projets.filter(p=>!p.masque&&p.page).map(p=>[p.nom,p.page]):[]),...(k.lignes||[])]){const i=cree('li');
+       if(/^(https?:|mailto:|[\w-]+\.html)/i.test(l||'')){const a=cree('a',t);a.href=l;if(/^http/i.test(l)){a.target='_blank';a.rel='noopener';}i.append(a);}else i.textContent=t;u.append(i);}
+     d.append(cree('h3',k.titre),u);return d;}).filter(Boolean));}).catch(e=>console.error(e));}

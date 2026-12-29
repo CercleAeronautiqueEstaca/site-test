@@ -20,7 +20,7 @@ charge('sport').then(({activites})=>{
 }).catch(e=>{console.error(e);$('#simu').onclick=()=>{location.href='sport.html#simulateur';};});
 
 // ---------- Récit : les mots s'allument quand on arrive sur l'histoire ----------
-{const recit=$('.recit'),p=$('p',recit);let mots=[];const coupe=()=>{mots=p.textContent.split(' ').map(m=>el('span','',m));p.replaceChildren(...mots.flatMap(m=>[m,' ']));};coupe();
+{const recit=$('.recit'),p=$('p',recit);let mots=[];const coupe=()=>{let debut=true;mots=p.textContent.split(' ').map(m=>{const s=el('span',debut?'amorce':'',m);if(debut&&/[.!?]$/.test(m)){s.classList.add('fin');debut=false;}return s;});p.replaceChildren(...mots.flatMap(m=>[m,' ']));};coupe();
  if(!calme){let prevu=0;
   const avance=()=>{prevu=0;const d=Math.min(1,Math.max(0,(innerHeight*.92-recit.getBoundingClientRect().top)/(innerHeight*.6)))*(mots.length+5);
     mots.forEach((m,i)=>m.style.opacity=.13+.87*Math.min(1,Math.max(0,(d-i)/4)));};
@@ -36,9 +36,12 @@ charge('projets').then(({projets})=>{
     if(p.ecusson){e.src=p.ecusson;e.alt='';o.append(e);}else o.append(el('i'));o.append(el('b','',p.nom));
     d.append(el('p','',p.texte));if(p.page){const l=el('a','bouton','Voir le projet');l.href=p.page;l.setAttribute('aria-label','Voir le projet '+p.nom);d.append(l);}
     if(p.plan){i.src=p.plan;i.alt=p.alt||'';a.append(i);}a.append(d);liste.append(o);vitrine.append(a);onglets.push(o);}
-  const choisit=o=>onglets.forEach(x=>{const oui=x===o;x.setAttribute('aria-selected',oui);x.tabIndex=oui?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!oui;});
-  onglets.forEach((o,i)=>{o.onclick=()=>choisit(o);o.onkeydown=e=>{const pas={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!pas)return;e.preventDefault();const s=onglets[(i+pas+onglets.length)%onglets.length];choisit(s);s.focus();};});
-  choisit(onglets[0]);
+  // ordinateur : des onglets, le plan à droite. Téléphone : un accordéon, chaque projet s'ouvre juste sous son nom, et se referme si on le touche encore
+  const etroit=matchMedia('(max-width:800px)'),panneau=o=>document.getElementById(o.getAttribute('aria-controls'));let ouvert=onglets[0];
+  const choisit=o=>{ouvert=o;onglets.forEach(x=>{const oui=x===o;x.classList.toggle('actif',oui);x.setAttribute(etroit.matches?'aria-expanded':'aria-selected',oui);x.tabIndex=oui||etroit.matches?0:-1;panneau(x).hidden=!oui;});};
+  const range=()=>{const m=etroit.matches;m?liste.removeAttribute('role'):liste.setAttribute('role','tablist');for(const o of onglets){const a=panneau(o);o.removeAttribute(m?'aria-selected':'aria-expanded');m?o.removeAttribute('role'):o.setAttribute('role','tab');a.setAttribute('role',m?'region':'tabpanel');m?o.after(a):vitrine.append(a);}choisit(ouvert||(m?null:onglets[0]));};
+  onglets.forEach((o,i)=>{o.onclick=()=>{if(!etroit.matches)return choisit(o);const y=o.getBoundingClientRect().top;choisit(ouvert===o?null:o);scrollBy({top:o.getBoundingClientRect().top-y,behavior:'instant'});};o.onkeydown=e=>{if(etroit.matches)return;const pas={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!pas)return;e.preventDefault();const s=onglets[(i+pas+onglets.length)%onglets.length];choisit(s);s.focus();};});
+  range();etroit.addEventListener('change',range);
 }).catch(e=>console.error(e));
 
 // ---------- Arrivée depuis une autre page (Adhérer, Projets) : on se place au bon endroit, et on y reste pendant que la page se remplit ----------

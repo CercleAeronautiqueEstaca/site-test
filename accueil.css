@@ -53,15 +53,15 @@ body.accueil .logos img,body.accueil .logos img+img{width:100%;max-height:13vh;o
 .liste img{object-fit:contain;width:84px;height:84px;display:block}
 .liste b{font-weight:600;font-size:clamp(1.25rem,2.1vw,1.7rem);line-height:1.15;letter-spacing:-.03em}
 @media(hover:hover){.liste button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}
-.liste button[aria-selected=true]{background:var(--monde);color:#fff;padding-left:22px}.liste button[aria-selected=true] b{text-decoration:none}
-.liste button:focus-visible{outline-offset:-6px}.liste button[aria-selected=true]:focus-visible{outline-color:#fff}
+.liste button.actif{background:var(--monde);color:#fff;padding-left:22px}.liste button.actif b{text-decoration:none}
+.liste button:focus-visible{outline-offset:-6px}.liste button.actif:focus-visible{outline-color:#fff}
 .vitrine{display:grid}
-.vitrine article{background:var(--monde);color:#fff;padding:36px;display:flex;flex-direction:column;gap:30px;animation:montre .45s ease-out}
-.vitrine article[hidden]{display:none}
+.atelier article{background:var(--monde);color:#fff;padding:36px;display:flex;flex-direction:column;gap:30px;animation:montre .45s ease-out}
+.atelier article[hidden]{display:none}
 @keyframes montre{from{opacity:.35}}
-.vitrine article>img{width:100%;flex:1;min-height:0;height:380px;object-fit:contain}
-.vitrine div{display:flex;justify-content:space-between;align-items:end;gap:30px}.vitrine p{max-width:44ch}
-body.accueil .vitrine .bouton{background:#fff;color:var(--marine);flex:none}.vitrine :focus-visible{outline-color:#fff}
+.atelier article>img{width:100%;flex:1;min-height:0;height:380px;object-fit:contain}
+.atelier article div{display:flex;justify-content:space-between;align-items:end;gap:30px}.atelier article p{max-width:44ch}
+body.accueil .atelier article .bouton{background:#fff;color:var(--marine);flex:none}.atelier article :focus-visible{outline-color:#fff}
 /* Embarquer : un billet plein (adhésion), un billet tracé (simulateur) */
 .billets{display:grid;grid-template-columns:1fr 1fr;gap:30px}
 .billet-a{--fond:#fff;--sur:var(--marine);display:grid;grid-template-columns:1fr 176px;color:var(--sur)}.billet-a.plein{--fond:var(--marine);--sur:#fff}
@@ -84,28 +84,26 @@ body.accueil .billet-a .bouton{margin-top:auto;background:var(--sur);color:var(-
 .defile ul{list-style:none;display:flex;align-items:center;gap:76px;padding-right:76px}
 .defile{--k:76px}.defile img{display:block;width:calc(var(--k)*var(--q,1.8));height:auto}
 .defile img.sombre{box-sizing:content-box;padding:12px 14px;border-radius:4px}   /* logo blanc : sa couleur de fond est réglée dans sa fiche */
-/* Contact */
-body.accueil footer{background:var(--marine);color:#dfe8f3;border:0;text-align:left;font-size:1rem;display:grid;grid-template-columns:1.6fr 1fr auto;gap:34px 60px;align-items:end;padding:clamp(56px,7vw,90px) clamp(16px,4vw,56px)}
-footer h2{color:#fff;font-size:1.25rem;margin-bottom:8px}
-footer .mail{color:#fff;font-weight:600;font-size:clamp(1.4rem,3.6vw,2.9rem);letter-spacing:-.04em;line-height:1.2;text-decoration-thickness:2px;text-underline-offset:8px}
-footer .credit{grid-column:1/-1;font-size:.85rem;color:#a9bdd6}footer .credit a{color:inherit}
-footer address{font-style:normal}footer ul{list-style:none}footer li a{text-underline-offset:5px}footer li+li{margin-top:6px}
-body.accueil footer :focus-visible{outline-color:#fff}
 @media(max-width:800px){
   .envol{height:130vh}.plans .dessus{display:none}.plans .profil{width:118vw;left:-24vw;top:40%}.plans span{display:none}
-  .titre h1{font-size:11vw}.titre p{margin:12px auto 20px;font-size:.98rem}
-  .billets,.duo{grid-template-columns:1fr}.histoire{grid-template-columns:1fr;gap:38px;min-height:0;padding-bottom:0}.recit p{font-size:1.45rem}.equipe img{height:auto}.logos div{grid-template-columns:1fr 1fr;gap:26px 34px;align-items:center}body.accueil .logos img,body.accueil .logos img+img{max-height:80px}
+  .titre h1{font-size:8.9vw;text-wrap:balance}.titre p{margin:14px auto 22px;font-size:1rem;text-wrap:balance}
+  .billets,.duo{grid-template-columns:1fr}.histoire{grid-template-columns:1fr;gap:38px;min-height:0;padding-bottom:0}.histoire{gap:34px}
+  /* la première phrase en grand, la suite en texte courant ; la photo prend toute la largeur ; les logos tiennent sur une ligne */
+  .recit p{display:block;text-align:center;font-weight:400;font-size:1.06rem;line-height:1.65;letter-spacing:0;text-wrap:pretty}.recit .amorce{font-weight:600;font-size:1.62rem;line-height:1.24;letter-spacing:-.035em}.recit .fin::after{content:'';display:block;height:18px}
+  .equipe{margin:0 calc(-1*clamp(16px,4vw,56px));border-radius:0}.equipe img{height:auto}
+  .logos div{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:center}body.accueil .logos img,body.accueil .logos img+img{height:62px;max-height:none}.logos figcaption{margin-top:14px;font-size:.95rem}
   .lignes a,.duo li,.duo li:last-child{grid-template-columns:74px 1fr;gap:4px 18px;padding:18px 0}.lignes img{width:74px;height:74px}
   .lignes a img{grid-row:1/3}.lignes a b{align-self:end}.lignes a span{align-self:start;font-size:.95rem}
   .duo li+li{border-top:1px solid var(--trait)!important}.duo b{font-size:1.2rem}.duo span{font-size:.95rem}
-  .atelier{grid-template-columns:1fr;min-height:0}.liste button{grid-template-columns:60px 1fr;padding:12px 14px 12px 0;gap:16px}.liste button[aria-selected=true]{padding-left:14px}.liste img{width:60px;height:60px}
-  .vitrine article{padding:22px 18px;gap:20px}.vitrine article>img{height:56vw;flex:none}.vitrine div{flex-direction:column;align-items:flex-start;gap:18px}
+  .atelier{grid-template-columns:1fr;min-height:0}.liste{grid-auto-rows:auto}.liste button{grid-template-columns:60px 1fr auto;padding:12px 6px 12px 0;gap:16px}
+  .liste button::after{content:'';width:11px;height:11px;margin-right:6px;border:solid;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s ease-out}.liste button.actif::after{transform:translateY(3px) rotate(225deg)}.liste button.actif{border-bottom-color:var(--monde)}.liste,.vitrine{overflow-anchor:none}
+  .liste button.actif{padding-left:14px}.liste img{width:60px;height:60px}
+  .atelier article{padding:22px 18px;gap:20px}.atelier article>img{height:56vw;flex:none}.atelier article div{flex-direction:column;align-items:flex-start;gap:18px}
   .billet-a{grid-template-columns:1fr 118px}.billet-a>div{padding:24px 20px}.billet-a>.talon{padding:24px 14px}.talon b{font-size:1.35rem}.talon .barres{margin-top:auto}
   .partenaires{padding-bottom:64px}.defile{--k:54px}.defile ul{gap:34px;padding-right:34px}.defile img.sombre{padding:8px 10px}
-  body.accueil footer{grid-template-columns:1fr;gap:28px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.defile{animation:none}.envol{height:auto}.envol .fixe{position:relative}.recit span{opacity:1}.vitrine article{animation:none}.defile{width:auto}.defile ul{flex-wrap:wrap;justify-content:center;gap:30px 50px;padding:0 20px}.defile ul+ul{display:none}.billet-a>.talon,.lignes a{transition:none}}
-@media(max-width:800px){.titre .bouton{min-width:min(100%,280px)}footer li+li{margin-top:0}footer li a{display:inline-block;padding:9px 0}.aussi a{display:inline-block;padding:4px 0}.vitrine .bouton{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.defile{animation:none}.envol{height:auto}.envol .fixe{position:relative}.recit span{opacity:1}.atelier article{animation:none}.defile{width:auto}.defile ul{flex-wrap:wrap;justify-content:center;gap:30px 50px;padding:0 20px}.defile ul+ul{display:none}.billet-a>.talon,.lignes a{transition:none}}
+@media(max-width:800px){.titre .bouton{min-width:min(100%,280px)}.aussi a{display:inline-block;padding:4px 0}.atelier article .bouton{width:100%;text-align:center}}
 /* Billets : sur un écran étroit le talon passe sous le billet */
 @media(max-width:480px){
   .billet-a{grid-template-columns:1fr}.billet-a>div{border-radius:14px 14px 0 0;padding:24px 20px}.billet-a .bouton{width:100%;text-align:center}
@@ -115,4 +113,3 @@ body.accueil footer :focus-visible{outline-color:#fff}
 @media(max-height:500px) and (orientation:landscape){.envol .fixe{min-height:300px}.envol nav{padding-top:10px;padding-bottom:6px}.plans{display:none}.titre{bottom:16px}.titre h1{font-size:min(5vw,11vh)}.titre p{display:none}.titre .bouton{margin-top:12px;padding:11px 26px}}
 /* 3D impossible (téléphone ancien) : une image fixe du Spitfire */
 #vue .secours{position:absolute;left:50%;top:32%;width:min(112%,1100px);transform:translate(-50%,-50%)}
-body.accueil footer div p{margin-top:12px}body.accueil footer div p a{color:#fff;text-underline-offset:5px}

@@ -1,0 +1,72 @@
+{
+ "cases": [
+  {
+   "titre": "Le CAE",
+   "lignes": [
+    [
+     "Accueil",
+     "index.html"
+    ],
+    [
+     "Événements",
+     "evenements.html"
+    ],
+    [
+     "Sport",
+     "sport.html"
+    ],
+    [
+     "Contact",
+     "contact.html"
+    ],
+    [
+     "Adhérer",
+     "index.html#embarquer"
+    ]
+   ]
+  },
+  {
+   "titre": "Projets",
+   "projets": true,
+   "lignes": []
+  },
+  {
+   "titre": "Nous trouver",
+   "lignes": [
+    [
+     "ESTACA Campus",
+     ""
+    ],
+    [
+     "12 avenue Paul Delouvrier",
+     ""
+    ],
+    [
+     "78180 Montigny-le-Bretonneux",
+     ""
+    ],
+    [
+     "cercleaero@estaca.eu",
+     "mailto:cercleaero@estaca.eu"
+    ]
+   ]
+  },
+  {
+   "titre": "Nous suivre",
+   "lignes": [
+    [
+     "Instagram",
+     "https://www.instagram.com/caestaca"
+    ],
+    [
+     "LinkedIn",
+     "https://www.linkedin.com/company/caestaca/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/caestaca"
+    ]
+   ]
+  }
+ ]
+}
