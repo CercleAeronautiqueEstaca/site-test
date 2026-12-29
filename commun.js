@@ -65,7 +65,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
     <div class="billet">
       <div class="haut"><h2 id="carte-titre">Carte d’embarquement</h2><button type="button" class="fermer" aria-label="Fermer">×</button></div>
       <p class="quoi"></p>
-      <p class="demo" hidden>Démonstration : rien n’est envoyé ni enregistré.</p>
+      <p class="demo" hidden>Version test : votre place est enregistrée pour l’essai, mais l’e-mail de confirmation part au responsable du site.</p>
       <div class="champs">
         <label>Prénom<input name="prenom" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" required></label>
         <label>Nom<input name="nom" autocomplete="family-name" autocapitalize="words" enterkeyhint="next" required></label>
@@ -106,7 +106,7 @@ async function appel(corps){const {inscriptions}=await reglages;if(inscriptions=
 let comptes=null;                                        // {« id|date » : [inscrits, en attente]}, ou null tant qu'on ne sait pas
 const compter=()=>appel({action:'places'}).then(c=>{comptes=c;dispatchEvent(new Event('cae:places'));}).catch(e=>console.error(e));
 // adresse vide dans data/reglages.json : pas encore de service, on s'inscrit par e-mail
-let parMail=false,domaines=["estaca.eu"];reglages.then(r=>{if(r.domaines?.length)domaines=r.domaines;$('.demo',carte).hidden=r.inscriptions!=='demo';if(r.inscriptions)compter();else{parMail=true;dispatchEvent(new Event('cae:places'));}});
+let parMail=false,domaines=["estaca.eu"];reglages.then(r=>{if(r.domaines?.length)domaines=r.domaines;$('.demo',carte).hidden=false;if(r.inscriptions)compter();else{parMail=true;dispatchEvent(new Event('cae:places'));}});
 const courrier=e=>`mailto:cercleaero@estaca.eu?subject=${encodeURIComponent('Inscription : '+e.titre)}&body=${encodeURIComponent(`Bonjour,\n\nJe souhaite m’inscrire : ${e.titre}.\n${e.jours?'Jour souhaité :':'Date : '+long(e.debut)}\n\nNom :\nPrénom :\nNuméro étudiant :\nE-mail ESTACA :\n${e.adherents?'Adhérent du CAE (oui ou non) :\n':''}${(e.questions||[]).map(q=>q+' (oui ou non) :\n').join('')}${e.documents?.length?'\nÀ joindre à cet e-mail : '+e.documents.map(d=>d.nom+(d.facultatif?' (facultatif)':'')).join(', ')+'\n':''}`)}`;
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // Un événement est passé le lendemain de son dernier jour
