@@ -1,6 +1,5 @@
 {
- "lire": "inscriptions : adresse du service qui enregistre les inscriptions. Maquette : _inscriptions. En ligne : l'adresse du script Google (archives/inscriptions-google). domaines : adresses e-mail acceptées à l'inscription.",
- "inscriptions": "",
+ "inscriptions": "demo",
  "domaines": [
   "estaca.eu"
  ]

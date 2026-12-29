@@ -56,6 +56,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
     <div class="billet">
       <div class="haut"><h2 id="carte-titre">Carte d’embarquement</h2><button type="button" class="fermer" aria-label="Fermer">×</button></div>
       <p class="quoi"></p>
+      <p class="demo" hidden>Démonstration : rien n’est envoyé ni enregistré.</p>
       <div class="champs">
         <label>Prénom<input name="prenom" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" required></label>
         <label>Nom<input name="nom" autocomplete="family-name" autocapitalize="words" enterkeyhint="next" required></label>
@@ -91,11 +92,13 @@ vue.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pas(1);if(e.key==='Ar
 
 // ---------- Places : le service d'inscription (adresse dans data/reglages.json) tient le compte ----------
 const reglages=fetch('data/reglages.json').then(r=>r.json());
-async function appel(corps){const {inscriptions}=await reglages,d=await (await fetch(inscriptions,{method:'POST',body:JSON.stringify(corps)})).json();if(d.erreur)throw Object.assign(new Error(d.erreur),{clair:true});return d;}
+// « demo » (version test, avant le branchement de Google) : le formulaire répond, mais rien ne sort de cette page
+async function appel(corps){const {inscriptions}=await reglages;if(inscriptions==='demo')return corps.action==='places'?{}:{etat:'confirme',demo:true};
+  const d=await (await fetch(inscriptions,{method:'POST',body:JSON.stringify(corps)})).json();if(d.erreur)throw Object.assign(new Error(d.erreur),{clair:true});return d;}
 let comptes=null;                                        // {« id|date » : [inscrits, en attente]}, ou null tant qu'on ne sait pas
 const compter=()=>appel({action:'places'}).then(c=>{comptes=c;dispatchEvent(new Event('cae:places'));}).catch(e=>console.error(e));
 // adresse vide dans data/reglages.json : pas encore de service, on s'inscrit par e-mail
-let parMail=false,domaines=["estaca.eu"];reglages.then(r=>{if(r.domaines?.length)domaines=r.domaines;if(r.inscriptions)compter();else{parMail=true;dispatchEvent(new Event('cae:places'));}});
+let parMail=false,domaines=["estaca.eu"];reglages.then(r=>{if(r.domaines?.length)domaines=r.domaines;$('.demo',carte).hidden=r.inscriptions!=='demo';if(r.inscriptions)compter();else{parMail=true;dispatchEvent(new Event('cae:places'));}});
 const courrier=e=>`mailto:cercleaero@estaca.eu?subject=${encodeURIComponent('Inscription : '+e.titre)}&body=${encodeURIComponent(`Bonjour,\n\nJe souhaite m’inscrire : ${e.titre}.\n${e.jours?'Jour souhaité :':'Date : '+long(e.debut)}\n\nNom :\nPrénom :\nNuméro étudiant :\nE-mail ESTACA :\n${e.adherents?'Adhérent du CAE (oui ou non) :\n':''}${(e.questions||[]).map(q=>q+' (oui ou non) :\n').join('')}${e.documents?.length?'\nÀ joindre à cet e-mail : '+e.documents.map(d=>d.nom+(d.facultatif?' (facultatif)':'')).join(', ')+'\n':''}`)}`;
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // Un événement est passé le lendemain de son dernier jour
@@ -138,7 +141,7 @@ function embarquer(e){
   $('[data-adherent]',carte).hidden=!e.adherents;form.adherent.required=!!e.adherents;
   // questions et documents choisis dans la fiche, en mode admin
   $('[data-questions]',carte).replaceChildren(...(e.questions||[]).map((q,i)=>{const f=el('fieldset');f.append(el('legend','',q),...['Oui','Non'].map(v=>{const l=el('label'),r=el('input');r.type='radio';r.name='q'+i;r.value=v;r.required=true;l.append(r,v);return l;}));return f;}));
-  $('[data-documents]',carte).replaceChildren(...(e.documents||[]).map((d,i)=>{const l=el('label','',d.nom+(d.facultatif?' (facultatif)':'')),f=el('input');f.type='file';f.name='d'+i;f.accept='application/pdf,image/jpeg,image/png';f.required=!d.facultatif;l.append(f,el('small','','PDF ou photo, 5 Mo au maximum'));return l;}));
+  $('[data-documents]',carte).replaceChildren(...(e.documents||[]).map((d,i)=>{const l=el('label','fichier'),f=el('input'),t=el('span','',d.nom+(d.facultatif?' (facultatif)':'')),n=el('small','','PDF ou photo, 5 Mo max'),b=el('i','','Choisir');f.type='file';f.onchange=()=>{const x=f.files[0];l.classList.toggle('plein',!!x);n.textContent=x?x.name:'PDF ou photo, 5 Mo max';b.textContent=x?'Changer':'Choisir';};f.name='d'+i;f.accept='application/pdf,image/jpeg,image/png';f.required=!d.facultatif;t.append(n);l.append(f,t,b);return l;}));
   $('[data-docs]',carte).hidden=!e.documents?.length;
   souche('titre').textContent=e.titre;souche('date').textContent=long(e.debut);souche('lieu').textContent=e.lieu||'À préciser';libelle();
   carte.showModal();if(!telephone)form.prenom.focus();      // sur téléphone, le clavier cacherait la carte dès l'ouverture
@@ -157,7 +160,7 @@ async function piece(f,nom){
 form.addEventListener('submit',async ev=>{ev.preventDefault();if(occupe)return;if(form.classList.contains('valide')){carte.close();return;}
   occupe=true;valider.disabled=true;dit('Envoi en cours…');const f=form;
   try{const docs=[];for(const [i,d] of (choix.documents||[]).entries()){const x=f['d'+i].files[0];if(x)docs.push(await piece(x,d.nom));}
-    const r=await appel({action:'inscrire',ev:choix.id,creneau:f.creneau.value,prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',reponses:Object.fromEntries((choix.questions||[]).map((q,i)=>[q,f['q'+i].value])),docs,site:f.site.value}),mail=r.mail?' Vous recevez un e-mail de confirmation.':'';
+    const r=await appel({action:'inscrire',ev:choix.id,creneau:f.creneau.value,prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',reponses:Object.fromEntries((choix.questions||[]).map((q,i)=>[q,f['q'+i].value])),docs,site:f.site.value}),mail=r.demo?' C’est une démonstration : aucune inscription n’a été enregistrée.':r.mail?' Vous recevez un e-mail de confirmation.':'';
     dit(r.etat==='attente'?`${r.deja?'Cette adresse est déjà sur la liste d’attente':'C’est complet, vous êtes sur la liste d’attente'}, en position ${r.rang}.${mail}`:r.deja?'Cette adresse est déjà inscrite. Votre place est réservée.':'Votre place est réservée.'+mail);
     f.classList.add('valide');valider.textContent='Fermer';retour.focus();
   }catch(e){dit(e.clair?e.message:'L’inscription n’est pas partie. Vérifiez votre connexion, puis réessayez.',true);}

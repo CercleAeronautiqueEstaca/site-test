@@ -18,7 +18,7 @@ fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).the
       if(!semaine&&a.inscription==='formulaire'&&/\d/.test(a.places??'')){const p=el('dd'),maj=()=>p.textContent=motPlaces(x);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
       d.append(porte(x,mot));}
     c.append(g,d);s.append(h,...(a.photo?[i]:[]),c);
-    if(a.type){const z=el('div','dates');z.dataset.collection='sport.aVenir';z.dataset.neuf=JSON.stringify({type:a.type});z.dataset.un={vol:'une journée vol',stage:'un stage'}[a.type];z.append(...dates.map(([e,k])=>annonce(e,'sport.aVenir.'+k)));s.append(z);}
+    if(a.type){const z=el('div','dates');z.dataset.collection='sport.aVenir';z.dataset.neuf=JSON.stringify({type:a.type});z.dataset.un={vol:'une journée vol',stage:'un stage'}[a.type];z.append(...dates.map(([e,k])=>annonce({...e,mot:'Activité'},'sport.aVenir.'+k)));s.append(z);}
     const avant=[...visibles(a.editions).map(([e,k])=>[e,'img/sp/',`sport.activites.${n}.editions.${k}`]),...(a.type?finis.filter(([e])=>e.type===a.type).map(([e,k,ou])=>[e,'img/sp/',`sport.${ou}.${k}`]):[])].sort(([x],[y])=>y.debut.localeCompare(x.debut));
     if(avant.length)s.append(el('h3','','Déjà passés'),...avant.map(([e,dossier,fiche])=>ligneCarnet(e,dossier,'',fiche)));
     $('#liste').append(s);}
