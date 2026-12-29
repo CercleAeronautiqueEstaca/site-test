@@ -14,7 +14,7 @@ charge('partenaires').then(async({partenaires})=>{
 
 // ---------- Simulateur : mêmes jours et mêmes textes que la page Sport ----------
 charge('sport').then(({activites})=>{
-  const a=activites.find(x=>x.id==='simulateur'),jours=joursOuverts(a.jourSemaine,a.sansSeance);
+  const a=activites.find(x=>x.id==='simulateur'),jours=joursOuverts(a.jourSemaine,a.sansSeance,a.horaires);
   $('#jeudi').textContent=jour(jours[0]).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
   $('#simu').onclick=()=>a.inscription==='formulaire'?embarquer({...a,mot:'Activité',jours}):location.href='sport.html#simulateur';
 }).catch(e=>{console.error(e);$('#simu').onclick=()=>{location.href='sport.html#simulateur';};});

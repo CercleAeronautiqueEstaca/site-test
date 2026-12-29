@@ -73,6 +73,8 @@
   .champs fieldset label{min-height:44px;margin:0 26px 0 0}
 }
 @media(max-width:480px){.champs{grid-template-columns:minmax(0,1fr);gap:14px}}
+/* Lien « Libérer ma place » des e-mails */
+#annuler{margin:auto;border:0;padding:0;background:none;width:min(100vw - 24px,480px);color:var(--encre)}#annuler::backdrop{background:rgba(20,20,20,.72)}#annuler .billet{border-radius:14px}#annuler .retour{margin-top:0}
 /* Annonce d’un événement, d’une journée vol ou d’un stage */
 .prochain{display:grid;grid-template-columns:1.5fr 1fr;gap:26px 60px;padding:34px 0;border-top:3px solid var(--encre)}
 .prochain h3{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:12px}
@@ -85,6 +87,14 @@
 .champs input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0;padding:0;accent-color:var(--encre);flex:none}
 .demo{background:var(--vif);font-weight:600;font-size:.92rem;border-radius:6px;padding:9px 13px;margin:-8px 0 20px}
 [data-questions],[data-documents]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}[data-questions]:empty,[data-documents]:empty{display:none}
+/* créneaux horaires : une case par créneau, avec les places qui restent */
+.creneaux>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.champs .creneaux label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 10px;margin:0;padding:9px 13px;min-height:58px;border:1.5px solid #8a8a8a;border-radius:6px;font-weight:600}
+.creneaux small{grid-column:2;font-weight:400;font-size:.86rem;color:var(--doux)}.creneaux small:empty{display:none}
+.creneaux label:has(:checked){background:var(--vif);border-color:var(--encre)}.creneaux label:has(:checked) small{color:var(--encre)}.creneaux label:has(:focus-visible){outline:3px solid var(--vif);outline-offset:2px}
+.creneaux label:has(:disabled){background:#efefef;color:#5c5c5c;cursor:not-allowed}
+@media(max-width:480px){.creneaux>div{grid-template-columns:minmax(0,1fr);gap:8px}.champs .creneaux label{grid-template-columns:auto 1fr auto;min-height:48px;padding:6px 13px}.creneaux small{grid-column:3}}
+.seances{display:grid;gap:4px}.seances span{display:flex;justify-content:space-between;gap:14px}.seances small{font-size:.92em;font-weight:400;white-space:nowrap}
 /* oui ou non : deux boutons côte à côte, à droite de la question */
 [data-questions] fieldset{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-width:0}[data-questions] legend{float:left;flex:1 1 220px;padding:0}
 .champs [data-questions] label{position:relative;margin:0;min-height:44px;min-width:74px;padding:0 18px;justify-content:center;border:1.5px solid #8a8a8a;border-radius:6px;font-weight:600}

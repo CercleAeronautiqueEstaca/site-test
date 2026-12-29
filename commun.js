@@ -1,6 +1,8 @@
 // Commun à Événements et Sport : petits outils, carnet, photo agrandie et carte d’embarquement (inscription).
 const $=(s,p=document)=>p.querySelector(s), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
-const jour=d=>new Date(d+'T12:00'), long=d=>d?jour(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'À préciser';
+// une date « 2027-01-28 », ou un créneau « 2027-01-28 14:00-14:30 »
+const heures=h=>h.split('-').map(t=>t.replace(/^0/,'').replace(':00','\u00a0h').replace(':','\u00a0h\u00a0')).join(' à ');
+const jour=d=>new Date(d.slice(0,10)+'T12:00'), long=d=>d?jour(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(d[10]?', '+heures(d.slice(11)):''):'À préciser';
 // Photo d'un contenu : « nom » dans le dossier de la page, ou « img/ajouts/nom » si elle vient du mode admin. suf « -p » = vignette
 const photoDe=(dossier,nom,suf='')=>(nom.includes('/')?nom:dossier+nom)+suf+'.webp';
 // Éléments visibles d'une liste, avec leur rang dans le fichier (le mode admin s'en sert pour les retrouver)
@@ -8,8 +10,10 @@ const visibles=l=>(l||[]).map((x,i)=>[x,i]).filter(([x])=>!x.masque);
 const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Les six prochains jeudis (ou autre jour), sans les dates de « sansSeance »
-function joursOuverts(n,sans=[]){const r=[],d=new Date();d.setHours(12,0,0,0);
-  while(r.length<6){d.setDate(d.getDate()+1);const t=iso(d);if(d.getDay()===n&&!sans.includes(t))r.push(t);}
+// créneaux horaires d'une activité un jour donné, sans ceux annulés ce jour-là ; tout le jour est fermé s'il n'en reste aucun
+const creneauxDe=(e,j)=>(e.horaires||[]).filter(h=>!(e.sansSeance||[]).includes(j+' '+h));
+function joursOuverts(n,sans=[],horaires=[]){const r=[],d=new Date();d.setHours(12,0,0,0);
+  while(r.length<6){d.setDate(d.getDate()+1);const t=iso(d);if(d.getDay()===n&&!sans.includes(t)&&(!horaires.length||horaires.some(h=>!sans.includes(t+' '+h))))r.push(t);}
   return r;}
 
 // Types d'événements : [au singulier, au pluriel]. Journées vol et stages sont seulement sur la page Sport (data/sport.json), le reste seulement sur Événements.
@@ -72,6 +76,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
         <label>Numéro étudiant<input name="numero" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" maxlength="15" pattern="[A-Za-z0-9\\-]{3,15}" title="Des chiffres et des lettres, sans espace" required></label>
         <label>E-mail ESTACA<input name="mail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" required></label>
         <label class="large" data-creneau hidden>Jour souhaité<select name="creneau"></select></label>
+        <fieldset class="large creneaux" data-horaires hidden><legend>Créneau</legend><div></div></fieldset>
         <label class="piege" aria-hidden="true">Ne pas remplir<input name="site" tabindex="-1" autocomplete="off"></label>
         <fieldset class="large" data-adherent hidden><legend>Réservé aux adhérents</legend><label><input type="checkbox" name="adherent" value="Oui">Je suis adhérent du CAE cette année</label></fieldset>
         <div class="large" data-questions></div>
@@ -138,15 +143,24 @@ function porte(e,mot='S’inscrire'){
 phrase('carte',$('#carte-titre'));reglages.then(r=>{const t=r.textes?.mention;if(t)$('#carte .mention').textContent=t;}).catch(()=>{});
 const carte=$('#carte'),form=$('form',carte),souche=k=>$(`[data-s=${k}]`,carte),retour=$('.retour',carte),valider=$('.valider',carte);let choix=null,occupe=false;
 const dit=(t,mal)=>{retour.textContent=t;retour.classList.toggle('mal',!!mal);};
-function libelle(){const date=choix.jours?form.creneau.value:undefined,plein=(!choix.jours||date)&&etatDe(choix,date).plein;valider.textContent=plein&&choix.attente?'Rejoindre la liste d’attente':choix.bouton||'S’inscrire';
-  if(choix.jours)souche('date').textContent=date?long(date):'À préciser';}
+// date choisie, avec l'heure si l'activité a des créneaux : « 2027-01-28 14:00-14:30 » ; vide tant que le choix n'est pas complet
+function creneauChoisi(){const j=form.creneau.value,h=form.querySelector('[name=horaire]:checked')?.value;return !j||!choix.horaires?.length?j:h?j+' '+h:'';}
+// les places restantes de chaque créneau, redessinées quand le compte change
+function dessineHoraires(){const j=form.creneau.value,z=$('[data-horaires]',carte),pris=form.querySelector('[name=horaire]:checked')?.value,H=j?creneauxDe(choix,j):[];z.hidden=!H.length;
+  $('div',z).replaceChildren(...H.map(h=>{const s=etatDe(choix,j+' '+h),l=el('label'),r=el('input'),ferme=s.plein&&!choix.attente;r.type='radio';r.name='horaire';r.value=h;r.required=true;r.disabled=ferme;r.checked=h===pris&&!ferme;
+    l.append(r,el('span','',heures(h)),el('small','',s.n===null||!s.su?'':s.plein?(choix.attente?'Liste d’attente':'Complet'):pl(s.reste)));return l;}));}
+addEventListener('cae:places',()=>{if(carte.open&&choix?.horaires?.length&&!form.classList.contains('valide')){dessineHoraires();libelle();}});
+function libelle(){const date=choix.jours?creneauChoisi():undefined,plein=(!choix.jours||date)&&etatDe(choix,date).plein;valider.textContent=plein&&choix.attente?'Rejoindre la liste d’attente':choix.bouton||'S’inscrire';
+  if(choix.jours)souche('date').textContent=long(date||form.creneau.value);}
 function embarquer(e){
   if(parMail){location.href=courrier(e);return;}
   choix=e;form.reset();form.mail.setCustomValidity('');form.classList.remove('valide');dit('');souche('nom').textContent='';valider.disabled=false;
   $('.quoi',carte).textContent=e.titre;souche('mot').textContent=e.mot||'Événement';
   // jours à choisir, pour les activités qui reviennent chaque semaine
   const c=form.creneau,bloc=$('[data-creneau]',carte);bloc.hidden=!e.jours;c.required=!!e.jours;
-  c.replaceChildren(new Option('Choisir un jour',''),...(e.jours||[]).map(j=>{const s=etatDe(e,j),o=new Option(long(j)+(s.n===null||!s.su?'':s.plein?(e.attente?' (complet, liste d’attente)':' (complet)'):` (${pl(s.reste)})`),j);o.disabled=s.plein&&!e.attente;return o;}));
+  c.replaceChildren(new Option('Choisir un jour',''),...(e.jours||[]).map(j=>{if(e.horaires?.length){const S=creneauxDe(e,j).map(h=>etatDe(e,j+' '+h)),n=S.every(s=>s.su&&s.n!==null)?S.reduce((t,s)=>t+s.reste,0):null,o=new Option(long(j)+(n===null?'':n?` (${pl(n)})`:e.attente?' (complet, liste d’attente)':' (complet)'),j);o.disabled=n===0&&!e.attente;return o;}
+    const s=etatDe(e,j),o=new Option(long(j)+(s.n===null||!s.su?'':s.plein?(e.attente?' (complet, liste d’attente)':' (complet)'):` (${pl(s.reste)})`),j);o.disabled=s.plein&&!e.attente;return o;}));
+  dessineHoraires();if(e.horaires?.length)compter();      // places à jour à l'ouverture
   $('[data-adherent]',carte).hidden=!e.adherents;form.adherent.required=!!e.adherents;
   // questions et documents choisis dans la fiche, en mode admin
   $('[data-questions]',carte).replaceChildren(...(e.questions||[]).map((q,i)=>{const f=el('fieldset');f.append(el('legend','',q),...['Oui','Non'].map(v=>{const l=el('label'),r=el('input');r.type='radio';r.name='q'+i;r.value=v;r.required=true;l.append(r,v);return l;}));return f;}));
@@ -155,7 +169,7 @@ function embarquer(e){
   souche('titre').textContent=e.titre;souche('date').textContent=long(e.debut);souche('lieu').textContent=e.lieu||'À préciser';libelle();
   carte.showModal();if(!telephone)form.prenom.focus();      // sur téléphone, le clavier cacherait la carte dès l'ouverture
 }
-form.addEventListener('input',()=>{souche('nom').textContent=`${form.prenom.value} ${form.nom.value}`.trim();if(!occupe)dit('');libelle();});
+form.addEventListener('input',ev=>{if(ev.target===form.creneau)dessineHoraires();souche('nom').textContent=`${form.prenom.value} ${form.nom.value}`.trim();if(!occupe)dit('');libelle();});
 // l'adresse doit être celle de l'école (domaines réglés dans data/reglages.json) ; le service d'inscription le vérifie aussi
 const mailEcole=m=>domaines.some(d=>m.trim().toLowerCase().endsWith('@'+d));
 form.mail.addEventListener('input',()=>form.mail.setCustomValidity(!form.mail.value||mailEcole(form.mail.value)?'':'Utilisez votre adresse de l’école, en @'+domaines.join(' ou @')+'.'));
@@ -169,10 +183,28 @@ async function piece(f,nom){
 form.addEventListener('submit',async ev=>{ev.preventDefault();if(occupe)return;if(form.classList.contains('valide')){carte.close();return;}
   occupe=true;valider.disabled=true;dit('Envoi en cours…');const f=form;
   try{const docs=[];for(const [i,d] of (choix.documents||[]).entries()){const x=f['d'+i].files[0];if(x)docs.push(await piece(x,d.nom));}
-    const r=await appel({action:'inscrire',ev:choix.id,creneau:f.creneau.value,prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',reponses:Object.fromEntries((choix.questions||[]).map((q,i)=>[q,f['q'+i].value])),docs,site:f.site.value}),mail=r.demo?' C’est une démonstration : aucune inscription n’a été enregistrée.':r.mail?' Vous recevez un e-mail de confirmation.':'';
+    const r=await appel({action:'inscrire',ev:choix.id,creneau:creneauChoisi(),prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',reponses:Object.fromEntries((choix.questions||[]).map((q,i)=>[q,f['q'+i].value])),docs,site:f.site.value}),mail=r.demo?' C’est une démonstration : aucune inscription n’a été enregistrée.':r.mail?' Vous recevez un e-mail de confirmation.':'';
     dit(r.etat==='attente'?`${r.deja?'Cette adresse est déjà sur la liste d’attente':'C’est complet, vous êtes sur la liste d’attente'}, en position ${r.rang}.${mail}`:r.deja?'Cette adresse est déjà inscrite. Votre place est réservée.':'Votre place est réservée.'+mail);
     f.classList.add('valide');valider.textContent='Fermer';retour.focus();
   }catch(e){dit(e.clair?e.message:'L’inscription n’est pas partie. Vérifiez votre connexion, puis réessayez.',true);}
   finally{occupe=false;valider.disabled=false;compter();}});
 $('.fermer',carte).onclick=()=>carte.close();
 carte.addEventListener('click',e=>{if(e.target===carte)carte.close();});
+
+// ---------- Lien « Libérer ma place » des e-mails : ?annuler=identifiant ----------
+// ici et pas sur une page Google : Google refuse ses pages à qui a plusieurs comptes ouverts
+const aAnnuler=new URLSearchParams(location.search).get('annuler');
+if(/^[0-9a-f]{32}$/.test(aAnnuler||'')){
+  document.body.insertAdjacentHTML('beforeend','<dialog id="annuler" aria-labelledby="annuler-titre"><div class="billet"><div class="haut"><h2 id="annuler-titre">Votre inscription</h2><button type="button" class="fermer" aria-label="Fermer">×</button></div><p class="quoi" hidden></p><p class="retour" role="status">Un instant…</p><button type="button" class="valider" hidden></button></div></dialog>');
+  const d=$('#annuler'),titre=$('h2',d),quoi=$('.quoi',d),mot=$('.retour',d),b=$('.valider',d),dire=(t,mal)=>{mot.textContent=t;mot.classList.toggle('mal',!!mal);};
+  const demande=async(oui)=>{b.disabled=true;
+    try{const r=await appel({action:'annuler',id:aAnnuler,...(oui&&{oui})});
+      if(r.fait){titre.textContent='C’est fait';dire('Votre place est libérée. Merci d’avoir prévenu.');b.hidden=true;compter();}
+      else if(!r.titre){titre.textContent='Inscription introuvable';dire('Elle a déjà été retirée, ou l’événement est passé.');b.hidden=true;}
+      else{const attente=r.etat==='attente';titre.textContent=attente?'Quitter la liste d’attente':'Libérer votre place';quoi.textContent=r.titre+(r.creneau?`, ${long(r.creneau)}`:'');quoi.hidden=false;
+        dire(attente?'Votre nom sera retiré de la liste.':'Quelqu’un d’autre pourra en profiter.');b.textContent=attente?'Quitter la liste':'Libérer ma place';b.onclick=()=>{dire('Un instant…');demande(true);};b.hidden=false;}
+    }catch(e){dire(e.clair?e.message:'Cela n’a pas marché. Vérifiez votre connexion, puis réessayez.',true);b.textContent='Réessayer';b.onclick=()=>{dire('Un instant…');demande(oui);};b.hidden=false;}
+    finally{b.disabled=false;}};
+  $('.fermer',d).onclick=()=>d.close();d.addEventListener('close',()=>history.replaceState(null,'',location.pathname));
+  d.showModal();demande();
+}

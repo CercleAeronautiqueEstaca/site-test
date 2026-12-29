@@ -14,7 +14,10 @@ fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).the
     for(const [k,v] of faits)dl.append(el('dt','',k),el('dd','',v));d.append(dl);
     const mot=a.bouton||'S’inscrire';
     if(a.type){if(!dates.length)d.append(phrase('rienSport',el('p','etat','Aucune date ouverte pour l’instant. Les prochaines s’afficheront ici.')));}
-    else if(a.inscription){const semaine='jourSemaine' in a,x={...a,mot:'Activité',debut:semaine?'':a.debut,jours:semaine?joursOuverts(a.jourSemaine,a.sansSeance):null};
+    else if(a.inscription){const semaine='jourSemaine' in a,x={...a,mot:'Activité',debut:semaine?'':a.debut,jours:semaine?joursOuverts(a.jourSemaine,a.sansSeance,a.horaires):null};
+      // créneaux de la prochaine séance, avec les places qui restent
+      if(semaine&&a.horaires?.length&&a.inscription==='formulaire'){const j=x.jours[0],z=el('dd','seances'),maj=()=>z.replaceChildren(...creneauxDe(a,j).map(h=>{const s=etatDe(x,j+' '+h),l=el('span','',heures(h));l.append(el('small','',s.n===null?'Libre':s.plein?'Complet':s.su?pl(s.reste):pl(s.n)));return l;}));
+        maj();addEventListener('cae:places',maj);dl.append(el('dt','',jour(j).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,m=>m.toUpperCase())),z);}
       if(!semaine&&a.inscription==='formulaire'&&/\d/.test(a.places??'')){const p=el('dd'),maj=()=>p.textContent=motPlaces(x);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
       d.append(porte(x,mot));}
     c.append(g,d);s.append(h,...(a.photo?[i]:[]),c);
