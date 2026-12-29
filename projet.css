@@ -67,6 +67,8 @@ body footer .appel .bouton{display:inline-block;font:600 1.05rem Poppins,sans-se
 @media(hover:hover){body footer .appel .bouton:hover{background:#fff;color:var(--pied);text-decoration:underline;text-decoration-thickness:2px}footer .cartouche a:hover{text-decoration:underline}}
 footer .cartouche{border:1px solid rgba(255,255,255,.38);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;overflow:hidden}
 footer .cartouche>*{padding:22px 24px 24px;box-shadow:0 0 0 1px rgba(255,255,255,.38)}
+@media(max-width:960px){footer .cartouche{grid-template-columns:repeat(2,minmax(0,1fr))}}
+p{text-wrap:pretty}   /* pas de mot seul sur la dernière ligne */
 footer h3{color:#fff;font-weight:600;font-size:1.05rem;margin-bottom:10px}footer ul{list-style:none}footer li{padding:3px 0}footer li a{text-decoration:none}footer li a[href^=mailto]{text-decoration:underline}
 footer .credit{margin-top:20px;font-size:.85rem;color:rgba(255,255,255,.66)}footer .credit a{color:inherit}
 @media(max-width:800px){ol li{grid-template-columns:1fr;gap:14px} nav{font-size:.84rem!important;gap:12px!important} nav img{width:62px} nav ul{gap:13px} main{padding-top:56px}

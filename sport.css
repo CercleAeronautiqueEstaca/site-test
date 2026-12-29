@@ -16,7 +16,7 @@ body.sport{--vif:#ff5a2b;--encre:#0f2233;--nuit:#eef5fa;--texte:#0f2233;--doux:#
 /* Activités : la photo recouvre le bas du titre */
 .activite{scroll-margin-top:30px}
 .activite+.activite{margin-top:clamp(90px,13vw,170px)}
-.activite>h2{font:italic 800 clamp(2.1rem,7.2vw,5.1rem)/1 Archivo,Poppins,sans-serif;font-stretch:125%;letter-spacing:-.045em;color:var(--vif);margin:0 0 -.17em -.03em;position:relative}
+.activite>h2{font:italic 800 clamp(2.1rem,7.2vw,5.1rem)/1 Archivo,Poppins,sans-serif;font-stretch:125%;letter-spacing:-.045em;color:#ea4517;margin:0 0 -.17em -.03em;position:relative}
 .activite>img{position:relative;display:block;width:100%;aspect-ratio:21/10;object-fit:cover;border-radius:8px;background:#ccdbe6}
 .activite .corps{display:grid;grid-template-columns:1.35fr 1fr;gap:30px 70px;margin-top:34px}
 .activite .corps p{color:var(--doux);max-width:62ch}.activite .corps p+p{margin-top:12px}

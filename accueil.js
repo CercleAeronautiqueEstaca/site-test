@@ -40,6 +40,9 @@ charge('sport').then(({activites})=>{
   $('#simu').onclick=()=>a.inscription==='formulaire'&&jours.length?embarquer({...a,mot:'Activité',jours}):location.href='sport.html#simulateur';
 }).catch(e=>{console.error(e);$('#simu').onclick=()=>{location.href='sport.html#simulateur';};});
 
+// ---------- Billets : leur code-barres, dessiné comme celui des cartes d'embarquement ----------
+for(const t of document.querySelectorAll('.talon'))$('.barres',t).style.backgroundImage=barres(t.parentElement.querySelector('h3').textContent);
+
 // ---------- Récit : les mots s'allument quand on arrive sur l'histoire ----------
 {const recit=$('.recit'),p=$('p',recit);let mots=[];const coupe=()=>{let debut=true;mots=p.textContent.split(' ').map(m=>{const s=el('span',debut?'amorce':'',m);if(debut&&/[.!?]$/.test(m)){s.classList.add('fin');debut=false;}return s;});p.replaceChildren(...mots.flatMap(m=>[m,' ']));};coupe();
  if(!calme){let prevu=0;
