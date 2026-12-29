@@ -3,14 +3,18 @@
 <head>
 <meta charset="UTF-8"><meta name="robots" content="noindex, nofollow, noimageindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c3e74"><meta name="format-detection" content="telephone=no,date=no,address=no">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="icon" href="img/icone.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icone.png">
 <title>Héritage 1876</title>
 <meta name="description" content="Héritage 1876 : les étudiants du Cercle Aéronautique de l’ESTACA font renaître l’aéroplane imaginé par Alphonse Pénaud et Paul Gauchot.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Cercle Aéronautique de l’ESTACA"><meta property="og:image" content="https://cercleaero.estaca.eu/site-test/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="projet.css?v=23ca76c6">
+<link rel="stylesheet" href="projet.css?v=d77798eb">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
 </head>
 <body class="heritage">
 
@@ -42,11 +46,11 @@
     </ol>
     <h2 data-m="m23" class="suite">Après lui, l'aviation décolle</h2>
     <div data-liste="Ajouter une date" class="frise">
-      <figure data-m="m24"><img data-m="m25" src="img/h_eole.jpg" alt="Gravure de l'Éole de Clément Ader" loading="lazy"><figcaption data-m="m26"><b>1890</b>Premier vol motorisé de l'Éole, par Clément Ader.</figcaption></figure>
-      <figure data-m="m27"><img data-m="m28" src="img/h_wright.jpg" alt="Le Flyer des frères Wright" loading="lazy"><figcaption data-m="m29"><b>1903</b>Premier vol contrôlé des frères Wright.</figcaption></figure>
-      <figure data-m="m30"><img data-m="m31" src="img/h_santos.jpg" alt="Le 14-bis de Santos-Dumont" loading="lazy"><figcaption data-m="m32"><b>1906</b>Premier vol public de Santos-Dumont.</figcaption></figure>
+      <figure data-m="m24"><img data-m="m25" src="img/h_eole.jpg" srcset="img/h_eole-p.webp 640w, img/h_eole.jpg 800w" sizes="(max-width:800px) 46vw, 260px" alt="Gravure de l'Éole de Clément Ader" loading="lazy"><figcaption data-m="m26"><b>1890</b>Premier vol motorisé de l'Éole, par Clément Ader.</figcaption></figure>
+      <figure data-m="m27"><img data-m="m28" src="img/h_wright.jpg" srcset="img/h_wright-p.webp 640w, img/h_wright.jpg 800w" sizes="(max-width:800px) 46vw, 260px" alt="Le Flyer des frères Wright" loading="lazy"><figcaption data-m="m29"><b>1903</b>Premier vol contrôlé des frères Wright.</figcaption></figure>
+      <figure data-m="m30"><img data-m="m31" src="img/h_santos.jpg" srcset="img/h_santos-p.webp 640w, img/h_santos.jpg 800w" sizes="(max-width:800px) 46vw, 260px" alt="Le 14-bis de Santos-Dumont" loading="lazy"><figcaption data-m="m32"><b>1906</b>Premier vol public de Santos-Dumont.</figcaption></figure>
       <figure data-m="m33"><img data-m="m34" src="img/h_bleriot.jpg" alt="L'avion de Blériot au-dessus de la Manche" loading="lazy"><figcaption data-m="m35"><b>1909</b>Louis Blériot traverse la Manche.</figcaption></figure>
-      <figure data-m="m36"><img data-m="m37" src="img/h_garros.jpg" alt="Portrait de Roland Garros" loading="lazy"><figcaption data-m="m38"><b>1913</b>Roland Garros traverse la Méditerranée.</figcaption></figure>
+      <figure data-m="m36"><img data-m="m37" src="img/h_garros.jpg" srcset="img/h_garros-p.webp 640w, img/h_garros.jpg 800w" sizes="(max-width:800px) 46vw, 260px" alt="Portrait de Roland Garros" loading="lazy"><figcaption data-m="m38"><b>1913</b>Roland Garros traverse la Méditerranée.</figcaption></figure>
     </div>
   </section>
 
@@ -70,7 +74,8 @@
 </section>
 <footer data-m="m75" id="contact">Héritage 1876, un projet du Cercle Aéronautique de l'ESTACA.<br><a href="mailto:cercleaero@estaca.eu">cercleaero@estaca.eu</a></footer>
 
-<script src="projet.js?v=4468fc7f"></script>
+<script src="mobile.js?v=a55600fc"></script>
+<script src="projet.js?v=53fbcb58"></script>
 
 <script type="module">
 const boite=document.getElementById('vue'), message=document.getElementById('message');
@@ -94,7 +99,7 @@ const contre=new THREE.DirectionalLight(0xa9c8ff,.9);contre.position.set(7,3,6);
 scene.add(new THREE.HemisphereLight(0xc9dcff,0x5d6f86,.75)); // lumière renvoyée par le sol, pour lire le dessous
 const cam=new THREE.PerspectiveCamera(32,1,.1,100);
 const soleil=new THREE.DirectionalLight(0xfff0d8,2.3);
-soleil.position.set(-5,8,-4); soleil.castShadow=true; soleil.shadow.mapSize.set(4096,4096);soleil.shadow.radius=5;soleil.shadow.normalBias=.035;
+soleil.position.set(-5,8,-4); soleil.castShadow=true; soleil.shadow.mapSize.setScalar(telephone?2048:4096);soleil.shadow.radius=5;soleil.shadow.normalBias=.035;
 Object.assign(soleil.shadow.camera,{left:-6.5,right:6.5,top:6.5,bottom:-6.5});
 scene.add(soleil);
 
@@ -287,8 +292,8 @@ function taille(){const l=boite.clientWidth,h=boite.clientHeight;rendu.setSize(l
   // recule la caméra pour que toute l'envergure tienne, même sur un écran étroit
   distance=Math.max(12.6,5.3/(Math.tan(THREE.MathUtils.degToRad(16))*cam.aspect));}
 taille();cam.position.copy(depart).multiplyScalar(distance);addEventListener('resize',taille);
-let visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(boite);
-rendu.setAnimationLoop(()=>{if(!visible)return;
+const regle=fluide(rendu);let visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(boite);
+rendu.setAnimationLoop(t=>{if(!visible)return;regle(t);
   // plus l'envergure est verticale à l'écran, plus la caméra recule pour ne pas couper l'aile
   const vertical=Math.abs(V(0,1,0).applyQuaternion(cam.quaternion).x);
   const haut2=cam.position.y/cam.position.length();

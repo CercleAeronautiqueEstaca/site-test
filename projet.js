@@ -15,10 +15,14 @@ fetch('data/partenaires.json').then(r=>r.json()).then(({partenaires})=>{
   bande.hidden=!liste.children.length;
 }).catch(e=>console.warn('Partenaires non chargés',e));
 
-// Galerie : un clic agrandit la photo, avec sa légende (texte alt)
-const vignettes=document.querySelectorAll('.galerie button');
+// Galerie : un clic agrandit la photo, avec sa légende (texte alt) ; on passe à la suivante au bouton, au clavier ou en balayant
+const vignettes=[...document.querySelectorAll('.galerie button')];
 if(vignettes.length){
-  const d=document.createElement('dialog');d.className='agrandi';d.innerHTML='<img alt=""><p></p><button type="button">Fermer</button>';document.body.append(d);
-  vignettes.forEach(v=>v.addEventListener('click',()=>{const i=v.querySelector('img');d.querySelector('img').src=i.src;d.querySelector('p').textContent=d.querySelector('img').alt=i.alt;d.showModal();}));
-  d.addEventListener('click',e=>{if(e.target.tagName!=='IMG')d.close();});
+  const d=document.createElement('dialog');let rang=0;d.className='agrandi';d.setAttribute('aria-label','Photo agrandie');
+  d.innerHTML='<img alt=""><p></p><div><button type="button" data-pas="-1">Précédente</button><button type="button" data-pas="0">Fermer</button><button type="button" data-pas="1">Suivante</button></div>';document.body.append(d);
+  const montre=()=>{const i=vignettes[rang].querySelector('img');d.querySelector('img').src=i.src;d.querySelector('p').textContent=d.querySelector('img').alt=i.alt;};
+  const pas=n=>{do rang=(rang+n+vignettes.length)%vignettes.length;while(vignettes[rang].closest('[data-masque]'));montre();};
+  vignettes.forEach((v,i)=>v.addEventListener('click',()=>{rang=i;montre();d.showModal();}));
+  d.addEventListener('click',e=>{const p=e.target.dataset?.pas;if(p==='1'||p==='-1')pas(+p);else if(e.target.tagName!=='IMG')d.close();});
+  d.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pas(1);if(e.key==='ArrowLeft')pas(-1);});balayage(d,pas);
 }

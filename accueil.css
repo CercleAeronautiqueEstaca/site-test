@@ -18,7 +18,7 @@ html{scroll-behavior:smooth}
 .titre{position:absolute;z-index:2;pointer-events:none;left:0;right:0;bottom:clamp(26px,6vh,64px);padding:0 clamp(16px,4vw,56px);text-align:center}
 .titre h1{font-weight:600;font-size:min(4.9vw,9vh);line-height:1.06;letter-spacing:-.045em}
 .titre p{margin:18px auto 26px;max-width:58ch;font-size:1.08rem;line-height:1.55;color:var(--doux)}
-body.accueil .bouton{background:var(--marine);color:#fff}body.accueil .bouton:hover{background:var(--vif);color:var(--marine)}.titre .bouton{pointer-events:auto}
+body.accueil .bouton{background:var(--marine);color:#fff}@media(hover:hover){body.accueil .bouton:hover{background:var(--vif);color:var(--marine)}}.titre .bouton{pointer-events:auto}
 /* Histoire */
 body.accueil main{max-width:none;overflow-x:clip;padding:clamp(70px,10vw,130px) calc(max(0px,(100% - 1240px)/2) + clamp(16px,4vw,56px)) clamp(80px,10vw,140px)}
 body.accueil main section+section{margin-top:clamp(90px,12vw,170px);scroll-margin-top:30px}
@@ -42,8 +42,8 @@ body.accueil .logos img,body.accueil .logos img+img{width:100%;max-height:13vh;o
 .lignes img.rond{border-radius:50%;object-fit:cover;object-position:50% 62%;border:3px solid #111}
 .lignes b{font-weight:600;font-size:clamp(1.35rem,2.7vw,2.1rem);line-height:1.15;letter-spacing:-.03em}
 .lignes span{color:var(--doux)}
-.lignes a:hover,.lignes a:focus-visible{background:var(--marine);color:#fff;padding-left:24px;padding-right:24px}
-.lignes a:hover span,.lignes a:focus-visible span{color:inherit}
+.lignes a:focus-visible{background:var(--marine);color:#fff;padding-left:24px;padding-right:24px}@media(hover:hover){.lignes a:hover{background:var(--marine);color:#fff;padding-left:24px;padding-right:24px}}
+.lignes a:focus-visible span{color:inherit}@media(hover:hover){.lignes a:hover span{color:inherit}}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:0 50px;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}
 .duo li,.duo li:last-child{grid-template-columns:104px 1fr;border:0}.duo b{display:block;font-size:1.3rem;margin-bottom:4px}
 /* Les trois projets : on choisit à gauche, le plan s'affiche à droite sur la couleur du projet (plans tracés par archives/plan.js) */
@@ -52,7 +52,7 @@ body.accueil .logos img,body.accueil .logos img+img{width:100%;max-height:13vh;o
 .liste button{display:grid;grid-template-columns:84px 1fr;gap:22px;align-items:center;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--trait);padding:20px 22px 20px 0;cursor:pointer;transition:background .25s,color .25s,padding .35s cubic-bezier(.2,.7,.2,1)}
 .liste img{object-fit:contain;width:84px;height:84px;display:block}
 .liste b{font-weight:600;font-size:clamp(1.25rem,2.1vw,1.7rem);line-height:1.15;letter-spacing:-.03em}
-.liste button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+@media(hover:hover){.liste button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}
 .liste button[aria-selected=true]{background:var(--monde);color:#fff;padding-left:22px}.liste button[aria-selected=true] b{text-decoration:none}
 .liste button:focus-visible{outline-offset:-6px}.liste button[aria-selected=true]:focus-visible{outline-color:#fff}
 .vitrine{display:grid}
@@ -68,10 +68,10 @@ body.accueil .vitrine .bouton{background:#fff;color:var(--marine);flex:none}.vit
 .billet-a>div{background:var(--fond);border:1.5px solid var(--marine);padding:32px 30px;border-radius:14px 0 0 14px;display:flex;flex-direction:column;align-items:flex-start}
 .billet-a h3{font-size:clamp(1.5rem,2.4vw,1.95rem);letter-spacing:-.03em;margin-bottom:10px}
 .billet-a p{margin-bottom:26px}
-body.accueil .billet-a .bouton{margin-top:auto;background:var(--sur);color:var(--fond)}body.accueil .billet-a .bouton:hover{background:var(--vif);color:var(--marine)}
+body.accueil .billet-a .bouton{margin-top:auto;background:var(--sur);color:var(--fond)}@media(hover:hover){body.accueil .billet-a .bouton:hover{background:var(--vif);color:var(--marine)}}
 .billet-a :focus-visible{outline-color:var(--sur)}
 .billet-a>.talon{border-radius:0 14px 14px 0;border-left:2px dashed var(--sur);margin-left:-1.5px;padding:32px 22px;transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:0 100%;align-items:stretch}
-.billet-a:hover .talon{transform:translate(6px,-3px) rotate(2deg)}
+@media(hover:hover){.billet-a:hover .talon{transform:translate(6px,-3px) rotate(2deg)}}
 .talon span{font-size:.9rem}.talon b{font:600 1.75rem/1.1 'Barlow Condensed',sans-serif}
 .talon .barres{--encre:var(--sur)}
 .aussi{margin-top:26px;color:var(--doux)}.aussi a{color:var(--texte);font-weight:600;text-underline-offset:4px}
@@ -79,7 +79,7 @@ body.accueil .billet-a .bouton{margin-top:auto;background:var(--sur);color:var(-
 .partenaires{padding:20px 0 90px;overflow:hidden}
 .partenaires h2{color:var(--marine);font-size:1.5rem;text-align:center;margin-bottom:34px;letter-spacing:-.02em}
 .defile{display:flex;width:max-content;animation:defile 48s linear infinite}
-.defile:hover{animation-play-state:paused}
+@media(hover:hover){.defile:hover{animation-play-state:paused}}
 @keyframes defile{to{transform:translateX(-50%)}}
 .defile ul{list-style:none;display:flex;align-items:center;gap:76px;padding-right:76px}
 .defile img{display:block;height:62px;width:auto;max-width:210px;object-fit:contain}
@@ -105,3 +105,13 @@ body.accueil footer :focus-visible{outline-color:#fff}
   body.accueil footer{grid-template-columns:1fr;gap:28px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.defile{animation:none}.envol{height:auto}.envol .fixe{position:relative}.recit span{opacity:1}.vitrine article{animation:none}.defile{width:auto}.defile ul{flex-wrap:wrap;justify-content:center;gap:30px 50px;padding:0 20px}.defile ul+ul{display:none}.billet-a>.talon,.lignes a{transition:none}}
+@media(max-width:800px){.titre .bouton{min-width:min(100%,280px)}footer li+li{margin-top:0}footer li a{display:inline-block;padding:9px 0}.aussi a{display:inline-block;padding:4px 0}.vitrine .bouton{width:100%;text-align:center}}
+/* Billets : sur un écran étroit le talon passe sous le billet */
+@media(max-width:480px){
+  .billet-a{grid-template-columns:1fr}.billet-a>div{border-radius:14px 14px 0 0;padding:24px 20px}.billet-a .bouton{width:100%;text-align:center}
+  .billet-a>.talon{border-radius:0 0 14px 14px;border-left:1.5px solid var(--marine);border-top:2px dashed var(--sur);margin:-1.5px 0 0;padding:14px 20px;flex-direction:row;align-items:center;gap:10px}
+  .talon b{font-size:1.4rem}.talon .barres{margin:0 0 0 auto;width:92px;height:34px}
+}
+@media(max-height:500px) and (orientation:landscape){.envol .fixe{min-height:300px}.envol nav{padding-top:10px;padding-bottom:6px}.plans{display:none}.titre{bottom:16px}.titre h1{font-size:min(5vw,11vh)}.titre p{display:none}.titre .bouton{margin-top:12px;padding:11px 26px}}
+/* 3D impossible (téléphone ancien) : une image fixe du Spitfire */
+#vue .secours{position:absolute;left:50%;top:32%;width:min(112%,1100px);transform:translate(-50%,-50%)}

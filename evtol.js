@@ -17,7 +17,7 @@ const scene=new THREE.Scene();
  scene.environment=new THREE.PMREMGenerator(rendu).fromScene(st,.02).texture;}
 scene.environmentIntensity=.85;
 const cam=new THREE.PerspectiveCamera(30,1,.1,60);
-const soleil=new THREE.DirectionalLight(0xfff4e0,2.3);soleil.position.set(-3,6,-3);soleil.castShadow=true;soleil.shadow.mapSize.set(4096,4096);soleil.shadow.radius=5;soleil.shadow.normalBias=.012;
+const soleil=new THREE.DirectionalLight(0xfff4e0,2.3);soleil.position.set(-3,6,-3);soleil.castShadow=true;soleil.shadow.mapSize.setScalar(telephone?2048:4096);soleil.shadow.radius=5;soleil.shadow.normalBias=.012;
 Object.assign(soleil.shadow.camera,{left:-2.6,right:2.6,top:2.6,bottom:-2.6});scene.add(soleil);
 
 const P=o=>new THREE.MeshPhysicalMaterial({side:D,...o});
@@ -56,11 +56,11 @@ const ctl=new OrbitControls(cam,rendu.domElement);ctl.target.copy(centre);ctl.en
 rendu.domElement.style.touchAction='pan-y';
 let distance=6.4;
 function taille(){const l=boite.clientWidth,h=boite.clientHeight;rendu.setSize(l,h);cam.aspect=l/h;cam.setViewOffset(l,h,0,-Math.round(h*(l>h?.09:.02)),l,h);
-  distance=Math.max(6.4,1.5/(Math.tan(THREE.MathUtils.degToRad(15))*cam.aspect));}
+  distance=Math.max(6.4,(l>h?1.5:1.82)/(Math.tan(THREE.MathUtils.degToRad(15))*cam.aspect));}
 taille();addEventListener('resize',taille);
 cam.position.copy(V(-.62,.36,-1).normalize().multiplyScalar(distance).add(centre));
-let visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(boite);
-rendu.setAnimationLoop(t=>{if(!visible)return;
+const regle=fluide(rendu);let visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(boite);
+rendu.setAnimationLoop(t=>{if(!visible)return;regle(t);
   cam.position.sub(centre).setLength(distance).add(centre);
   if(!calme){t/=1000;helices.forEach(h=>h.rotation.y+=.33*h.userData.sens);engin.position.y=.02*Math.sin(t*1.1);engin.rotation.set(.012*Math.sin(t*.7),0,.014*Math.sin(t*.9+1));} // vol stationnaire
   ctl.update();rendu.render(scene,cam);});

@@ -14,3 +14,6 @@ body.acs .scene::before{height:150px;background:linear-gradient(rgba(3,4,7,.94) 
 .titre{position:absolute;top:calc(var(--o) + var(--h)*.248);left:7%;width:38%;transform:translateY(-50%);text-align:center;font-weight:700;font-size:min(calc(var(--l)*.074),9rem);line-height:1;color:#f2efe8;opacity:.95}
 .titre.droite{left:auto;right:7%}
 @media(max-aspect-ratio:1/1){.titre{left:0;width:46%;font-size:min(14vw,7rem)}.titre.droite{right:0}}
+/* navigateurs d'avant 2022 : unité svh inconnue */
+@supports not (height:1svh){#photo{--l:max(100vw,148.24vh,771px);--o:calc((max(100vh,520px) - var(--h))*.15)}}
+@media(max-height:500px) and (orientation:landscape){#photo{--l:max(100vw,148.24svh);--o:calc((max(100svh,300px) - var(--h))*.15)}}

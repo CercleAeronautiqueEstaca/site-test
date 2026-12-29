@@ -16,7 +16,7 @@ const scene=new THREE.Scene();
  p(0xffffff,2,14,10,0,8,1);p(0xfff0d8,7,5,4,-7,5,6);p(0xbfd8ff,2.2,3,9,9,2,-3);p(0xbfd8ff,1.6,3,9,-9,1,-5);p(0x9db9dd,.9,24,24,0,-8,0);
  scene.environment=new THREE.PMREMGenerator(rendu).fromScene(st,.03).texture;}
 scene.environmentIntensity=.75;
-const soleil=new THREE.DirectionalLight(0xfff1dc,3.4);soleil.position.set(-6,9,8);soleil.castShadow=true;soleil.shadow.mapSize.set(2048,2048);soleil.shadow.radius=3;soleil.shadow.normalBias=.03;
+const soleil=new THREE.DirectionalLight(0xfff1dc,3.4);soleil.position.set(-6,9,8);soleil.castShadow=true;soleil.shadow.mapSize.setScalar(telephone?1024:2048);soleil.shadow.radius=3;soleil.shadow.normalBias=.03;
 Object.assign(soleil.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:30});scene.add(soleil);
 scene.add(new THREE.HemisphereLight(0xffffff,0x9fb8da,.5));
 const contre=new THREE.DirectionalLight(0xa9ccff,.7);contre.position.set(5,4,-9);scene.add(contre);
@@ -54,10 +54,10 @@ function taille(){const l=boite.clientWidth,h=boite.clientHeight;rendu.setSize(l
   cam.setViewOffset(l,h,0,Math.round((1-moyeu.y)/2*h-h*(large?.335:.3)),l,h);cam.position.setLength(distance);}
 taille();addEventListener('resize',taille);
 await rendu.compileAsync(scene,cam);rendu.render(scene,cam);      // tout est prêt avant de lancer l'arrivée
-let visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(boite);
+const regle=fluide(rendu);let visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(boite);
 const entete=document.querySelector('.envol'),haut=V(0,0,0),vers=V(0,0,0);let debut=0,avant=0,suivi=0;
 rendu.setAnimationLoop(t=>{
-  if(!visible)return;
+  if(!visible)return;regle(t);
   if(!debut){debut=avant=t;rendu.domElement.classList.add('pret');}
   const dt=Math.min(100,t-avant)/1000,s=t/1000;avant=t;
   ctl.update();cam.position.setLength(distance);
@@ -73,4 +73,4 @@ rendu.setAnimationLoop(t=>{
   }else if(!large)avion.rotation.y=-.62;
   rendu.render(scene,cam);});
 window.__maquette={pret:Math.round(performance.now()),cam,rendu,scene,avion,vol,modele,ctl,soleil,contre};
-}catch(e){console.error(e);}                                  // sans 3D, l'arrivée garde les lettres et le texte
+}catch(e){console.error(e);if(!boite.querySelector('canvas')){const i=new Image();i.className='secours';i.alt='';i.src='img/accueil/spitfire-fixe.webp';boite.append(i);}}                                  // sans 3D, l'arrivée garde les lettres et le texte

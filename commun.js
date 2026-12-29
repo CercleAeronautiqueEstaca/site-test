@@ -13,13 +13,16 @@ function joursOuverts(n,sans=[]){const r=[],d=new Date();d.setHours(12,0,0,0);
   return r;}
 
 // ---------- Une ligne du carnet : date, titre, photo ; un clic ouvre la suite et les photos ----------
-function ligneCarnet(e,dossier,genre,fiche){
+const petitEcran=matchMedia('(max-width:800px)').matches;
+function ligneCarnet(e,dossier,genre,fiche,vedette){
   const v=el('details','vol'),s=el('summary'),q=el('div'),t=el('div'),c=el('img','couv'),mois=e.debut.length<8,j=jour(mois?e.debut+'-01':e.debut);v.id=e.id;v.dataset.fiche=fiche;
   if(mois)q.append(el('span','mois',j.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})));
   else q.append(el('span','jour',j.getDate()+(e.fin?'-'+jour(e.fin).getDate():'')),el('span','mois',j.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})));
   if(genre)t.append(el('span','genre-t',genre));
   t.append(el('h4','',e.titre),el('p','',e.texte[0]||''),el('span','plus'));
-  c.loading='lazy';c.alt='';if(e.couverture)c.src=photoDe(dossier,e.couverture);s.append(q,t,...(e.couverture?[c]:[]));v.append(s);
+  c.loading='lazy';c.alt='';if(e.couverture){const grande=photoDe(dossier,e.couverture);c.src=grande;
+    // téléphone : la vignette suffit ; si elle n'existe pas (photo ajoutée en mode admin), on prend la grande
+    if(petitEcran&&!vedette){c.onerror=()=>{c.onerror=null;c.src=grande;};c.src=photoDe(dossier,e.couverture,'-p');}}s.append(q,t,...(e.couverture?[c]:[]));v.append(s);
   // le détail n'est construit qu'à l'ouverture : les photos ne se chargent pas avant
   v.addEventListener('toggle',()=>{if(!v.open||$('.detail',v))return;
     const d=el('div','detail');for(const x of e.texte.slice(1))d.append(x.startsWith('# ')?el('h5','',x.slice(2)):el('p','',x));
@@ -41,9 +44,9 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
       <div class="haut"><h2 id="carte-titre">Carte d’embarquement</h2><button type="button" class="fermer" aria-label="Fermer">×</button></div>
       <p class="quoi"></p>
       <div class="champs">
-        <label>Prénom<input name="prenom" autocomplete="given-name" required></label>
-        <label>Nom<input name="nom" autocomplete="family-name" required></label>
-        <label class="large">Adresse e-mail<input name="mail" type="email" autocomplete="email" required></label>
+        <label>Prénom<input name="prenom" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" required></label>
+        <label>Nom<input name="nom" autocomplete="family-name" autocapitalize="words" enterkeyhint="next" required></label>
+        <label class="large">Adresse e-mail<input name="mail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" required></label>
         <label class="large" data-creneau hidden>Jour souhaité<select name="creneau"></select></label>
         <label class="piege" aria-hidden="true">Ne pas remplir<input name="site" tabindex="-1" autocomplete="off"></label>
         <fieldset class="large"><legend>Adhérent du CAE</legend><label><input type="radio" name="adherent" value="Oui" required>Oui</label><label><input type="radio" name="adherent" value="Non">Pas encore</label></fieldset>
@@ -62,10 +65,12 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
 
 <dialog id="photo" aria-label="Photo agrandie"><img alt=""><p></p><div><button type="button" data-pas="-1">Précédente</button><button type="button" data-pas="0">Fermer</button><button type="button" data-pas="1">Suivante</button></div></dialog>`);
 const vue=$('#photo');let suite=null,rang=0;
-function montre(){const f=suite.photos[rang],i=$('img',vue);i.src=photoDe(suite.dossier,f.image);i.alt=suite.titre;$('p',vue).textContent=`${suite.titre}, ${rang+1} sur ${suite.photos.length}`;}
+function montre(){const f=suite.photos[rang],i=$('img',vue);i.src=photoDe(suite.dossier,f.image);i.alt=suite.titre;$('p',vue).textContent=`${suite.titre}, ${rang+1} sur ${suite.photos.length}`;
+  if(suite.photos.length>1)new Image().src=photoDe(suite.dossier,suite.photos[(rang+1)%suite.photos.length].image);}   // la suivante est déjà prête
 function agrandir(e,i,dossier){suite={...e,dossier};rang=i;montre();vue.showModal();for(const b of vue.querySelectorAll('[data-pas="1"],[data-pas="-1"]'))b.hidden=e.photos.length<2;}
 const pas=n=>{rang=(rang+n+suite.photos.length)%suite.photos.length;montre();};
 vue.addEventListener('click',e=>{const p=e.target.dataset?.pas;if(p==='0'||e.target===vue)vue.close();else if(p)pas(+p);});
+balayage(vue,n=>{if(suite.photos.length>1)pas(n);});
 vue.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pas(1);if(e.key==='ArrowLeft')pas(-1);});
 
 // ---------- Places : le service d'inscription (adresse dans data/reglages.json) tient le compte ----------
@@ -115,7 +120,7 @@ function embarquer(e){
   c.replaceChildren(new Option('Choisir un jour',''),...(e.jours||[]).map(j=>{const s=etatDe(e,j),o=new Option(long(j)+(s.n===null||!s.su?'':s.plein?(e.attente?' (complet, liste d’attente)':' (complet)'):` (${pl(s.reste)})`),j);o.disabled=s.plein&&!e.attente;return o;}));
   form.adherent[1].parentElement.hidden=!!e.adherents;
   souche('titre').textContent=e.titre;souche('date').textContent=long(e.debut);souche('lieu').textContent=e.lieu||'À préciser';libelle();
-  carte.showModal();form.prenom.focus();
+  carte.showModal();if(!telephone)form.prenom.focus();      // sur téléphone, le clavier cacherait la carte dès l'ouverture
 }
 form.addEventListener('input',()=>{souche('nom').textContent=`${form.prenom.value} ${form.nom.value}`.trim();if(!occupe)dit('');libelle();});
 form.addEventListener('submit',async ev=>{ev.preventDefault();if(occupe)return;if(form.classList.contains('valide')){carte.close();return;}

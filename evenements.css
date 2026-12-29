@@ -16,7 +16,7 @@ body.event{--vif:#ffcb05;--encre:#141414;--nuit:#fff;--texte:#141414;--doux:#4c4
 .ligne>span{display:flex}
 .ligne b{flex:none;width:calc(var(--c) - 2px);margin-right:2px;height:calc(var(--c)*1.62);border-radius:2px;display:grid;place-items:center;overflow:hidden;font:600 calc(var(--c)*1.3)/1 'Barlow Condensed',sans-serif;
   background:linear-gradient(#333 0,#292929 48%,#000 48%,#000 52%,#242424 52%,#1d1d1d 100%)}
-.ligne:hover b,.ligne:focus-visible b{color:var(--vif)}
+.ligne:focus-visible b{color:var(--vif)}@media(hover:hover){.ligne:hover b{color:var(--vif)}}
 .ligne.ouvert .statut b{color:var(--vif)}.ligne.passe .statut b{color:#a5a29a}
 .panneau :focus-visible{outline-color:var(--vif)}
 @media(max-width:800px){
@@ -41,12 +41,19 @@ main section+section{margin-top:clamp(70px,10vw,120px)}
 .tete h2{margin:0}
 .filtres{display:flex;flex-wrap:wrap;gap:6px}
 .filtres button{font:500 .95rem Poppins,sans-serif;color:var(--texte);background:none;border:0;border-radius:6px;padding:9px 15px;cursor:pointer}
-.filtres button:hover{background:#f0f0f0}
+@media(hover:hover){.filtres button:hover{background:#f0f0f0}}
 .filtres button[aria-pressed=true]{background:var(--encre);color:var(--vif)}
 .saison h3{font-size:1.05rem;font-weight:600;margin:44px 0 14px}
 @media(max-width:800px){
   .prochain{grid-template-columns:1fr}
-  .filtres{margin-left:-12px}
+  /* les filtres défilent sur une seule ligne */
+  .filtres{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 48px);margin:0 -24px;padding:4px 24px;scrollbar-width:none;overscroll-behavior-x:contain}.filtres::-webkit-scrollbar{display:none}
+  .filtres button{flex:none;min-height:44px;border:1px solid var(--trait)}.filtres button[aria-pressed=true]{border-color:var(--encre)}
+  .saison h3{margin:32px 0 10px}
+  main .saison+.saison{margin-top:0}
+  /* le tout dernier événement garde sa grande photo */
+  .saison:first-child .vol:nth-child(2) summary{grid-template-columns:1fr}.saison:first-child .vol:nth-child(2) .couv{grid-column:1;grid-row:1;aspect-ratio:3/2;margin-bottom:12px}
 }
 @media(max-width:1250px){.panneau::before,.panneau::after{display:none}}
 @media(max-width:800px){body.event .hall nav li:has(.adherer){right:0}}
+@media(max-height:500px) and (orientation:landscape){.hall h1{font-size:min(15vw,34vh)}}

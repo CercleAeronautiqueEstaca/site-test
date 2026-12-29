@@ -57,7 +57,7 @@ function carnet(liste){
   for(const [e,n,ou='passes'] of liste){
     const j=jour(e.debut),an=j.getFullYear()-(j.getMonth()<8?1:0);
     if(!saisons.has(an)){const s=el('section','saison');s.append(el('h3','',`Année ${an}-${an+1}`));zone.append(s);saisons.set(an,s);}
-    const v=ligneCarnet(e,'img/ev/',TYPES[e.type][0],'evenements.'+ou+'.'+n);v.dataset.type=e.type;
+    const v=ligneCarnet(e,'img/ev/',TYPES[e.type][0],'evenements.'+ou+'.'+n,!zone.querySelector('.vol'));v.dataset.type=e.type;
     saisons.get(an).append(v);}
   const barre=$('.filtres');
   for(const [k,n] of [['','Tous'],...Object.entries(TYPES).map(([k,v])=>[k,v[1]])]){const b=el('button','',n);b.type='button';b.dataset.type=k;b.onclick=()=>filtre(k);barre.append(b);}

@@ -23,7 +23,7 @@ fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).the
 // Vraie vidéo de l'avion, verrouillée au centre de l'image. Chaque image contient l'avion en haut et sa transparence en bas : la carte graphique recompose les deux.
 // Les nuages défilent derrière et devant lui. Sans vidéo (vieux navigateur, animations réduites), la photo fixe reste affichée.
 (()=>{
-  const avion=$('#rafale'),toile=$('#rafale canvas'),scene=$('.ciel'),petit=matchMedia('(max-width:800px)').matches;
+  const avion=$('#rafale'),toile=$('#rafale canvas'),scene=$('.ciel'),petit=telephone||matchMedia('(max-width:800px)').matches;
   if(calme)return;
   const {film,image}=Ciel.avion(toile,petit?'img/sp/rafale-p.mp4?v=d3e6b4d8':'img/sp/rafale.mp4?v=1d89d53b',petit?{l:960,h:448,clair:true}:{l:1600,h:752,clair:true},()=>avion.classList.add('film'));
   const nuages=Ciel.nuages([...document.querySelectorAll('.nuages')].map((c,i)=>[c,i]));

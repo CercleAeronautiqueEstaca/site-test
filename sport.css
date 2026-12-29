@@ -12,7 +12,7 @@ body.sport{--vif:#ff5a2b;--encre:#0f2233;--nuit:#eef5fa;--texte:#0f2233;--doux:#
 .activites{position:absolute;z-index:2;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);bottom:clamp(20px,4vh,44px);display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
 .activites a{border-top:3px solid var(--encre);padding-top:12px;font-weight:600;font-size:1.15rem;line-height:1.3}
 .activites span{display:block;font-weight:400;font-size:.95rem;line-height:1.45;margin-top:4px}
-body.sport .ciel nav a:hover{text-decoration-color:var(--vif);text-decoration-thickness:3px}
+@media(hover:hover){body.sport .ciel nav a:hover{text-decoration-color:var(--vif);text-decoration-thickness:3px}}
 /* Activités : la photo recouvre le bas du titre */
 .activite{scroll-margin-top:30px}
 .activite+.activite{margin-top:clamp(90px,13vw,170px)}
@@ -33,3 +33,7 @@ body.sport .vol .couv,body.sport .photos button{background:#ccdbe6}
   .activite>img{aspect-ratio:4/3}.activite .corps{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.ciel{height:auto}.fixe{position:relative}#rafale{visibility:visible;transform:rotate(5deg)}}
+@media(max-width:800px){.activites a{padding:11px 0 12px}.activite{scroll-margin-top:0}.activite dl{margin-bottom:18px}}
+/* Téléphone couché : le Rafale au-dessus, les quatre activités en une ligne */
+@media(max-height:500px) and (orientation:landscape){.ciel{height:170vh}.ciel h1{inset:0 0 24vh;font-size:min(24vw,46vh)}#rafale{width:112vh;left:calc(50% - 56vh);top:15%}
+  .activites{grid-template-columns:repeat(4,1fr);gap:18px;bottom:12px}.activites a{border-top:2px solid var(--encre);padding:10px 0;font-size:.98rem}.activites span{display:none}}
