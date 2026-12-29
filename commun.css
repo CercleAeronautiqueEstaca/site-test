@@ -73,3 +73,16 @@
   .champs fieldset label{min-height:44px;margin:0 26px 0 0}
 }
 @media(max-width:480px){.champs{grid-template-columns:1fr;gap:14px}}
+/* Annonce d’un événement, d’une journée vol ou d’un stage */
+.prochain{display:grid;grid-template-columns:1.5fr 1fr;gap:26px 60px;padding:34px 0;border-top:3px solid var(--encre)}
+.prochain h3{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:12px}
+.prochain p{color:var(--doux);max-width:60ch}
+.prochain .exemple{display:inline-block;background:var(--vif);color:var(--encre);font-weight:600;font-size:.9rem;padding:3px 12px;border-radius:4px;margin-bottom:14px}
+.prochain dl{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;margin-bottom:24px}
+.prochain dt{color:var(--doux)}.prochain dd{font-weight:600}
+@media(max-width:800px){.prochain{grid-template-columns:1fr}}
+/* Questions et documents demandés à l’inscription */
+.champs input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0;padding:0;accent-color:var(--encre);flex:none}
+[data-questions],[data-documents]{display:grid;gap:18px}[data-questions]:empty,[data-documents]:empty{display:none}
+[data-documents] label{font-weight:500;font-size:.92rem}[data-documents] small{display:block;margin-top:5px;font-weight:400;font-size:.85rem;color:var(--doux)}
+.champs input[type=file]{font-size:.95rem;padding:9px}.champs input[type=file]::file-selector-button{font:600 .92rem Poppins,sans-serif;color:var(--encre);background:#ececec;border:0;border-radius:4px;padding:8px 14px;margin-right:12px;cursor:pointer}

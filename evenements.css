@@ -30,12 +30,6 @@ body.event{--vif:#ffcb05;--encre:#141414;--nuit:#fff;--texte:#141414;--doux:#4c4
 }
 /* À venir */
 main section+section{margin-top:clamp(70px,10vw,120px)}
-.prochain{display:grid;grid-template-columns:1.5fr 1fr;gap:26px 60px;padding:34px 0;border-top:3px solid var(--encre)}
-.prochain h3{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:12px}
-.prochain p{color:var(--doux);max-width:60ch}
-.prochain .exemple{display:inline-block;background:var(--vif);color:var(--encre);font-weight:600;font-size:.9rem;padding:3px 12px;border-radius:4px;margin-bottom:14px}
-.prochain dl{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;margin-bottom:24px}
-.prochain dt{color:var(--doux)}.prochain dd{font-weight:600}
 /* Déjà passés */
 .tete{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 30px;margin-bottom:10px}
 .tete h2{margin:0}
@@ -45,7 +39,6 @@ main section+section{margin-top:clamp(70px,10vw,120px)}
 .filtres button[aria-pressed=true]{background:var(--encre);color:var(--vif)}
 .saison h3{font-size:1.05rem;font-weight:600;margin:44px 0 14px}
 @media(max-width:800px){
-  .prochain{grid-template-columns:1fr}
   /* les filtres défilent sur une seule ligne */
   .filtres{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 48px);margin:0 -24px;padding:4px 24px;scrollbar-width:none;overscroll-behavior-x:contain}.filtres::-webkit-scrollbar{display:none}
   .filtres button{flex:none;min-height:44px;border:1px solid var(--trait)}.filtres button[aria-pressed=true]{border-color:var(--encre)}

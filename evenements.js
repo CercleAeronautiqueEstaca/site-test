@@ -1,6 +1,4 @@
 // Page Événements : tout le contenu vient de data/evenements.json (liste « aVenir » et liste « passes »).
-const TYPES={conference:['Conférence','Conférences'],visite:['Visite','Visites'],voyage:['Voyage','Voyages'],soiree:['Soirée','Soirées']};
-
 fetch('data/evenements.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).then(({aVenir,passes})=>{
   // une fois la date passée, un événement quitte « À venir » tout seul et rejoint « Déjà passés », même si personne ne l'a déplacé en mode admin
   const annonces=visibles(aVenir),reste=annonces.filter(([e])=>!estPasse(e));
@@ -22,7 +20,7 @@ function tableau(aVenir,passes){
       for(const x of texte.toUpperCase().padEnd(n).slice(0,n)){const b=el('b','',calme?x:'');s.append(b);cases.push([b,x,350+l*170+c++*16+Math.random()*260]);}
       a.append(s);
       // le panneau passe à « Complet » ou « Fermé » dès que le compte des places est connu
-      if(classe==='statut'&&ouvert&&!encours&&e.inscription==='formulaire'){const maj=()=>{const t=etatDe(e),m=t.clos?'Fermé':t.plein?'Complet':'Ouvert';[...m.toUpperCase().padEnd(n)].forEach((x,i)=>{const k=cases[debut+i];k[1]=x;if(calme||fini)k[0].textContent=x;});a.setAttribute('aria-label',`${e.titre}, ${TYPES[e.type][0].toLowerCase()}, ${t.clos?'inscriptions closes':t.plein?'complet':'inscriptions ouvertes'}, date : ${long(e.debut)}`);};maj();addEventListener('cae:places',maj);}}
+      if(classe==='statut'&&ouvert&&!encours&&e.inscription==='formulaire'){const maj=()=>{const t=etatDe(e),m=t.clos?'Fermé':t.bientot?'Bientôt':t.plein?'Complet':'Ouvert';[...m.toUpperCase().padEnd(n)].forEach((x,i)=>{const k=cases[debut+i];k[1]=x;if(calme||fini)k[0].textContent=x;});a.setAttribute('aria-label',`${e.titre}, ${TYPES[e.type][0].toLowerCase()}, ${t.clos?'inscriptions closes':t.bientot?'inscriptions pas encore ouvertes':t.plein?'complet':'inscriptions ouvertes'}, date : ${long(e.debut)}`);};maj();addEventListener('cae:places',maj);}}
     // un lien déjà suivi doit rouvrir l'événement
     a.addEventListener('click',()=>{if(location.hash===a.hash)dispatchEvent(new Event('hashchange'));});
     const li=el('li');li.append(a);liste.append(li);});
@@ -37,17 +35,7 @@ function tableau(aVenir,passes){
 function prochains(liste){
   const zone=$('#venir');
   if(!liste.length){zone.append(el('p','chapo','Rien d’annoncé pour l’instant. Les prochaines dates s’afficheront ici.'));return;}
-  for(const [e,n] of liste){
-    const a=el('article','prochain'),g=el('div'),d=el('div'),dl=el('dl');
-    a.dataset.fiche='evenements.aVenir.'+n;
-    if(e.exemple)g.append(el('span','exemple','Exemple à remplacer'));
-    g.append(el('h3','',e.titre),...e.texte.map(t=>el('p','',t)));
-    for(const [k,v] of [['Type',TYPES[e.type][0]],['Date',long(e.debut)],['Heure',e.heure],['Lieu',e.lieu]])dl.append(el('dt','',k),el('dd','',v||'À préciser'));
-    if(motPlaces(e)){const p=el('dd'),maj=()=>p.textContent=motPlaces(e);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
-    d.append(dl);
-    // inscription : « formulaire » ouvre la carte d'embarquement, une adresse https ouvre HelloAsso ou autre, vide = entrée libre
-    d.append(e.inscription?porte(e):el('p','','Entrée libre, sans inscription.'));
-    a.append(g,d);zone.append(a);}
+  zone.append(...liste.map(([e,n])=>annonce(e,'evenements.aVenir.'+n)));
 }
 
 // ---------- Déjà passés, par année scolaire ----------
@@ -60,7 +48,7 @@ function carnet(liste){
     const v=ligneCarnet(e,'img/ev/',TYPES[e.type][0],'evenements.'+ou+'.'+n,!zone.querySelector('.vol'));v.dataset.type=e.type;
     saisons.get(an).append(v);}
   const barre=$('.filtres');
-  for(const [k,n] of [['','Tous'],...Object.entries(TYPES).map(([k,v])=>[k,v[1]])]){const b=el('button','',n);b.type='button';b.dataset.type=k;b.onclick=()=>filtre(k);barre.append(b);}
+  for(const [k,n] of [['','Tous'],...Object.entries(TYPES).filter(([k])=>liste.some(([e])=>e.type===k)).map(([k,v])=>[k,v[1]])]){const b=el('button','',n);b.type='button';b.dataset.type=k;b.onclick=()=>filtre(k);barre.append(b);}
   filtre=k=>{for(const b of barre.children)b.setAttribute('aria-pressed',b.dataset.type===k);
     for(const s of saisons.values()){let n=0;for(const v of s.querySelectorAll('.vol')){v.hidden=!!k&&v.dataset.type!==k;n+=!v.hidden;}s.hidden=!n;}};
   filtre('');

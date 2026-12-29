@@ -37,3 +37,5 @@ body.sport .vol .couv,body.sport .photos button{background:#ccdbe6}
 /* Téléphone couché : le Rafale au-dessus, les quatre activités en une ligne */
 @media(max-height:500px) and (orientation:landscape){.ciel{height:170vh}.ciel h1{inset:0 0 24vh;font-size:min(24vw,46vh)}#rafale{width:112vh;left:calc(50% - 56vh);top:15%}
   .activites{grid-template-columns:repeat(4,1fr);gap:18px;bottom:12px}.activites a{border-top:2px solid var(--encre);padding:10px 0;font-size:.98rem}.activites span{display:none}}
+/* Dates ouvertes d’une activité (journées vol, stages) */
+.dates:not(:empty){margin-top:44px}.dates .prochain h3{margin-top:0}.activite .etat{font-weight:500}

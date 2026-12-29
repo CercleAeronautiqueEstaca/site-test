@@ -25,7 +25,6 @@
      "Aéroclub du Val de Seine et Aéroclub des Alcyons"
     ]
    ],
-   "inscription": "formulaire",
    "editions": [
     {
      "id": "jv-2026-10",
@@ -137,7 +136,8 @@
       }
      ]
     }
-   ]
+   ],
+   "type": "vol"
   },
   {
    "id": "simulateur",
@@ -177,7 +177,8 @@
     {
      "image": "simu2"
     }
-   ]
+   ],
+   "adherents": true
   },
   {
    "id": "stages",
@@ -198,7 +199,6 @@
      "5 jours, à Angers Marcé"
     ]
    ],
-   "inscription": "formulaire",
    "editions": [
     {
      "id": "planeur-2024",
@@ -221,7 +221,8 @@
       }
      ]
     }
-   ]
+   ],
+   "type": "stage"
   },
   {
    "id": "formations",
@@ -249,5 +250,7 @@
    ],
    "inscription": "formulaire"
   }
- ]
+ ],
+ "aVenir": [],
+ "passes": []
 }

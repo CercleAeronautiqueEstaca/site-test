@@ -12,6 +12,19 @@ function joursOuverts(n,sans=[]){const r=[],d=new Date();d.setHours(12,0,0,0);
   while(r.length<6){d.setDate(d.getDate()+1);const t=iso(d);if(d.getDay()===n&&!sans.includes(t))r.push(t);}
   return r;}
 
+// Types d'événements : [au singulier, au pluriel]. Journées vol et stages sont seulement sur la page Sport (data/sport.json), le reste seulement sur Événements.
+const TYPES={conference:['Conférence','Conférences'],visite:['Visite','Visites'],voyage:['Voyage','Voyages'],soiree:['Soirée','Soirées'],vol:['Journée vol','Journées vol'],stage:['Stage','Stages']};
+
+// ---------- Une annonce : description, infos pratiques et inscription ----------
+function annonce(e,fiche){
+  const a=el('article','prochain'),g=el('div'),d=el('div'),dl=el('dl');a.dataset.fiche=fiche;a.id=e.id;
+  if(e.exemple)g.append(el('span','exemple','Exemple à remplacer'));
+  g.append(el('h3','',e.titre),...e.texte.map(t=>el('p','',t)));
+  for(const [k,v] of [['Type',TYPES[e.type][0]],['Date',e.fin&&e.fin!==e.debut?`Du ${long(e.debut)} au ${long(e.fin)}`:long(e.debut)],['Heure',e.heure],['Lieu',e.lieu]])dl.append(el('dt','',k),el('dd','',v||'À préciser'));
+  if(motPlaces(e)){const p=el('dd'),maj=()=>p.textContent=motPlaces(e);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
+  // inscription : « formulaire » ouvre la carte d'embarquement, une adresse https ouvre HelloAsso ou autre, vide = entrée libre
+  d.append(dl,e.inscription?porte(e):el('p','','Entrée libre, sans inscription.'));a.append(g,d);return a;}
+
 // ---------- Une ligne du carnet : date, titre, photo ; un clic ouvre la suite et les photos ----------
 const petitEcran=matchMedia('(max-width:800px)').matches;
 function ligneCarnet(e,dossier,genre,fiche,vedette){
@@ -46,14 +59,17 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
       <div class="champs">
         <label>Prénom<input name="prenom" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" required></label>
         <label>Nom<input name="nom" autocomplete="family-name" autocapitalize="words" enterkeyhint="next" required></label>
-        <label class="large">Adresse e-mail<input name="mail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" required></label>
+        <label>Numéro étudiant<input name="numero" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" maxlength="15" pattern="[A-Za-z0-9\\-]{3,15}" title="Des chiffres et des lettres, sans espace" required></label>
+        <label>E-mail ESTACA<input name="mail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" required></label>
         <label class="large" data-creneau hidden>Jour souhaité<select name="creneau"></select></label>
         <label class="piege" aria-hidden="true">Ne pas remplir<input name="site" tabindex="-1" autocomplete="off"></label>
-        <fieldset class="large"><legend>Adhérent du CAE</legend><label><input type="radio" name="adherent" value="Oui" required>Oui</label><label><input type="radio" name="adherent" value="Non">Pas encore</label></fieldset>
+        <fieldset class="large" data-adherent hidden><legend>Réservé aux adhérents</legend><label><input type="checkbox" name="adherent" value="Oui">Je suis adhérent du CAE cette année</label></fieldset>
+        <div class="large" data-questions></div>
+        <div class="large" data-documents></div>
       </div>
       <button class="valider">S’inscrire</button>
       <p class="retour" role="status" tabindex="-1"></p>
-      <p class="mention">Le CAE utilise ces informations uniquement pour organiser l’activité et les efface trois mois après. Pour les corriger ou les supprimer : <a href="mailto:cercleaero@estaca.eu">cercleaero@estaca.eu</a>.</p>
+      <p class="mention">Le CAE utilise ces informations uniquement pour organiser l’activité et les efface trois mois après<span data-docs hidden> (les documents, un mois après)</span>. Pour les corriger ou les supprimer : <a href="mailto:cercleaero@estaca.eu">cercleaero@estaca.eu</a>.</p>
     </div>
     <div class="souche" aria-hidden="true">
       <img src="img/logo-blanc.png" alt="">
@@ -79,8 +95,8 @@ async function appel(corps){const {inscriptions}=await reglages,d=await (await f
 let comptes=null;                                        // {« id|date » : [inscrits, en attente]}, ou null tant qu'on ne sait pas
 const compter=()=>appel({action:'places'}).then(c=>{comptes=c;dispatchEvent(new Event('cae:places'));}).catch(e=>console.error(e));
 // adresse vide dans data/reglages.json : pas encore de service, on s'inscrit par e-mail
-let parMail=false;reglages.then(r=>{if(r.inscriptions)compter();else{parMail=true;dispatchEvent(new Event('cae:places'));}});
-const courrier=e=>`mailto:cercleaero@estaca.eu?subject=${encodeURIComponent('Inscription : '+e.titre)}&body=${encodeURIComponent(`Bonjour,\n\nJe souhaite m’inscrire : ${e.titre}.\n${e.jours?'Jour souhaité :':'Date : '+long(e.debut)}\n\nPrénom et nom :\nAdhérent du CAE (oui ou non) :\n`)}`;
+let parMail=false,domaines=["estaca.eu","estaca.fr"];reglages.then(r=>{if(r.domaines?.length)domaines=r.domaines;if(r.inscriptions)compter();else{parMail=true;dispatchEvent(new Event('cae:places'));}});
+const courrier=e=>`mailto:cercleaero@estaca.eu?subject=${encodeURIComponent('Inscription : '+e.titre)}&body=${encodeURIComponent(`Bonjour,\n\nJe souhaite m’inscrire : ${e.titre}.\n${e.jours?'Jour souhaité :':'Date : '+long(e.debut)}\n\nNom :\nPrénom :\nNuméro étudiant :\nE-mail ESTACA :\n${e.adherents?'Adhérent du CAE (oui ou non) :\n':''}${(e.questions||[]).map(q=>q+' (oui ou non) :\n').join('')}${e.documents?.length?'\nÀ joindre à cet e-mail : '+e.documents.map(d=>d.nom+(d.facultatif?' (facultatif)':'')).join(', ')+'\n':''}`)}`;
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // Un événement est passé le lendemain de son dernier jour
 const estPasse=e=>{const f=e.fin||e.debut;return !!f&&f<iso(new Date());};
@@ -88,7 +104,7 @@ const aCommence=e=>!!e.debut&&e.debut<iso(new Date());
 // État d'un événement, ou d'une séance s'il y en a chaque semaine
 function etatDe(e,date=e.debut||''){
   const auj=iso(new Date()),n=/^\d+$/.test(e.places??'')?+e.places:null,[pris,attente]=comptes?.[e.id+'|'+date]||[0,0];
-  return{clos:[e.limite,e.debut].some(d=>d&&d<auj),n,su:!!comptes,reste:n===null?null:Math.max(0,n-pris),plein:n!==null&&!!comptes&&pris>=n,attente};}
+  return{clos:[e.limite,e.debut].some(d=>d&&d<auj),bientot:!!e.ouverture&&e.ouverture>auj,n,su:!!comptes,reste:n===null?null:Math.max(0,n-pris),plein:n!==null&&!!comptes&&pris>=n,attente};}
 const pl=n=>`${n} place${n>1?'s':''}`;
 function motPlaces(e){if(e.inscription!=='formulaire')return e.places?String(e.places):'';const s=etatDe(e);
   return s.n===null?'Sans limite':!s.su||s.clos?pl(s.n):s.plein?`Complet (${pl(s.n)})`:`${s.reste} sur ${s.n} encore libre${s.reste>1?'s':''}`;}
@@ -98,6 +114,7 @@ function porte(e,mot='S’inscrire'){
     if(aCommence(e)){z.append(el('p','etat','Inscriptions closes.'));return;}
     if(/^https:/.test(e.inscription)){const b=el('a','bouton',mot);b.href=e.inscription;b.target='_blank';b.rel='noopener';z.append(b);return;}
     const s=etatDe(e);if(s.clos){z.append(el('p','etat','Inscriptions closes.'));return;}
+    if(s.bientot){z.append(el('p','etat',`Les inscriptions ouvrent le ${long(e.ouverture)}.`));return;}
     const regles=[e.adherents&&'Réservé aux adhérents du CAE.',e.limite&&`Inscriptions jusqu’au ${long(e.limite)}.`].filter(Boolean);
     if(parMail){const b=el('a','bouton',mot);b.href=courrier(e);z.append(b,el('p','etat',['L’inscription se fait par e-mail.',...regles].join(' ')));return;}
     const plein=s.plein&&!e.jours;if(plein&&!e.attente){z.append(el('p','etat','C’est complet.'));return;}
@@ -113,19 +130,34 @@ function libelle(){const date=choix.jours?form.creneau.value:undefined,plein=(!c
   if(choix.jours)souche('date').textContent=date?long(date):'À préciser';}
 function embarquer(e){
   if(parMail){location.href=courrier(e);return;}
-  choix=e;form.reset();form.classList.remove('valide');dit('');souche('nom').textContent='';valider.disabled=false;
+  choix=e;form.reset();form.mail.setCustomValidity('');form.classList.remove('valide');dit('');souche('nom').textContent='';valider.disabled=false;
   $('.quoi',carte).textContent=e.titre;souche('mot').textContent=e.mot||'Événement';
   // jours à choisir, pour les activités qui reviennent chaque semaine
   const c=form.creneau,bloc=$('[data-creneau]',carte);bloc.hidden=!e.jours;c.required=!!e.jours;
   c.replaceChildren(new Option('Choisir un jour',''),...(e.jours||[]).map(j=>{const s=etatDe(e,j),o=new Option(long(j)+(s.n===null||!s.su?'':s.plein?(e.attente?' (complet, liste d’attente)':' (complet)'):` (${pl(s.reste)})`),j);o.disabled=s.plein&&!e.attente;return o;}));
-  form.adherent[1].parentElement.hidden=!!e.adherents;
+  $('[data-adherent]',carte).hidden=!e.adherents;form.adherent.required=!!e.adherents;
+  // questions et documents choisis dans la fiche, en mode admin
+  $('[data-questions]',carte).replaceChildren(...(e.questions||[]).map((q,i)=>{const f=el('fieldset');f.append(el('legend','',q),...['Oui','Non'].map(v=>{const l=el('label'),r=el('input');r.type='radio';r.name='q'+i;r.value=v;r.required=true;l.append(r,v);return l;}));return f;}));
+  $('[data-documents]',carte).replaceChildren(...(e.documents||[]).map((d,i)=>{const l=el('label','',d.nom+(d.facultatif?' (facultatif)':'')),f=el('input');f.type='file';f.name='d'+i;f.accept='application/pdf,image/jpeg,image/png';f.required=!d.facultatif;l.append(f,el('small','','PDF ou photo, 5 Mo au maximum'));return l;}));
+  $('[data-docs]',carte).hidden=!e.documents?.length;
   souche('titre').textContent=e.titre;souche('date').textContent=long(e.debut);souche('lieu').textContent=e.lieu||'À préciser';libelle();
   carte.showModal();if(!telephone)form.prenom.focus();      // sur téléphone, le clavier cacherait la carte dès l'ouverture
 }
 form.addEventListener('input',()=>{souche('nom').textContent=`${form.prenom.value} ${form.nom.value}`.trim();if(!occupe)dit('');libelle();});
+// l'adresse doit être celle de l'école (domaines réglés dans data/reglages.json) ; le service d'inscription le vérifie aussi
+const mailEcole=m=>domaines.some(d=>new RegExp('[@.]'+d.replace(/\./g,'\\.')+'$','i').test(m.trim()));
+form.mail.addEventListener('input',()=>form.mail.setCustomValidity(!form.mail.value||mailEcole(form.mail.value)?'':'Utilisez votre adresse de l’école, en @'+domaines.join(' ou @')+'.'));
+// Document joint : une photo est réduite et convertie, un PDF part tel quel
+async function piece(f,nom){
+  const trop=()=>Object.assign(new Error(`« ${nom} » dépasse 5 Mo. Choisissez un fichier plus léger.`),{clair:true});let b=f;
+  if(f.type!=='application/pdf'){let i;try{i=await createImageBitmap(f);}catch{throw Object.assign(new Error(`« ${nom} » : choisissez un PDF ou une photo JPEG ou PNG.`),{clair:true});}
+    const k=Math.min(1,2200/Math.max(i.width,i.height)),t=document.createElement('canvas');t.width=Math.round(i.width*k);t.height=Math.round(i.height*k);const x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,t.width,t.height);x.drawImage(i,0,0,t.width,t.height);b=await new Promise(o=>t.toBlob(o,'image/jpeg',.85));}
+  if(b.size>5e6)throw trop();
+  return new Promise((o,n)=>{const r=new FileReader();r.onload=()=>o({nom,contenu:r.result.split(',')[1]});r.onerror=n;r.readAsDataURL(b);});}
 form.addEventListener('submit',async ev=>{ev.preventDefault();if(occupe)return;if(form.classList.contains('valide')){carte.close();return;}
   occupe=true;valider.disabled=true;dit('Envoi en cours…');const f=form;
-  try{const r=await appel({action:'inscrire',ev:choix.id,creneau:f.creneau.value,prenom:f.prenom.value,nom:f.nom.value,mail:f.mail.value,adherent:f.adherent.value,site:f.site.value}),mail=r.mail?' Vous recevez un e-mail de confirmation.':'';
+  try{const docs=[];for(const [i,d] of (choix.documents||[]).entries()){const x=f['d'+i].files[0];if(x)docs.push(await piece(x,d.nom));}
+    const r=await appel({action:'inscrire',ev:choix.id,creneau:f.creneau.value,prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',reponses:Object.fromEntries((choix.questions||[]).map((q,i)=>[q,f['q'+i].value])),docs,site:f.site.value}),mail=r.mail?' Vous recevez un e-mail de confirmation.':'';
     dit(r.etat==='attente'?`${r.deja?'Cette adresse est déjà sur la liste d’attente':'C’est complet, vous êtes sur la liste d’attente'}, en position ${r.rang}.${mail}`:r.deja?'Cette adresse est déjà inscrite. Votre place est réservée.':'Votre place est réservée.'+mail);
     f.classList.add('valide');valider.textContent='Fermer';retour.focus();
   }catch(e){dit(e.clair?e.message:'L’inscription n’est pas partie. Vérifiez votre connexion, puis réessayez.',true);}
