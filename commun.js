@@ -23,7 +23,9 @@ function annonce(e,fiche){
   for(const [k,v] of [['Type',TYPES[e.type][0]],['Date',e.fin&&e.fin!==e.debut?`Du ${long(e.debut)} au ${long(e.fin)}`:long(e.debut)],['Heure',e.heure],['Lieu',e.lieu]])dl.append(el('dt','',k),el('dd','',v||'À préciser'));
   if(motPlaces(e)){const p=el('dd'),maj=()=>p.textContent=motPlaces(e);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
   // inscription : « formulaire » ouvre la carte d'embarquement, une adresse https ouvre HelloAsso ou autre, vide = entrée libre
-  d.append(dl,e.inscription?porte(e):el('p','','Entrée libre, sans inscription.'));a.append(g,d);return a;}
+  d.append(dl,e.inscription?porte(e):el('p','','Entrée libre, sans inscription.'));
+  if(!e.exemple){const p=el('p','demander'),q=el('a','','Une question sur cette date ?');q.href=`contact.html?sujet=question&ev=${encodeURIComponent(e.id)}`;p.append(q);d.append(p);}
+  a.append(g,d);return a;}
 
 // ---------- Une ligne du carnet : date, titre, photo ; un clic ouvre la suite et les photos ----------
 const petitEcran=matchMedia('(max-width:800px)').matches;

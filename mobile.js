@@ -1,4 +1,4 @@
-// Confort sur téléphone, commun aux six pages : menu plein écran, barre qui revient quand on remonte, balayage des photos, 3D allégée.
+// Confort sur téléphone, commun à toutes les pages : menu plein écran, barre qui revient quand on remonte, balayage des photos, 3D allégée.
 // Chargé avant les autres scripts. Sans JavaScript, le menu d'origine reste affiché (voir html.js dans projet.css).
 const telephone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700;
 
@@ -31,8 +31,19 @@ function fluide(rendu){
  const cta=adherer.cloneNode(true);cta.textContent='Adhérer au CAE';
  menu.append(fermer,liste,cta);document.body.append(menu);
  // les projets sont ceux de data/projets.json, comme sur l'accueil
+ // sur ordinateur, « Projets » ouvre un sous-menu : on va droit au projet, sans repasser par l'accueil
+ const lien=ul.querySelector('a[href$="#projets"]'),li=lien.parentElement,ouvre=cree('button','ouvre-projets','Projets'),liste2=cree('ul','sous-menu');let delai,survol=0;
+ ouvre.type='button';ouvre.setAttribute('aria-expanded','false');liste2.id='sous-projets';ouvre.setAttribute('aria-controls','sous-projets');if(lien.hasAttribute('aria-current'))ouvre.setAttribute('aria-current','true');
+ lien.replaceWith(ouvre);li.classList.add('a-sous-menu');li.append(liste2);
+ const montre=o=>{clearTimeout(delai);li.classList.toggle('ouvert',o);ouvre.setAttribute('aria-expanded',o);};
+ ouvre.onclick=()=>montre(!li.classList.contains('ouvert')||Date.now()-survol<500);   // le survol vient de l'ouvrir : le clic ne le referme pas
+ li.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;if(!li.classList.contains('ouvert'))survol=Date.now();montre(true);});
+ li.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')delai=setTimeout(()=>montre(false),220);});
+ li.addEventListener('focusout',e=>{if(!li.contains(e.relatedTarget)&&!li.matches(':hover'))montre(false);});
+ li.addEventListener('keydown',e=>{if(e.key==='Escape'&&li.classList.contains('ouvert')){montre(false);ouvre.focus();}});
+ document.addEventListener('pointerdown',e=>{if(!li.contains(e.target))montre(false);});
  fetch('data/projets.json').then(r=>r.json()).then(({projets})=>{for(const p of projets){if(p.masque||!p.page)continue;
-   const l=cree('li'),a=cree('a','',p.nom);a.href=p.page;if(location.pathname.endsWith('/'+p.page))a.setAttribute('aria-current','page');l.append(a);sous.append(l);}}).catch(()=>{});
+   for(const z of [sous,liste2]){const l=cree('li'),a=cree('a','',p.nom);a.href=p.page;if(location.pathname.endsWith('/'+p.page))a.setAttribute('aria-current','page');l.append(a);z.append(l);}}}).catch(()=>{ouvre.replaceWith(lien);liste2.remove();});
  menu.addEventListener('click',e=>{if(e.target.closest('a'))menu.close();});
  // écran élargi (tablette tournée) : le menu normal reprend la main
  matchMedia('(max-width:800px)').addEventListener('change',e=>{if(!e.matches&&menu.open)menu.close();});

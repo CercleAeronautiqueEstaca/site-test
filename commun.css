@@ -98,3 +98,4 @@
 .fichier.plein{border-style:solid;border-color:var(--encre)}.fichier.plein small{color:var(--encre);font-weight:500}.fichier:has(:focus-visible){outline:3px solid var(--vif);outline-offset:1px}
 @media(hover:hover){.fichier:hover{border-color:var(--encre)}[data-questions] label:hover{border-color:var(--encre)}}
 @media(max-width:480px){[data-questions] legend{flex-basis:100%}.champs [data-questions] label{flex:1}}
+.demander{margin-top:14px;font-size:.95rem}.demander a{text-underline-offset:4px;display:inline-block;padding:4px 0}

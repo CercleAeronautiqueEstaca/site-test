@@ -1,0 +1,60 @@
+{
+ "sujets": [
+  {
+   "id": "partenariat",
+   "nom": "Partenariat",
+   "court": "Soutenir un projet, intervenir, nous accueillir",
+   "ecusson": "img/accueil/logo-4.webp",
+   "demande": "entreprise"
+  },
+  {
+   "id": "question",
+   "nom": "Question sur un événement",
+   "court": "Inscription, horaires, lieu, places",
+   "ecusson": "img/accueil/ecusson-evenements.webp",
+   "demande": "evenement"
+  },
+  {
+   "id": "bureau",
+   "nom": "Bureau",
+   "court": "Adhésion et vie de l’association",
+   "ecusson": "img/accueil/ecusson-bureau.webp"
+  },
+  {
+   "id": "evenements",
+   "nom": "Pôle Événements",
+   "court": "Proposer une conférence ou une visite",
+   "ecusson": "img/accueil/ecusson-evenements.webp"
+  },
+  {
+   "id": "sport",
+   "nom": "Pôle Sport",
+   "court": "Journées vol, simulateur, stages, formations",
+   "ecusson": "img/accueil/ecusson-sport.webp"
+  },
+  {
+   "id": "acs",
+   "nom": "Airbus Cockpit System",
+   "court": "Le simulateur d’A320",
+   "ecusson": "img/accueil/ecusson-acs.webp"
+  },
+  {
+   "id": "heritage",
+   "nom": "Héritage 1876",
+   "court": "L’aéroplane d’Alphonse Pénaud",
+   "ecusson": "img/accueil/ecusson-heritage.webp"
+  },
+  {
+   "id": "evtol",
+   "nom": "eVTOL",
+   "court": "L’appareil électrique à décollage vertical",
+   "ecusson": "img/accueil/ecusson-evtol.webp"
+  },
+  {
+   "id": "com",
+   "nom": "Pôle Communication",
+   "court": "Photos, réseaux sociaux, site web",
+   "ecusson": "img/accueil/ecusson-com.webp"
+  }
+ ]
+}

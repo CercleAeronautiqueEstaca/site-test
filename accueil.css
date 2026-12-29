@@ -115,3 +115,4 @@ body.accueil footer :focus-visible{outline-color:#fff}
 @media(max-height:500px) and (orientation:landscape){.envol .fixe{min-height:300px}.envol nav{padding-top:10px;padding-bottom:6px}.plans{display:none}.titre{bottom:16px}.titre h1{font-size:min(5vw,11vh)}.titre p{display:none}.titre .bouton{margin-top:12px;padding:11px 26px}}
 /* 3D impossible (téléphone ancien) : une image fixe du Spitfire */
 #vue .secours{position:absolute;left:50%;top:32%;width:min(112%,1100px);transform:translate(-50%,-50%)}
+body.accueil footer div p{margin-top:12px}body.accueil footer div p a{color:#fff;text-underline-offset:5px}
