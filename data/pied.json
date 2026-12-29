@@ -2,28 +2,8 @@
  "cases": [
   {
    "titre": "Le CAE",
-   "lignes": [
-    [
-     "Accueil",
-     "index.html"
-    ],
-    [
-     "Événements",
-     "evenements.html"
-    ],
-    [
-     "Sport",
-     "sport.html"
-    ],
-    [
-     "Contact",
-     "contact.html"
-    ],
-    [
-     "Adhérer",
-     "index.html#embarquer"
-    ]
-   ]
+   "menu": true,
+   "lignes": []
   },
   {
    "titre": "Projets",

@@ -2,5 +2,28 @@
  "inscriptions": "demo",
  "domaines": [
   "estaca.eu"
- ]
+ ],
+ "types": [
+  {
+   "id": "conference",
+   "nom": "Conférence",
+   "pluriel": "Conférences"
+  },
+  {
+   "id": "visite",
+   "nom": "Visite",
+   "pluriel": "Visites"
+  },
+  {
+   "id": "voyage",
+   "nom": "Voyage",
+   "pluriel": "Voyages"
+  },
+  {
+   "id": "soiree",
+   "nom": "Soirée",
+   "pluriel": "Soirées"
+  }
+ ],
+ "textes": {}
 }

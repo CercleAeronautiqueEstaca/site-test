@@ -55,7 +55,7 @@ body.accueil .logos img,body.accueil .logos img+img{width:100%;max-height:13vh;o
 @media(hover:hover){.liste button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}
 .liste button.actif{background:var(--monde);color:#fff;padding-left:22px}.liste button.actif b{text-decoration:none}
 .liste button:focus-visible{outline-offset:-6px}.liste button.actif:focus-visible{outline-color:#fff}
-.vitrine{display:grid}
+.vitrine{display:grid}#projets article>img[src*="-marine."]{filter:brightness(0) invert(1)}
 .atelier article{background:var(--monde);color:#fff;padding:36px;display:flex;flex-direction:column;gap:30px;animation:montre .45s ease-out}
 .atelier article[hidden]{display:none}
 @keyframes montre{from{opacity:.35}}

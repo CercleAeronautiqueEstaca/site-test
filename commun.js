@@ -13,18 +13,25 @@ function joursOuverts(n,sans=[]){const r=[],d=new Date();d.setHours(12,0,0,0);
   return r;}
 
 // Types d'événements : [au singulier, au pluriel]. Journées vol et stages sont seulement sur la page Sport (data/sport.json), le reste seulement sur Événements.
-const TYPES={conference:['Conférence','Conférences'],visite:['Visite','Visites'],voyage:['Voyage','Voyages'],soiree:['Soirée','Soirées'],vol:['Journée vol','Journées vol'],stage:['Stage','Stages']};
+let TYPES={conference:['Conférence','Conférences'],visite:['Visite','Visites'],voyage:['Voyage','Voyages'],soiree:['Soirée','Soirées'],vol:['Journée vol','Journées vol'],stage:['Stage','Stages']};
+
+// Réglages du site (data/reglages.json) : service d'inscription, types d'événements, phrases modifiables en mode admin
+const reglages=fetch('data/reglages.json').then(r=>r.json());
+const typesPrets=reglages.then(r=>{if(r.types?.length)TYPES={...Object.fromEntries(r.types.map(t=>[t.id,[t.nom,t.pluriel||t.nom]])),vol:TYPES.vol,stage:TYPES.stage};}).catch(()=>{});
+const typeDe=e=>TYPES[e.type]||['Événement','Événements'];
+// une phrase du site : le texte d'origine, remplacé par celui des réglages s'il y en a un
+const phrase=(cle,n)=>{reglages.then(r=>{const t=r.textes?.[cle];if(t)n.textContent=t;}).catch(()=>{});return n;};
 
 // ---------- Une annonce : description, infos pratiques et inscription ----------
 function annonce(e,fiche){
   const a=el('article','prochain'),g=el('div'),d=el('div'),dl=el('dl');a.dataset.fiche=fiche;a.id=e.id;
   if(e.exemple)g.append(el('span','exemple','Exemple à remplacer'));
   g.append(el('h3','',e.titre),...e.texte.map(t=>el('p','',t)));
-  for(const [k,v] of [['Type',TYPES[e.type][0]],['Date',e.fin&&e.fin!==e.debut?`Du ${long(e.debut)} au ${long(e.fin)}`:long(e.debut)],['Heure',e.heure],['Lieu',e.lieu]])dl.append(el('dt','',k),el('dd','',v||'À préciser'));
+  for(const [k,v] of [['Type',typeDe(e)[0]],['Date',e.fin&&e.fin!==e.debut?`Du ${long(e.debut)} au ${long(e.fin)}`:long(e.debut)],['Heure',e.heure],['Lieu',e.lieu]])dl.append(el('dt','',k),el('dd','',v||'À préciser'));
   if(motPlaces(e)){const p=el('dd'),maj=()=>p.textContent=motPlaces(e);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
   // inscription : « formulaire » ouvre la carte d'embarquement, une adresse https ouvre HelloAsso ou autre, vide = entrée libre
-  d.append(dl,e.inscription?porte(e):el('p','','Entrée libre, sans inscription.'));
-  if(!e.exemple){const p=el('p','demander'),q=el('a','','Une question sur cette date ?');q.href=`contact.html?sujet=question&ev=${encodeURIComponent(e.id)}`;p.append(q);d.append(p);}
+  d.append(dl,e.inscription?porte(e):phrase('libre',el('p','','Entrée libre, sans inscription.')));
+  if(!e.exemple){const p=el('p','demander'),q=phrase('question',el('a','','Une question sur cette date ?'));q.href=`contact.html?sujet=question&ev=${encodeURIComponent(e.id)}`;p.append(q);d.append(p);}
   a.append(g,d);return a;}
 
 // ---------- Une ligne du carnet : date, titre, photo ; un clic ouvre la suite et les photos ----------
@@ -93,7 +100,6 @@ balayage(vue,n=>{if(suite.photos.length>1)pas(n);});
 vue.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pas(1);if(e.key==='ArrowLeft')pas(-1);});
 
 // ---------- Places : le service d'inscription (adresse dans data/reglages.json) tient le compte ----------
-const reglages=fetch('data/reglages.json').then(r=>r.json());
 // « demo » (version test, avant le branchement de Google) : le formulaire répond, mais rien ne sort de cette page
 async function appel(corps){const {inscriptions}=await reglages;if(inscriptions==='demo')return corps.action==='places'?{}:{etat:'confirme',demo:true};
   const d=await (await fetch(inscriptions,{method:'POST',body:JSON.stringify(corps)})).json();if(d.erreur)throw Object.assign(new Error(d.erreur),{clair:true});return d;}
@@ -122,13 +128,14 @@ function porte(e,mot='S’inscrire'){
     if(s.bientot){z.append(el('p','etat',`Les inscriptions ouvrent le ${long(e.ouverture)}.`));return;}
     const regles=[e.adherents&&'Réservé aux adhérents du CAE.',e.limite&&`Inscriptions jusqu’au ${long(e.limite)}.`].filter(Boolean);
     if(parMail){const b=el('a','bouton',mot);b.href=courrier(e);z.append(b,el('p','etat',['L’inscription se fait par e-mail.',...regles].join(' ')));return;}
-    const plein=s.plein&&!e.jours;if(plein&&!e.attente){z.append(el('p','etat','C’est complet.'));return;}
+    const plein=s.plein&&!e.jours;if(plein&&!e.attente){z.append(phrase('complet',el('p','etat','C’est complet.')));return;}
     const b=el('button','bouton',plein?'Rejoindre la liste d’attente':mot);b.type='button';b.onclick=()=>embarquer(e);z.append(b);
     const notes=[plein&&(s.attente?`C’est complet, ${s.attente} personne${s.attente>1?'s':''} en attente.`:'C’est complet pour l’instant.'),...regles].filter(Boolean);
     if(notes.length)z.append(el('p','etat',notes.join(' ')));};
   dessine();addEventListener('cae:places',dessine);return z;}
 
 // ---------- Inscription ----------
+phrase('carte',$('#carte-titre'));reglages.then(r=>{const t=r.textes?.mention;if(t)$('#carte .mention').textContent=t;}).catch(()=>{});
 const carte=$('#carte'),form=$('form',carte),souche=k=>$(`[data-s=${k}]`,carte),retour=$('.retour',carte),valider=$('.valider',carte);let choix=null,occupe=false;
 const dit=(t,mal)=>{retour.textContent=t;retour.classList.toggle('mal',!!mal);};
 function libelle(){const date=choix.jours?form.creneau.value:undefined,plein=(!choix.jours||date)&&etatDe(choix,date).plein;valider.textContent=plein&&choix.attente?'Rejoindre la liste d’attente':choix.bouton||'S’inscrire';

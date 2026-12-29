@@ -1,0 +1,30 @@
+{
+ "menu": [
+  {
+   "nom": "Accueil",
+   "lien": "index.html"
+  },
+  {
+   "nom": "Événements",
+   "lien": "evenements.html"
+  },
+  {
+   "nom": "Sport",
+   "lien": "sport.html"
+  },
+  {
+   "nom": "Projets",
+   "projets": true
+  },
+  {
+   "nom": "Contact",
+   "lien": "contact.html"
+  },
+  {
+   "nom": "Adhérer",
+   "lien": "index.html#embarquer",
+   "bouton": true
+  }
+ ],
+ "pages": []
+}

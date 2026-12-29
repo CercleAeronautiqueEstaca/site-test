@@ -18,9 +18,14 @@ function fluide(rendu){
     const lent=somme/n>40,r=rendu.getPixelRatio();n=somme=0;if(lent&&r>1)rendu.setPixelRatio(Math.max(1,r*.75));};
 }
 
+// ---------- Contenus partagés par toutes les pages : menu (data/pages.json), projets, bas de page ----------
+const Site=(()=>{const lus={},lis=f=>lus[f]||=fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw r.status;return r.json();}),cree=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;};
+  const lien=(t,l)=>{const a=cree('a','',t);a.href=l;if(/^http/i.test(l)){a.target='_blank';a.rel='noopener';}return a;},estLien=l=>/^(https?:|mailto:|tel:|#|[\w-]+\.html)/i.test(l||'');
+  return{lis,cree,lien,estLien,ici:location.pathname.split('/').pop()||'index.html',montres:l=>(l||[]).filter(x=>!x.masque)};})();
+
 // ---------- Menu ----------
 {const nav=document.querySelector('header nav:not(.activites),.scene nav'),ul=nav.querySelector('ul'),logo=nav.querySelector('a'),adherer=ul.querySelector('.adherer');
- const cree=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;};
+ const {cree}=Site;
  const menu=cree('dialog','menu-mobile');menu.setAttribute('aria-label','Menu');
  const bouton=()=>{const b=cree('button','ouvre-menu','Menu');b.type='button';b.setAttribute('aria-haspopup','dialog');b.onclick=()=>menu.showModal();return b;};
  nav.append(bouton());
@@ -42,24 +47,46 @@ function fluide(rendu){
  li.addEventListener('focusout',e=>{if(!li.contains(e.relatedTarget)&&!li.matches(':hover'))montre(false);});
  li.addEventListener('keydown',e=>{if(e.key==='Escape'&&li.classList.contains('ouvert')){montre(false);ouvre.focus();}});
  document.addEventListener('pointerdown',e=>{if(!li.contains(e.target))montre(false);});
- fetch('data/projets.json').then(r=>r.json()).then(({projets})=>{for(const p of projets){if(p.masque||!p.page)continue;
-   for(const z of [sous,liste2]){const l=cree('li'),a=cree('a','',p.nom);a.href=p.page;if(location.pathname.endsWith('/'+p.page))a.setAttribute('aria-current','page');l.append(a);z.append(l);}}}).catch(()=>{ouvre.replaceWith(lien);liste2.remove();});
+ Site.lis('projets').then(({projets})=>{for(const p of projets){if(p.masque||!p.page)continue;
+   for(const z of [sous,liste2]){const l=cree('li'),a=cree('a','',p.nom);a.href=p.page;if(Site.ici===p.page)a.setAttribute('aria-current','page');l.append(a);z.append(l);}}}).catch(()=>{ouvre.replaceWith(lien);liste2.remove();});
+ // le menu écrit dans la page sert de secours ; s'il a été changé en mode admin, celui de data/pages.json le remplace
+ const adh=[adherer,cta],liA=adherer.parentElement,telP=liste.querySelector('a[href$="#projets"]');
+ const suitMenu=Site.lis('pages').then(({menu:m})=>{const vus=Site.montres(m).filter(x=>x.projets||Site.estLien(x.lien)),b=vus.find(x=>x.bouton&&!x.projets);
+   for(const z of [ul,liste])z.replaceChildren(...vus.map(x=>{if(x.projets){(z===ul?ouvre:telP).textContent=x.nom;return z===ul?li:telP.parentElement;}
+     if(x===b)return z===ul?liA:null;const l=cree('li'),a=Site.lien(x.nom,x.lien);if(x.lien===Site.ici)a.setAttribute('aria-current','page');l.append(a);return l;}).filter(Boolean));
+   ul.classList.toggle('dense',vus.length>6);
+   for(const a of adh){if(!b){a.remove();continue;}a.href=b.lien;if(b.nom!=='Adhérer'||a!==cta)a.textContent=b.nom;if(/^http/i.test(b.lien)){a.target='_blank';a.rel='noopener';}}
+ }).catch(e=>console.error(e));
  menu.addEventListener('click',e=>{if(e.target.closest('a'))menu.close();});
  // écran élargi (tablette tournée) : le menu normal reprend la main
  matchMedia('(max-width:800px)').addEventListener('change',e=>{if(!e.matches&&menu.open)menu.close();});
 
  // barre fixe : cachée en haut de page et quand on descend, visible dès qu'on remonte
  const barre=cree('div','haut-mobile'),l2=logo.cloneNode(true);l2.querySelector('img').style.filter=getComputedStyle(logo.querySelector('img')).filter;
- barre.append(l2,adherer.cloneNode(true),bouton());barre.inert=true;document.body.append(barre);
+ const adh2=adherer.cloneNode(true);adh.push(adh2);barre.append(l2,adh2,bouton());barre.inert=true;document.body.append(barre);
  let y0=scrollY,cumul=0,prevu=0;
  const suit=()=>{prevu=0;const y=Math.max(0,scrollY),d=y-y0;y0=y;cumul=d*cumul>0?cumul+d:d;
    const montre=y>innerHeight*.9&&(barre.inert?cumul<-24:cumul<24);if(montre===barre.inert){barre.inert=!montre;barre.classList.toggle('visible',montre);}};
  addEventListener('scroll',()=>{prevu||=requestAnimationFrame(suit);},{passive:true});}
 
-// ---------- Bas de page : les cases du cartouche viennent de data/pied.json (mode admin), les projets de data/projets.json ----------
-{const c=document.querySelector('footer .cartouche'),lis=f=>fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw r.status;return r.json();}),cree=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e;};
- if(c)Promise.all([lis('pied'),lis('projets').catch(()=>({projets:[]}))]).then(([{cases},{projets}])=>{
+// ---------- Bas de page : les cases du cartouche viennent de data/pied.json (mode admin) ; une case peut reprendre le menu ou la liste des projets ----------
+{const c=document.querySelector('footer .cartouche'),{cree,lis,montres}=Site;
+ if(c)Promise.all([lis('pied'),lis('projets').catch(()=>({})),lis('pages').catch(()=>({}))]).then(([{cases},{projets},{menu}])=>{
    c.replaceChildren(...cases.map((k,n)=>{if(k.masque)return'';const d=cree('div'),u=cree('ul');d.dataset.fiche='pied.cases.'+n;
-     for(const [t,l] of [...(k.projets?projets.filter(p=>!p.masque&&p.page).map(p=>[p.nom,p.page]):[]),...(k.lignes||[])]){const i=cree('li');
-       if(/^(https?:|mailto:|[\w-]+\.html)/i.test(l||'')){const a=cree('a',t);a.href=l;if(/^http/i.test(l)){a.target='_blank';a.rel='noopener';}i.append(a);}else i.textContent=t;u.append(i);}
-     d.append(cree('h3',k.titre),u);return d;}).filter(Boolean));}).catch(e=>console.error(e));}
+     for(const [t,l] of [...(k.menu?montres(menu).filter(x=>!x.projets).map(x=>[x.nom,x.lien]):[]),...(k.projets?montres(projets).filter(p=>p.page).map(p=>[p.nom,p.page]):[]),...(k.lignes||[])]){const i=cree('li');Site.estLien(l)?i.append(Site.lien(t,l)):i.textContent=t;u.append(i);}
+     d.append(cree('h3','',k.titre),u);return d;}).filter(Boolean));}).catch(e=>console.error(e));}
+
+// ---------- « Nos autres projets », sur les pages projet ----------
+{const n=document.querySelector('nav.autres');if(n)Site.lis('projets').then(({projets})=>{const l=Site.montres(projets).filter(p=>p.page&&p.page!==Site.ici);for(const a of n.querySelectorAll('a'))a.remove();n.append(...l.map(p=>Site.lien(p.nom,p.page)));n.hidden=!l.length;}).catch(()=>{});}
+
+// Galerie : un clic agrandit la photo, avec sa légende (texte alt) ; on passe à la suivante au bouton, au clavier ou en balayant
+{const vignettes=[...document.querySelectorAll('.galerie button')];
+if(vignettes.length){
+  const d=document.createElement('dialog');let rang=0;d.className='agrandi';d.setAttribute('aria-label','Photo agrandie');
+  d.innerHTML='<img alt=""><p></p><div><button type="button" data-pas="-1">Précédente</button><button type="button" data-pas="0">Fermer</button><button type="button" data-pas="1">Suivante</button></div>';document.body.append(d);
+  const montre=()=>{const i=vignettes[rang].querySelector('img');d.querySelector('img').src=i.src;d.querySelector('p').textContent=d.querySelector('img').alt=i.alt;};
+  const pas=n=>{do rang=(rang+n+vignettes.length)%vignettes.length;while(vignettes[rang].closest('[data-masque]'));montre();};
+  vignettes.forEach((v,i)=>v.addEventListener('click',()=>{rang=i;montre();d.showModal();}));
+  d.addEventListener('click',e=>{const p=e.target.dataset?.pas;if(p==='1'||p==='-1')pas(+p);else if(e.target.tagName!=='IMG')d.close();});
+  d.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pas(1);if(e.key==='ArrowLeft')pas(-1);});balayage(d,pas);
+}}

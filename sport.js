@@ -13,7 +13,7 @@ fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).the
     if(debut&&!faits.some(([k])=>/^prochaine/i.test(k)))faits.unshift(['Prochaine date',long(debut)]);
     for(const [k,v] of faits)dl.append(el('dt','',k),el('dd','',v));d.append(dl);
     const mot=a.bouton||'S’inscrire';
-    if(a.type){if(!dates.length)d.append(el('p','etat','Aucune date ouverte pour l’instant. Les prochaines s’afficheront ici.'));}
+    if(a.type){if(!dates.length)d.append(phrase('rienSport',el('p','etat','Aucune date ouverte pour l’instant. Les prochaines s’afficheront ici.')));}
     else if(a.inscription){const semaine='jourSemaine' in a,x={...a,mot:'Activité',debut:semaine?'':a.debut,jours:semaine?joursOuverts(a.jourSemaine,a.sansSeance):null};
       if(!semaine&&a.inscription==='formulaire'&&/\d/.test(a.places??'')){const p=el('dd'),maj=()=>p.textContent=motPlaces(x);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
       d.append(porte(x,mot));}
