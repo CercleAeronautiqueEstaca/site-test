@@ -1,5 +1,26 @@
 {
- "aVenir": [],
+ "aVenir": [
+  {
+   "id": "essai-attente",
+   "titre": "Essai technique, ne pas s’inscrire",
+   "type": "visite",
+   "debut": "2027-02-18",
+   "heure": "9 h 30",
+   "lieu": "ESTACA",
+   "resume": "Événement d’essai, retiré dans quelques minutes.",
+   "inscription": "formulaire",
+   "places": "1",
+   "attente": true,
+   "questions": [
+    "Venez-vous en voiture ?"
+   ],
+   "documents": [
+    {
+     "nom": "Pièce d’essai"
+    }
+   ]
+  }
+ ],
  "passes": [
   {
    "id": "raaf",
