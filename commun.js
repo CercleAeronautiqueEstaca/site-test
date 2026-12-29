@@ -37,6 +37,8 @@ function annonce(e,fiche){
   // inscription : « formulaire » ouvre la carte d'embarquement, une adresse https ouvre HelloAsso ou autre, vide = entrée libre
   d.append(dl,e.inscription?porte(e):phrase('libre',el('p','','Entrée libre, sans inscription.')));
   if(!e.exemple){const p=el('p','demander'),q=phrase('question',el('a','','Une question sur cette date ?'));q.href=`contact.html?sujet=question&ev=${encodeURIComponent(e.id)}`;p.append(q);d.append(p);}
+  // photo ou affiche : montrée en entier, un clic l'agrandit
+  if(e.couverture){const dossier=fiche.startsWith('sport')?'img/sp/':'img/ev/',b=el('button','affiche'),i=el('img');b.type='button';b.setAttribute('aria-label',`Agrandir la photo : ${e.titre}`);i.alt='';i.loading='lazy';i.src=photoDe(dossier,e.couverture);b.append(i);b.onclick=()=>agrandir({titre:e.titre,photos:[{image:e.couverture}]},0,dossier);a.classList.add('illustre');a.append(b);}
   a.append(g,d);return a;}
 
 // ---------- Une ligne du carnet : date, titre, photo ; un clic ouvre la suite et les photos ----------
@@ -101,7 +103,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
 
 <dialog id="photo" aria-label="Photo agrandie"><img alt=""><p></p><div><button type="button" data-pas="-1">Précédente</button><button type="button" data-pas="0">Fermer</button><button type="button" data-pas="1">Suivante</button></div></dialog>`);
 const vue=$('#photo');let suite=null,rang=0;
-function montre(){const f=suite.photos[rang],i=$('img',vue);i.src=photoDe(suite.dossier,f.image);i.alt=suite.titre;$('p',vue).textContent=`${suite.titre}, ${rang+1} sur ${suite.photos.length}`;
+function montre(){const f=suite.photos[rang],i=$('img',vue);i.src=photoDe(suite.dossier,f.image);i.alt=suite.titre;$('p',vue).textContent=suite.titre+(suite.photos.length>1?`, ${rang+1} sur ${suite.photos.length}`:'');
   if(suite.photos.length>1)new Image().src=photoDe(suite.dossier,suite.photos[(rang+1)%suite.photos.length].image);}   // la suivante est déjà prête
 function agrandir(e,i,dossier){suite={...e,dossier};rang=i;montre();vue.showModal();for(const b of vue.querySelectorAll('[data-pas="1"],[data-pas="-1"]'))b.hidden=e.photos.length<2;}
 const pas=n=>{rang=(rang+n+suite.photos.length)%suite.photos.length;montre();};
