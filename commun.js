@@ -9,11 +9,12 @@ const photoDe=(dossier,nom,suf='')=>(nom.includes('/')?nom:dossier+nom)+suf+'.we
 const visibles=l=>(l||[]).map((x,i)=>[x,i]).filter(([x])=>!x.masque);
 const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Les six prochains jeudis (ou autre jour), sans les dates de « sansSeance »
-// créneaux horaires d'une activité un jour donné, sans ceux annulés ce jour-là ; tout le jour est fermé s'il n'en reste aucun
-const creneauxDe=(e,j)=>(e.horaires||[]).filter(h=>!(e.sansSeance||[]).includes(j+' '+h));
-function joursOuverts(n,sans=[],horaires=[]){const r=[],d=new Date();d.setHours(12,0,0,0);
-  while(r.length<6){d.setDate(d.getDate()+1);const t=iso(d);if(d.getDay()===n&&!sans.includes(t)&&(!horaires.length||horaires.some(h=>!sans.includes(t+' '+h))))r.push(t);}
+// Activité qui revient chaque semaine : « jourSemaine » donne les jours ouverts et leurs créneaux, 0 pour dimanche : {"4":["14:00-14:30"],"5":[]}. Liste vide : une séance sans heure.
+// « sansSeance » : dates fermées, ou un seul créneau (« 2027-01-28 14:00-14:30 »)
+const creneauxDe=(e,j)=>(e.jourSemaine?.[jour(j).getDay()]||[]).filter(h=>!(e.sansSeance||[]).includes(j+' '+h));
+// jours ouverts des six prochaines semaines, ou le suivant s'il est plus loin (le service d'inscription accepte jusqu'à dix semaines)
+function joursOuverts(e){const r=[],d=new Date();d.setHours(12,0,0,0);
+  for(let k=1;k<=70&&(k<=42||!r.length);k++){d.setDate(d.getDate()+1);const t=iso(d),H=e.jourSemaine[d.getDay()];if(H&&!(e.sansSeance||[]).includes(t)&&(!H.length||creneauxDe(e,t).length))r.push(t);}
   return r;}
 
 // Types d'événements : [au singulier, au pluriel]. Journées vol et stages sont seulement sur la page Sport (data/sport.json), le reste seulement sur Événements.
@@ -144,12 +145,12 @@ phrase('carte',$('#carte-titre'));reglages.then(r=>{const t=r.textes?.mention;if
 const carte=$('#carte'),form=$('form',carte),souche=k=>$(`[data-s=${k}]`,carte),retour=$('.retour',carte),valider=$('.valider',carte);let choix=null,occupe=false;
 const dit=(t,mal)=>{retour.textContent=t;retour.classList.toggle('mal',!!mal);};
 // date choisie, avec l'heure si l'activité a des créneaux : « 2027-01-28 14:00-14:30 » ; vide tant que le choix n'est pas complet
-function creneauChoisi(){const j=form.creneau.value,h=form.querySelector('[name=horaire]:checked')?.value;return !j||!choix.horaires?.length?j:h?j+' '+h:'';}
+function creneauChoisi(){const j=form.creneau.value,h=form.querySelector('[name=horaire]:checked')?.value;return !j||!creneauxDe(choix,j).length?j:h?j+' '+h:'';}
 // les places restantes de chaque créneau, redessinées quand le compte change
 function dessineHoraires(){const j=form.creneau.value,z=$('[data-horaires]',carte),pris=form.querySelector('[name=horaire]:checked')?.value,H=j?creneauxDe(choix,j):[];z.hidden=!H.length;
   $('div',z).replaceChildren(...H.map(h=>{const s=etatDe(choix,j+' '+h),l=el('label'),r=el('input'),ferme=s.plein&&!choix.attente;r.type='radio';r.name='horaire';r.value=h;r.required=true;r.disabled=ferme;r.checked=h===pris&&!ferme;
     l.append(r,el('span','',heures(h)),el('small','',s.n===null||!s.su?'':s.plein?(choix.attente?'Liste d’attente':'Complet'):pl(s.reste)));return l;}));}
-addEventListener('cae:places',()=>{if(carte.open&&choix?.horaires?.length&&!form.classList.contains('valide')){dessineHoraires();libelle();}});
+addEventListener('cae:places',()=>{if(carte.open&&choix?.jours&&!form.classList.contains('valide')){dessineHoraires();libelle();}});
 function libelle(){const date=choix.jours?creneauChoisi():undefined,plein=(!choix.jours||date)&&etatDe(choix,date).plein;valider.textContent=plein&&choix.attente?'Rejoindre la liste d’attente':choix.bouton||'S’inscrire';
   if(choix.jours)souche('date').textContent=long(date||form.creneau.value);}
 function embarquer(e){
@@ -158,9 +159,9 @@ function embarquer(e){
   $('.quoi',carte).textContent=e.titre;souche('mot').textContent=e.mot||'Événement';
   // jours à choisir, pour les activités qui reviennent chaque semaine
   const c=form.creneau,bloc=$('[data-creneau]',carte);bloc.hidden=!e.jours;c.required=!!e.jours;
-  c.replaceChildren(new Option('Choisir un jour',''),...(e.jours||[]).map(j=>{if(e.horaires?.length){const S=creneauxDe(e,j).map(h=>etatDe(e,j+' '+h)),n=S.every(s=>s.su&&s.n!==null)?S.reduce((t,s)=>t+s.reste,0):null,o=new Option(long(j)+(n===null?'':n?` (${pl(n)})`:e.attente?' (complet, liste d’attente)':' (complet)'),j);o.disabled=n===0&&!e.attente;return o;}
+  c.replaceChildren(new Option('Choisir un jour',''),...(e.jours||[]).map(j=>{if(creneauxDe(e,j).length){const S=creneauxDe(e,j).map(h=>etatDe(e,j+' '+h)),n=S.every(s=>s.su&&s.n!==null)?S.reduce((t,s)=>t+s.reste,0):null,o=new Option(long(j)+(n===null?'':n?` (${pl(n)})`:e.attente?' (complet, liste d’attente)':' (complet)'),j);o.disabled=n===0&&!e.attente;return o;}
     const s=etatDe(e,j),o=new Option(long(j)+(s.n===null||!s.su?'':s.plein?(e.attente?' (complet, liste d’attente)':' (complet)'):` (${pl(s.reste)})`),j);o.disabled=s.plein&&!e.attente;return o;}));
-  dessineHoraires();if(e.horaires?.length)compter();      // places à jour à l'ouverture
+  dessineHoraires();if(e.jours)compter();      // places à jour à l'ouverture
   $('[data-adherent]',carte).hidden=!e.adherents;form.adherent.required=!!e.adherents;
   // questions et documents choisis dans la fiche, en mode admin
   $('[data-questions]',carte).replaceChildren(...(e.questions||[]).map((q,i)=>{const f=el('fieldset');f.append(el('legend','',q),...['Oui','Non'].map(v=>{const l=el('label'),r=el('input');r.type='radio';r.name='q'+i;r.value=v;r.required=true;l.append(r,v);return l;}));return f;}));
