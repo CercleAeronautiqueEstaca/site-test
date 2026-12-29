@@ -22,7 +22,7 @@
  lettre.addEventListener('submit',async ev=>{ev.preventDefault();if(occupe||!choisi)return;occupe=true;envoi.disabled=true;
    const f=lettre,v=n=>f[n].disabled?'':f[n].value.trim(),d={sujet:choisi.id,nom:v('nom'),mail:v('mail'),entreprise:v('entreprise'),evenement:v('evenement'),message:v('message'),site:f.site.value},{inscriptions}=await reglages.catch(()=>({}));
    try{
-     if(/^https:/.test(inscriptions||'')){dit('Envoi en cours…');await appel({action:'contact',...d});dit(`Site en préparation : votre message est arrivé au responsable du site, pas encore au pôle. La réponse arrivera à ${d.mail}.`);f.message.value='';}
+     if(/^https:/.test(inscriptions||'')){dit('Envoi en cours…');await appel({action:'contact',...d});dit(`Message envoyé. La réponse arrivera à ${d.mail}.`);f.message.value='';}
      else{const a=choisi.mail||CAE,objet=[choisi.nom,d.evenement||d.entreprise].filter(Boolean).join(' : ');
        const l=el('a');l.href=`mailto:${a}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(`${d.message}\n\n${d.nom}${d.entreprise?'\n'+d.entreprise:''}\n${d.mail}`)}`;l.click();
        dit(`Votre messagerie s’ouvre avec le message tout prêt : il reste à l’envoyer. Rien ne s’ouvre ? Écrivez à ${a}.`);}
