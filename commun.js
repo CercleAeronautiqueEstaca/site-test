@@ -72,7 +72,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
     <div class="billet">
       <div class="haut"><h2 id="carte-titre">Carte d’embarquement</h2><button type="button" class="fermer" aria-label="Fermer">×</button></div>
       <p class="quoi"></p>
-      <p class="demo" hidden>Version test : votre place est enregistrée pour l’essai, mais l’e-mail de confirmation part au responsable du site.</p>
+      <p class="demo" hidden>Site en préparation : pour l’instant, les e-mails de confirmation arrivent au responsable du site, pas à vous.</p>
       <div class="champs">
         <fieldset class="large jours" data-creneau hidden><legend>Choisissez votre jour</legend><div></div></fieldset>
         <fieldset class="large creneaux" data-horaires hidden><legend>Choisissez votre créneau</legend><div></div></fieldset>
