@@ -2,7 +2,7 @@
 body.sport{--vif:#ff5a2b;--encre:#0f2233;--nuit:#eef5fa;--texte:#0f2233;--doux:#40566a;--trait:#c4d5e2;--accent:#0f2233;--actif:#0f2233;--sur-actif:#fff;overflow-x:clip}
 /* Le Rafale repart avec le défilement : la scène reste fixe pendant une hauteur d'écran de plus */
 .ciel{height:200vh;background:linear-gradient(#6f9cc4 0,#a9c7de 40%,#eef5fa 100%)}
-.fixe{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.fixe{position:sticky;top:0;height:var(--ecran);overflow:hidden}
 .ciel h1{position:absolute;inset:0 0 26vh;display:grid;place-items:center;font:italic 800 min(29vw,62vh)/.8 Archivo,Poppins,sans-serif;font-stretch:125%;letter-spacing:-.05em;color:var(--vif);white-space:nowrap}
 #rafale{position:absolute;left:10%;top:21%;width:min(80vw,146vh);aspect-ratio:1600/752;pointer-events:none;will-change:transform;visibility:hidden}
 #rafale img,#rafale canvas{position:absolute;inset:0;width:100%;height:100%}#rafale canvas,#rafale.film img{visibility:hidden}#rafale.film canvas{visibility:inherit}

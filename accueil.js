@@ -32,6 +32,9 @@ charge('sport').then(({activites})=>{
 // ---------- Billets : leur code-barres, dessiné comme celui des cartes d'embarquement ----------
 for(const t of document.querySelectorAll('.talon'))$('.barres',t).style.backgroundImage=barres(t.parentElement.querySelector('h3').textContent);
 
+// Téléphone : au chargement, seul le haut de la page est calculé (accueil.css, .debut) ; tout le reste une fois la page chargée
+addEventListener('load',()=>setTimeout(()=>document.documentElement.classList.remove('debut'),300));
+
 // ---------- Récit : les mots s'allument quand on arrive sur l'histoire ----------
 {const recit=$('.recit'),p=$('p',recit);let mots=[];const coupe=()=>{let debut=true;mots=p.textContent.split(' ').map(m=>{const s=el('span',debut?'amorce':'',m);if(debut&&/[.!?]$/.test(m)){s.classList.add('fin');debut=false;}return s;});p.replaceChildren(...mots.flatMap(m=>[m,' ']));};coupe();
  if(!calme){let prevu=0;
@@ -54,7 +57,7 @@ charge('projets').then(({projets})=>{
   const choisit=o=>{ouvert=o;onglets.forEach(x=>{const oui=x===o;x.classList.toggle('actif',oui);x.setAttribute(etroit.matches?'aria-expanded':'aria-selected',oui);x.tabIndex=oui||etroit.matches?0:-1;panneau(x).hidden=!oui;});};
   const range=()=>{const m=etroit.matches;m?liste.removeAttribute('role'):liste.setAttribute('role','tablist');for(const o of onglets){const a=panneau(o);o.removeAttribute(m?'aria-selected':'aria-expanded');m?o.removeAttribute('role'):o.setAttribute('role','tab');a.setAttribute('role',m?'region':'tabpanel');m?o.after(a):vitrine.append(a);}choisit(ouvert||(m?null:onglets[0]));};
   // le nom et son panneau au centre de l'écran, sous la barre du menu ; s'ils sont trop hauts, le nom juste sous la barre
-  const centre=o=>{const barre=document.querySelector('.haut-mobile')?.offsetHeight||0,r=o.getBoundingClientRect(),h=panneau(o).getBoundingClientRect().bottom-r.top,libre=innerHeight-barre;
+  const centre=o=>{const h0=s=>document.querySelector(s)?.offsetHeight||0,barre=h0('.haut-mobile'),r=o.getBoundingClientRect(),h=panneau(o).getBoundingClientRect().bottom-r.top,libre=innerHeight-barre-h0('.barre-bas');
     scrollBy({top:r.top-barre-Math.max(8,(libre-h)/2),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});};
   onglets.forEach((o,i)=>{o.onclick=()=>{if(!etroit.matches)return choisit(o);const y=o.getBoundingClientRect().top;choisit(ouvert===o?null:o);scrollBy({top:o.getBoundingClientRect().top-y,behavior:'instant'});if(ouvert)centre(o);};o.onkeydown=e=>{if(etroit.matches)return;const pas={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!pas)return;e.preventDefault();const s=onglets[(i+pas+onglets.length)%onglets.length];choisit(s);s.focus();};});
   range();etroit.addEventListener('change',range);

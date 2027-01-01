@@ -1,6 +1,9 @@
 // Accueil : le Spitfire (modeles/spitfire.glb). z positif = avant de l'avion, 1 unité = environ 1,1 m.
 const boite=document.getElementById('vue');
-try{
+// Téléphone : une image de l'avion est déjà en place (img/accueil/spitfire-tel.webp, même pose) ; la 3D arrive après tout le reste et prend le relais sans saut. Jamais si l'on économise les données.
+const pose=matchMedia('(max-width:800px) and (max-aspect-ratio:9/10)').matches&&boite.querySelector('picture');
+if(pose){await new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r,{once:true}));await new Promise(r=>setTimeout(r,400));}
+if(!(pose&&(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))))try{
 const THREE=await import('three');
 const [{OrbitControls},{GLTFLoader}]=await Promise.all([import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js')]);
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,19 +61,19 @@ const regle=fluide(rendu);let visible=true;new IntersectionObserver(e=>visible=e
 const entete=document.querySelector('.envol'),haut=V(0,0,0),vers=V(0,0,0);let debut=0,avant=0,suivi=0;
 rendu.setAnimationLoop(t=>{
   if(!visible)return;regle(t);
-  if(!debut){debut=avant=t;rendu.domElement.classList.add('pret');}
+  if(!debut){debut=avant=t;rendu.domElement.classList.add('pret');if(pose)setTimeout(()=>pose.remove(),650);}
   const dt=Math.min(100,t-avant)/1000,s=t/1000;avant=t;
   ctl.update();cam.position.setLength(distance);
   if(!calme){
     flou.rotation.z=cone.rotation.z+=21*dt;
     const r=entete.getBoundingClientRect(),part=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));suivi+=(part-suivi)*(1-Math.exp(-dt*8));
-    const reste=(1-Math.min(1,(t-debut)/2600))**3,d=suivi**1.6;
+    const reste=pose?0:(1-Math.min(1,(t-debut)/2600))**3,d=suivi**1.6,k=pose?Math.min(1,Math.max(0,(t-debut-650)/2500)):1;
     // arrivée du lointain ; au défilement, il cabre et passe au-dessus de nous
     haut.set(0,1,0).applyQuaternion(cam.quaternion);vers.copy(cam.position).normalize();
     vol.position.copy(vers).multiplyScalar(-150*reste+distance*.72*d).addScaledVector(haut,9*reste+distance*.17*d);
-    avion.position.set(.10*Math.sin(s*.5),.07*Math.sin(s*.83),0);
-    avion.rotation.set(-.55*d+.018*Math.sin(s*.7+1),(large?0:-.62)+.10*Math.sin(s*.27),.5*reste-.22*d+.045*Math.sin(s*.45));
+    avion.position.set(k*.10*Math.sin(s*.5),k*.07*Math.sin(s*.83),0);
+    avion.rotation.set(-.55*d+k*.018*Math.sin(s*.7+1),(large?0:-.62)+k*.10*Math.sin(s*.27),.5*reste-.22*d+k*.045*Math.sin(s*.45));
   }else if(!large)avion.rotation.y=-.62;
   rendu.render(scene,cam);});
 window.__maquette={pret:Math.round(performance.now()),cam,rendu,scene,avion,vol,modele,ctl,soleil,contre};
-}catch(e){console.error(e);if(!boite.querySelector('canvas')){const i=new Image();i.className='secours';i.alt='';i.src='img/accueil/spitfire-fixe.webp';boite.append(i);}}                                  // sans 3D, l'arrivée garde les lettres et le texte
+}catch(e){console.error(e);if(!pose&&!boite.querySelector('canvas')){const i=new Image();i.className='secours';i.alt='';i.src='img/accueil/spitfire-fixe.webp';boite.append(i);}}                                  // sans 3D, l'arrivée garde les lettres et le texte

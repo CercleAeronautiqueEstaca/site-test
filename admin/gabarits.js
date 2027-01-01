@@ -45,14 +45,15 @@ export function pageNeuve({type,nom,intro,couleur,sujet}){const p=type==='projet
 <body class="${p?'projet-libre':'simple'}" style="${style}">
 
 ${p?`<section class="scene">
-  <div class="fond"><h1 § class="titre-projet">${n}</h1></div>
+  <div class="fond"><h1 § class="titre-projet">${n}</h1><p § class="accroche">${i}</p></div>
   <div class="vedette"><img § src="img/accueil/plan-dessus-marine.webp" alt=""></div>
+  <a § class="descendre" href="#contenu">Découvrir le projet</a>
   <nav aria-label="Navigation principale"><a href="index.html"><img src="img/logo-blanc.png" alt="CAE, retour à l’accueil"></a>
     ${menu(1)}</nav>
 </section>
 
 <main>
-  <div class="choix" role="tablist" aria-label="Contenu du projet">
+  <div id="contenu" class="choix" role="tablist" aria-label="Contenu du projet">
     <button role="tab" id="t-histoire" aria-controls="histoire" aria-selected="true">Histoire</button>
     <button role="tab" id="t-avancees" aria-controls="avancees" aria-selected="false">Avancées</button>
   </div>

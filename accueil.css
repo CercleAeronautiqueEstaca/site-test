@@ -2,7 +2,7 @@
 body.accueil{--vif:#c4daf2;--encre:#12305c;--marine:#12305c;--nuit:#fff;--texte:#12305c;--doux:#4a5d79;--trait:#d3dbe6;--accent:#12305c;--actif:#12305c;--sur-actif:#fff;overflow-x:clip}
 html{scroll-behavior:smooth}
 .envol{height:145vh}
-.envol .fixe{position:sticky;top:0;height:100vh;height:100svh;min-height:520px;overflow:hidden}
+.envol .fixe{position:sticky;top:0;height:var(--ecran);min-height:520px;overflow:hidden}
 .envol nav{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px clamp(16px,4vw,56px);font-size:.95rem;font-weight:500}
 /* Plans du Spitfire, tracés depuis le modèle 3D (archives/plan.js), avec ses vraies dimensions */
 .plans div{position:absolute;opacity:.2}.plans img{display:block;width:100%;height:auto}
@@ -112,7 +112,7 @@ body.accueil .billet-a .bouton{margin-top:auto;background:var(--sur);color:var(-
   .partenaires{padding-bottom:64px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.envol{height:auto}.envol .fixe{position:relative}.recit span{opacity:1}.atelier article{animation:none}.billet-a>.talon,.lignes a{transition:none}}
-@media(max-width:800px){.titre .bouton{min-width:min(100%,280px)}.aussi a{display:inline-block;padding:4px 0}.atelier article .bouton{width:100%;text-align:center}}
+@media(max-width:800px){.titre .bouton{min-width:min(100%,280px)}.aussi a,.suivre a{display:inline-flex;align-items:center;min-height:48px}.atelier article .bouton{width:100%;text-align:center}}
 /* Billets : sur un écran étroit le talon passe sous le billet */
 @media(max-width:480px){
   .billet-a{grid-template-columns:1fr}.billet-a>div{border-radius:14px 14px 0 0;padding:24px 20px}.billet-a .bouton{width:100%;text-align:center}
@@ -122,3 +122,7 @@ body.accueil .billet-a .bouton{margin-top:auto;background:var(--sur);color:var(-
 @media(max-height:500px) and (orientation:landscape){.envol .fixe{min-height:300px}.envol nav{padding-top:10px;padding-bottom:6px}.plans{display:none}.titre{bottom:16px}.titre h1{font-size:min(5vw,11vh)}.titre p{display:none}.titre .bouton{margin-top:12px;padding:11px 26px}}
 /* 3D impossible (téléphone ancien) : une image fixe du Spitfire */
 #vue .secours{position:absolute;left:50%;top:32%;width:min(112%,1100px);transform:translate(-50%,-50%)}
+/* téléphone : l'avion en image, à la place exacte où la 3D viendra (spitfire.js). Le moyeu de l'hélice est à 30 % de la hauteur */
+#vue picture{display:none}
+@media(max-width:800px) and (max-aspect-ratio:9/10){#vue picture{display:block;position:absolute;left:2.308%;width:92.564%;top:30%;transform:translateY(-54.49%)}#vue picture img{display:block;width:100%;height:auto;aspect-ratio:1083/414}}
+@media(max-width:800px){.debut main>section,.debut footer{content-visibility:auto;contain-intrinsic-size:auto 800px}.plans .profil{width:112vw}}

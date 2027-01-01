@@ -10,10 +10,10 @@
 /* Le menu reste lisible devant les inscriptions du plafond */
 body.acs .scene::before{height:150px;background:linear-gradient(rgba(3,4,7,.94) 25%,rgba(3,4,7,.55) 60%,transparent)}
 /* Les titres sont posés dans le ciel. Ils suivent la photo : --l et --h sont sa taille affichée, --o ce qui dépasse en haut */
-#photo{--l:max(100vw,148.24svh,771px);--h:calc(var(--l)*.67458);--o:calc((max(100svh,520px) - var(--h))*.15)}
+.scene{--l:max(100vw,1.4824*var(--ecran),771px);--h:calc(var(--l)*.67458);--o:calc((max(var(--ecran),520px) - var(--h))*.15)}
 .titre{position:absolute;top:calc(var(--o) + var(--h)*.248);left:7%;width:38%;transform:translateY(-50%);text-align:center;font-weight:700;font-size:min(calc(var(--l)*.074),9rem);line-height:1;color:#f2efe8;opacity:.95}
 .titre.droite{left:auto;right:7%}
 @media(max-aspect-ratio:1/1){.titre{left:0;width:46%;font-size:min(14vw,7rem)}.titre.droite{right:0}}
-/* navigateurs d'avant 2022 : unité svh inconnue */
-@supports not (height:1svh){#photo{--l:max(100vw,148.24vh,771px);--o:calc((max(100vh,520px) - var(--h))*.15)}}
-@media(max-height:500px) and (orientation:landscape){#photo{--l:max(100vw,148.24svh);--o:calc((max(100svh,300px) - var(--h))*.15)}}
+@media(max-height:500px) and (orientation:landscape){.scene{--l:max(100vw,1.4824*var(--ecran));--o:calc((max(var(--ecran),300px) - var(--h))*.15)}}
+/* téléphone : la phrase tient dans le ciel, sous les titres ; le bas est assombri pour le lien */
+@media(max-width:800px) and (min-height:501px){.accroche{top:calc(var(--o) + var(--h)*.248 + 9vw);text-shadow:0 1px 10px rgba(0,0,0,.75)}body.acs .scene::after{content:'';position:absolute;z-index:1;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgba(3,4,7,.9) 70%);pointer-events:none}}

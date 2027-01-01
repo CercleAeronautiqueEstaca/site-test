@@ -1,6 +1,6 @@
 /* Page Événements : jaune et noir de la signalétique d'aéroport. Les styles communs sont dans projet.css. */
 body.event{--vif:#ffcb05;--encre:#141414;--nuit:#fff;--texte:#141414;--doux:#4c4c4c;--trait:#dcdcdc;--accent:#141414;--actif:#141414;--sur-actif:#ffcb05}
-.hall{position:relative;min-height:100vh;min-height:100svh;background:var(--vif);padding:0 clamp(16px,4vw,56px) clamp(28px,5vh,56px);overflow:hidden;display:flex;flex-direction:column}
+.hall{position:relative;min-height:var(--ecran);background:var(--vif);padding:0 clamp(16px,4vw,56px) clamp(28px,5vh,56px);overflow:hidden;display:flex;flex-direction:column}
 .hall nav{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font-size:.95rem;font-weight:500;position:relative;z-index:2}
 .hall nav img{filter:brightness(0)}
 .hall h1{font:700 min(17.3vw,44vh)/.86 Barlow,Poppins,sans-serif;letter-spacing:-.035em;text-align:center;margin:auto 0 -.13em;white-space:nowrap;position:relative}
@@ -28,6 +28,21 @@ body.event{--vif:#ffcb05;--encre:#141414;--nuit:#fff;--texte:#141414;--doux:#4c4
   .ligne .nom{grid-column:1/-1;grid-row:2}.ligne .genre{display:none}
   .ligne .quand-p,.ligne .statut{--c:3.5cqw}
 }
+/* la place des lignes est gardée avant leur arrivée : le titre ne bouge plus */
+#tableau:empty{min-height:calc(6*3.46cqw)}
+/* tant que la liste n'est pas arrivée, la suite de la page attend au lieu de glisser sous les yeux */
+.js .carnet:has(#passes:empty),.js main:has(#passes:empty)~*{visibility:hidden}.js #venir:empty{min-height:45vh}
+.rappel{display:none}
+@media(max-width:800px){
+  #tableau:empty{min-height:calc(3*(22.5px + 12.35cqw))}
+  .hall{min-height:0;padding-bottom:26px}.hall h1{margin-top:26px}
+  body.event main{padding-top:36px}body.event main h2{margin-bottom:10px}
+  .rappel{display:block;margin-top:20px;padding:20px;border-radius:12px;background:#fff4c2}.rappel h3{font-size:1.15rem;margin-bottom:4px}.rappel .bouton{display:block;text-align:center;margin-top:14px}
+  .saison h3 button{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0;border:0;border-top:1px solid var(--trait);background:none;color:inherit;font:600 1.1rem/1.3 Poppins,sans-serif;text-align:left;cursor:pointer}
+  .saison h3 button span{margin-left:auto;font-weight:400;font-size:.92rem;color:var(--doux)}
+  .saison h3 button::after{content:'';flex:none;width:9px;height:9px;margin:0 5px 5px 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}.saison h3 button[aria-expanded=true]::after{transform:translateY(4px) rotate(225deg)}
+  .replie .vol{display:none}
+}
 /* À venir */
 main section+section{margin-top:clamp(70px,10vw,120px)}
 /* Déjà passés */
@@ -42,7 +57,7 @@ main section+section{margin-top:clamp(70px,10vw,120px)}
   /* les filtres défilent sur une seule ligne */
   .filtres{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 48px);margin:0 -24px;padding:4px 24px;scrollbar-width:none;overscroll-behavior-x:contain}.filtres::-webkit-scrollbar{display:none}
   .filtres button{flex:none;min-height:44px;border:1px solid var(--trait)}.filtres button[aria-pressed=true]{border-color:var(--encre)}
-  .saison h3{margin:32px 0 10px}
+  .saison h3{margin:0}
   main .saison+.saison{margin-top:0}
   /* le tout dernier événement garde sa grande photo */
   .saison:first-child .vol:nth-child(2) summary{grid-template-columns:1fr}.saison:first-child .vol:nth-child(2) .couv{grid-column:1;grid-row:1;aspect-ratio:3/2;margin-bottom:12px}

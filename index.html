@@ -5,7 +5,7 @@
 <meta charset="UTF-8"><meta name="robots" content="noindex, nofollow, noimageindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff"><meta name="format-detection" content="telephone=no,date=no,address=no">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');if(!location.hash)document.documentElement.classList.add('debut')</script>
 <link rel="icon" href="img/icone.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icone.png">
 <title>Cercle Aéronautique de l’ESTACA</title>
@@ -13,21 +13,22 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Cercle Aéronautique de l’ESTACA"><meta property="og:image" content="https://cercleaero.estaca.eu/site-test/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="projet.css?v=24940517">
-<link rel="stylesheet" href="commun.css?v=e8c444d9">
-<link rel="stylesheet" href="accueil.css?v=8cf794b7">
+<link rel="stylesheet" href="projet.css?v=82ee62bb">
+<link rel="stylesheet" href="commun.css?v=3924ae1f">
+<link rel="stylesheet" href="accueil.css?v=180f2a26">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
-<link rel="preload" as="fetch" href="modeles/spitfire.glb?v=15d8cf50" crossorigin>
+<link rel="modulepreload" media="(min-width:801px)" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"><link rel="modulepreload" media="(min-width:801px)" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js"><link rel="modulepreload" media="(min-width:801px)" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="preload" media="(min-width:801px)" as="fetch" href="modeles/spitfire.glb?v=15d8cf50" crossorigin>
+<link rel="preload" as="image" media="(max-width:800px) and (max-aspect-ratio:9/10)" href="img/accueil/spitfire-tel.webp" fetchpriority="high">
 </head>
 <body class="accueil">
 
 <header class="envol"><div class="fixe">
   <div class="plans" aria-hidden="true">
-    <div class="profil"><img src="img/accueil/plan-profil-marine.webp?v=037e0ed4" width="1669" height="512" alt=""><span data-m="m1">9,12 m</span></div>
+    <div class="profil"><img fetchpriority="low" src="img/accueil/plan-profil-marine.webp?v=037e0ed4" srcset="img/accueil/plan-profil-marine-p.webp 900w, img/accueil/plan-profil-marine.webp 1669w" sizes="(max-width:800px) 60vw, 44vw" width="1669" height="512" alt=""><span data-m="m1">9,12 m</span></div>
     <div class="dessus"><img src="img/accueil/plan-dessus-marine.webp?v=4e7aa74c" width="1744" height="1348" alt="" loading="lazy"><span data-m="m2">11,23 m</span></div>
   </div>
-  <div id="vue" role="img" aria-label="Un Spitfire en vol, vu de face"></div>
+  <div id="vue" role="img" aria-label="Un Spitfire en vol, vu de face"><picture data-auto><source media="(max-width:800px) and (max-aspect-ratio:9/10)" srcset="img/accueil/spitfire-tel.webp"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" fetchpriority="high"></picture></div>
   <nav aria-label="Navigation principale"><a href="index.html"><img src="img/logo-marine.png" alt="CAE, accueil"></a>
     <ul><li><a href="index.html" aria-current="page">Accueil</a></li><li><a href="evenements.html">Événements</a></li><li><a href="sport.html">Sport</a></li><li><a href="#projets">Projets</a></li><li><a href="contact.html">Contact</a></li><li><a class="adherer" href="#embarquer">Adhérer</a></li></ul></nav>
   <div class="titre">
@@ -89,10 +90,10 @@
 </footer>
 <div class="acces"><button type="button" id="acces-admin">Administration</button></div>
 
-<script src="mobile.js?v=82c2492e"></script>
+<script src="mobile.js?v=8e93d2c6"></script>
 <script src="commun.js?v=bcea5a8e"></script>
-<script src="accueil.js?v=d5fbdde0"></script>
-<script type="module" src="spitfire.js?v=b9d6ab22"></script>
+<script src="accueil.js?v=73b359ed"></script>
+<script type="module" src="spitfire.js?v=6ff7e9f4"></script>
 <script src="admin/bouton.js"></script>
 </body>
 </html>
