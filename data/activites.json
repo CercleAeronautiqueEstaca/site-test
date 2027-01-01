@@ -823,7 +823,7 @@
   {
    "id": "planeur-2024",
    "titre": "Stage planeur à Angers Marcé",
-   "debut": "2024-06",
+   "debut": "2024-06-03",
    "texte": [
     "En juin 2024, le pôle Sport a organisé un stage planeur de 5 jours à l’aérodrome d’Angers Marcé.",
     "Ce séjour a offert à nos membres une immersion totale dans le vol non motorisé, pour goûter à des sensations inédites et vivre une expérience aérienne toute en douceur."
@@ -840,7 +840,10 @@
      "image": "img/sp/stage2024-2"
     }
    ],
-   "type": "stage"
+   "type": "stage",
+   "fin": "2024-06-07",
+   "lieu": "Angers",
+   "inscription": ""
   },
   {
    "id": "soiree-2024",
