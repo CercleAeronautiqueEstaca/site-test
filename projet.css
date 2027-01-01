@@ -45,14 +45,21 @@ ol li{display:grid;grid-template-columns:150px 1fr 1fr;gap:34px;padding:42px 0;b
 .quand{font-weight:700;font-size:1.5rem;color:var(--accent)}
 h3{font-size:1.35rem;margin-bottom:8px}
 ol li p{color:var(--doux)}
-figure img{width:100%;display:block;border-radius:12px;background:#fff}
+figure img{width:100%;height:auto;display:block;border-radius:12px;background:#fff}
 figure img+img{margin-top:12px}
 figcaption{font-size:.82rem;color:var(--doux);margin-top:8px}
 [hidden]{display:none!important}
-.sponsors{background:#fff;color:#0c3e74;padding:44px 24px 48px;text-align:center}
+.sponsors{background:#fff;color:#0c3e74;padding:44px 0 48px;text-align:center;overflow:hidden}
 .sponsors h2{font-size:1.25rem;margin-bottom:26px}
-.sponsors ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:22px 56px;max-width:1200px;margin:0 auto}
-.sponsors img{display:block;height:64px;width:auto;max-width:190px;object-fit:contain}
+/* bandeau défilant des partenaires : accueil et pages projets */
+.defile{display:flex;width:max-content;animation:defile 25s linear infinite}
+.defile:has(:focus-visible){animation-play-state:paused}   /* au clavier seulement : la souris ne l'arrête pas */
+@keyframes defile{to{transform:translateX(-50%)}}
+.defile ul{list-style:none;display:flex;align-items:center;gap:76px;padding-right:76px}
+.defile{--k:76px}.defile img{display:block;width:calc(var(--k)*var(--q,1.8));height:auto}
+.defile img.sombre{box-sizing:content-box;padding:12px 14px;border-radius:4px}   /* logo blanc : sa couleur de fond est réglée dans sa fiche */
+@media(max-width:800px){.defile{--k:54px}.defile ul{gap:34px;padding-right:34px}.defile img.sombre{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.defile{animation:none;width:auto}.defile ul{flex-wrap:wrap;justify-content:center;gap:30px 50px;padding:0 20px}.defile ul+ul{display:none}}
 .sponsors a,.defile a{display:block;border-radius:6px;transition:transform .2s}@media(hover:hover){.sponsors a:hover,.defile a:hover{transform:scale(1.06)}}
 .sponsors a:focus-visible,.defile a:focus-visible{outline-color:#0c3e74}
 /* Bas de page, le même partout : une feuille de plan. En haut le dessin de l'appareil, en bas le cartouche (data/pied.json, rempli par mobile.js). */
@@ -83,7 +90,6 @@ footer .credit{margin-top:20px;font-size:.85rem;color:rgba(255,255,255,.66)}foot
 .autres a{font-weight:600;font-size:1.15rem;text-underline-offset:7px}
 @media(max-width:800px){.trio{grid-template-columns:1fr}}
 body.acs .scene::before{content:'';position:absolute;z-index:2;top:0;left:0;right:0;height:110px;background:linear-gradient(rgba(5,7,12,.85),transparent);pointer-events:none}
-.sponsors img.sombre{box-sizing:border-box;padding:0 16px;border-radius:8px}
 .chapo+.chapo,ol li p+p{margin-top:12px}
 main h2.suite{margin-top:70px;font-size:clamp(1.5rem,3vw,2.1rem)}
 .sponsors h2+p{margin:-16px auto 28px;max-width:60ch}
@@ -136,7 +142,7 @@ html:not(.cae-admin) [data-masque]{display:none!important}
   footer .cartouche>:nth-child(n+3){grid-column:1/-1}footer .cartouche>:nth-child(4) ul{display:flex;flex-wrap:wrap;gap:0 24px}
   .autres{gap:0 28px;padding-bottom:64px}.autres span{width:100%}.autres a{padding:10px 0}
   main{padding-bottom:80px}.choix{margin-bottom:46px}.choix button{padding:11px 26px}ol{margin-top:34px}ol li{padding:32px 0}
-  .galerie{gap:10px}.sponsors ul{gap:26px 34px}.sponsors img{height:52px;max-width:150px}
+  .galerie{gap:10px}
   .agrandi{max-width:100vw}.agrandi img{max-width:100vw;max-height:72vh;max-height:72dvh;border-radius:0}.agrandi p{padding:0 16px}
 }
 .agrandi div{display:flex;justify-content:center;gap:8px;margin-top:10px}.agrandi button{margin:0;min-height:44px}

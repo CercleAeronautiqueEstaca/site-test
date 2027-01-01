@@ -1,16 +1,5 @@
-// Accueil : récit, choix du projet, réservation du simulateur, partenaires.
+// Accueil : récit, choix du projet, réservation du simulateur, actus.
 const charge=f=>fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw r.status;return r.json();});
-
-// ---------- Partenaires : data/partenaires.json ----------
-charge('partenaires').then(async({partenaires})=>{
-  const bande=$('.defile'),liste=$('ul',bande);
-  for(const [p,n] of visibles(partenaires)){const l=el('li'),i=el('img');l.dataset.fiche='partenaires.partenaires.'+n;i.src=p.logo;i.alt=p.nom;if(p.fond){i.style.background=p.fond;i.className='sombre';}
-    if(p.lien){const a=el('a');a.href=p.lien;a.target='_blank';a.rel='noopener';a.append(i);l.append(a);}else l.append(i);liste.append(l);}
-  // chaque logo occupe la même surface, rond ou allongé ; la copie et la vitesse (en pixels par seconde) attendent que toutes les images soient là
-  await Promise.all([...liste.querySelectorAll('img')].map(i=>i.decode().then(()=>i.style.setProperty('--q',Math.sqrt(i.naturalWidth/i.naturalHeight).toFixed(3))).catch(()=>{})));
-  bande.style.animationDuration=liste.offsetWidth/(petitEcran?90:135)+'s';
-  const copie=liste.cloneNode(true);copie.setAttribute('aria-hidden','true');for(const a of copie.querySelectorAll('a'))a.tabIndex=-1;bande.append(copie);
-}).catch(e=>console.error(e));
 
 // ---------- Actus : data/actus.json, complétées toutes seules par les événements et les activités ----------
 // ordre : ce qui est épinglé, puis les deux prochaines dates, puis le plus récent ; quatre en tout

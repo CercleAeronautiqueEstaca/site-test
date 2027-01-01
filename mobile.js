@@ -90,3 +90,16 @@ if(vignettes.length){
   d.addEventListener('click',e=>{const p=e.target.dataset?.pas;if(p==='1'||p==='-1')pas(+p);else if(e.target.tagName!=='IMG')d.close();});
   d.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pas(1);if(e.key==='ArrowLeft')pas(-1);});balayage(d,pas);
 }}
+
+// ---------- Partenaires : bandeau défilant de l'accueil et des pages projets, data/partenaires.json ----------
+{const bande=document.querySelector('.defile'),{cree,lis}=Site;
+if(bande)lis('partenaires').then(async({partenaires})=>{
+  const liste=bande.querySelector('ul'),cadre=bande.closest('.sponsors');
+  for(const [n,p] of partenaires.entries()){if(p.masque)continue;const l=cree('li'),i=cree('img');l.dataset.fiche='partenaires.partenaires.'+n;i.src=p.logo;i.alt=p.nom;if(p.fond){i.style.background=p.fond;i.className='sombre';}
+    if(p.lien){const a=cree('a');a.href=p.lien;a.target='_blank';a.rel='noopener';a.append(i);l.append(a);}else l.append(i);liste.append(l);}
+  if(cadre)cadre.hidden=!liste.children.length;if(!liste.children.length)return;
+  // chaque logo occupe la même surface, rond ou allongé ; la copie et la vitesse (en pixels par seconde) attendent que toutes les images soient là
+  await Promise.all([...liste.querySelectorAll('img')].map(i=>i.decode().then(()=>i.style.setProperty('--q',Math.sqrt(i.naturalWidth/i.naturalHeight).toFixed(3))).catch(()=>{})));
+  bande.style.animationDuration=liste.offsetWidth/(matchMedia('(max-width:800px)').matches?90:135)+'s';
+  const copie=liste.cloneNode(true);copie.setAttribute('aria-hidden','true');for(const a of copie.querySelectorAll('a'))a.tabIndex=-1;bande.append(copie);
+}).catch(e=>console.warn('Partenaires non chargés',e));}
