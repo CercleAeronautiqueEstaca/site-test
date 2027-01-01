@@ -1,11 +1,13 @@
-/* Accueil : page blanche, encre bleu marine du CAE. Le Spitfire en vedette, les plans d'atelier en filigrane. */
+/* Accueil : le Spitfire dans un ciel bleu, ses plans tracés en blanc ; la suite de la page est blanche, encre bleu marine du CAE. */
 body.accueil{--vif:#c4daf2;--encre:#12305c;--marine:#12305c;--nuit:#fff;--texte:#12305c;--doux:#4a5d79;--trait:#d3dbe6;--accent:#12305c;--actif:#12305c;--sur-actif:#fff;overflow-x:clip}
 html{scroll-behavior:smooth}
-.envol{height:145vh}
+/* premier écran : le blanc y garde un contraste d'au moins 4,5 sur tout le dégradé */
+.envol{height:145vh;--texte:#fff;--doux:#fff;--trait:rgba(255,255,255,.4);--actif:#fff;--sur-actif:#12305c;color:#fff;background:linear-gradient(#2b70b5,#3579bd)}
+.envol nav>a:first-child,.plans img{filter:brightness(0) invert(1)}.envol :focus-visible{outline-color:#fff}.envol .sous-menu :focus-visible{outline-color:currentColor}
 .envol .fixe{position:sticky;top:0;height:var(--ecran);min-height:520px;overflow:hidden}
 .envol nav{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px clamp(16px,4vw,56px);font-size:.95rem;font-weight:500}
 /* Plans du Spitfire, tracés depuis le modèle 3D (archives/plan.js), avec ses vraies dimensions */
-.plans div{position:absolute;opacity:.2}.plans img{display:block;width:100%;height:auto}
+.plans div{position:absolute;opacity:.42}.plans img{display:block;width:100%;height:auto}
 .plans .profil{width:44vw;left:-15vw;top:49%}
 .plans .dessus{width:58vw;right:-27vw;top:17%}
 .plans span{display:flex;align-items:center;gap:14px;font-size:.95rem;line-height:1}
@@ -17,8 +19,8 @@ html{scroll-behavior:smooth}
 #vue canvas{display:block;cursor:grab;touch-action:pan-y!important;opacity:0;transition:opacity .6s}#vue canvas.pret{opacity:1}#vue canvas:active{cursor:grabbing}
 .titre{position:absolute;z-index:2;pointer-events:none;left:0;right:0;bottom:calc(clamp(26px,6vh,64px) + var(--bas)*.85);padding:0 clamp(16px,4vw,56px);text-align:center}
 .titre h1{font-weight:600;font-size:min(4.9vw,9vh);line-height:1.06;letter-spacing:-.045em}
-.titre p{margin:18px auto 26px;max-width:58ch;text-wrap:balance;font-size:1.08rem;line-height:1.55;color:var(--doux)}
-body.accueil .bouton{background:var(--marine);color:#fff}@media(hover:hover){body.accueil .bouton:hover{background:var(--vif);color:var(--marine)}}.titre .bouton{pointer-events:auto}
+.titre p{margin:18px auto 26px;max-width:58ch;text-wrap:balance;font-size:1.08rem;line-height:1.55;font-weight:500;color:var(--doux)}
+body.accueil .titre .bouton{background:#fff;color:var(--marine)}body.accueil .bouton{background:var(--marine);color:#fff}@media(hover:hover){body.accueil .bouton:hover{background:var(--vif);color:var(--marine)}}.titre .bouton{pointer-events:auto}
 /* Histoire */
 body.accueil main{max-width:none;overflow-x:clip;padding:clamp(70px,10vw,130px) calc(max(0px,(100% - 1240px)/2) + clamp(16px,4vw,56px)) clamp(80px,10vw,140px)}
 body.accueil main section+section{margin-top:clamp(90px,12vw,170px);scroll-margin-top:30px}
