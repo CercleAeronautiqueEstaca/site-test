@@ -161,6 +161,10 @@
     [
      "Avec",
      "Département Recherche de l’ESTACA"
+    ],
+    [
+     "Lieu",
+     "Labo N103"
     ]
    ],
    "bouton": "Réserver un créneau",
@@ -191,11 +195,11 @@
   {
    "id": "stages",
    "titre": "Stages",
-   "court": "Partir plusieurs jours apprendre le planeur",
+   "court": "Partir apprendre le planeur ou le parachutisme",
    "photo": "stage2024-2",
    "alt": "Deux planeurs dans l’herbe pendant le stage de juin 2024",
    "texte": [
-    "Plusieurs jours sur un aérodrome pour découvrir une autre façon de voler. Le dernier stage était consacré au planeur, le vol sans moteur."
+    "Plusieurs jours sur un aérodrome pour découvrir une autre façon de voler. Le dernier stage était consacré à l'initiation au parachutisme."
    ],
    "faits": [
     [
@@ -230,7 +234,8 @@
      ]
     }
    ],
-   "type": "stage"
+   "type": "stage",
+   "inscription": ""
   },
   {
    "id": "formations",
@@ -259,6 +264,21 @@
    "inscription": "formulaire"
   }
  ],
- "aVenir": [],
+ "aVenir": [
+  {
+   "type": "vol",
+   "texte": [],
+   "inscription": "formulaire",
+   "attente": true,
+   "titre": "Journée Vol [TEST]",
+   "debut": "2027-03-12",
+   "heure": "13",
+   "lieu": "Toussus-le-Noble",
+   "ouverture": "2027-02-10",
+   "places": 1,
+   "adherents": true,
+   "id": "journee-vol-test-7xv8"
+  }
+ ],
  "passes": []
 }
