@@ -23,7 +23,8 @@
   {
    "type": "visite",
    "texte": [
-    "Le CAE vous emmène visiter les hangars de maintenance d’Air France, à l’aéroport de Roissy-CDG. La visite est réservée aux adhérents."
+    "Le CAE vous emmène visiter les hangars de maintenance d’Air France, à l’aéroport de Roissy-CDG. La visite est réservée aux adhérents.",
+    "Limité à 9 personnes qui n'ont pas déjà participé à une visite des Hangars."
    ],
    "inscription": "formulaire",
    "attente": true,
@@ -31,11 +32,67 @@
    "debut": "2027-02-25",
    "heure": "13:00",
    "lieu": "Aéroport de Roissy-CDG",
-   "ouverture": "2027-02-10",
+   "ouverture": "2027-02-10T15:00",
    "places": 9,
    "adherents": true,
    "panneau": "Visite Hangars AirFrance",
-   "id": "hangars-de-maintenance-air-fra-5egb"
+   "id": "hangars-de-maintenance-air-fra-5egb",
+   "couverture": "img/ajouts/istockphoto-1977724210-6-mydiki16bc2",
+   "questions": [
+    {
+     "id": "pgobcz",
+     "q": "Souhaites-tu participer au covoiturage ?",
+     "t": "cases",
+     "choix": [
+      "Oui, je veux m'inscrire",
+      "Non, je viendrai par mes propres moyens"
+     ]
+    },
+    {
+     "id": "s7suup",
+     "q": "As-tu un véhicule pour le covoiturage ?",
+     "t": "ouinon",
+     "si": {
+      "q": "pgobcz",
+      "r": [
+       "Oui, je veux m'inscrire"
+      ]
+     }
+    },
+    {
+     "id": "hqghne",
+     "q": "Combien de places dans ce véhicule ?",
+     "t": "court",
+     "si": {
+      "q": "s7suup",
+      "r": [
+       "Oui"
+      ]
+     }
+    },
+    {
+     "id": "ub3z6r",
+     "q": "Quelle est la plaque d'immatriculation du véhicule ?",
+     "t": "court",
+     "si": {
+      "q": "s7suup",
+      "r": [
+       "Oui"
+      ]
+     }
+    },
+    {
+     "id": "3wxrzv",
+     "q": "Numéro de téléphone",
+     "t": "court"
+    },
+    {
+     "id": "crql4b",
+     "q": "Merci de joindre une copie recto-verso de ta carte d'identité ou de ton passeport.",
+     "t": "fichier"
+    }
+   ],
+   "message": "Merci pour ton inscription, on va revenir vers toi rapidement ;)"
   },
   {
    "id": "raaf",
