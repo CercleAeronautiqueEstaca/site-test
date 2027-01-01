@@ -8,7 +8,7 @@ const COFFRE=null;                                     // idem : clé de l'équi
 const CIBLE='test',DEPOT='CercleAeronautiqueEstaca/'+(CIBLE==='site'?'CercleAeronautiqueEstaca.github.io':'site-test'),BRANCHE='main',SITE='https://cercleaero.estaca.eu/'+(CIBLE==='site'?'':'site-test/');
 const CONTACT='cercleaero@estaca.eu',GARDE=90,GARDE_DOCS=30,FUSEAU='Europe/Paris';
 // augmenter ici et dans depot.js (SCRIPT) quand le site a besoin du nouveau script : le mode admin prévient s'il n'a pas été recollé
-const VERSION=3;
+const VERSION=4;
 // attend : heure limite pour confirmer la place, vide une fois confirmée. rappel : e-mail envoyé deux jours avant. present : coché par l'équipe le jour même.
 const COL=['id','quand','ev','titre','creneau','prenom','nom','mail','numero','adherent','reponses','docs','etat','attend','rappel','present'],JSONS=['reponses','docs'];
 
@@ -90,8 +90,17 @@ function reponses(f,d){const R=d.reponses||{},vues={},rep={},pieces=[];
     if((choix&&V.some(v=>!choix.includes(v)))||(q.t==='nombre'&&!/^-?\d{1,9}([.,]\d{1,3})?$/.test(V[0]))||(q.t==='date'&&!/^\d{4}-\d\d-\d\d$/.test(V[0])))throw new Refus(`Vérifiez votre réponse : ${q.q}`);
     vues[q.id]=V;rep[q.q]=q.t==='date'?V[0].split('-').reverse().join('/'):V.join(', ');}
   return[rep,pieces];}
+// deux étapes : la place se prend avec les mêmes cases pour tout le monde, les questions viennent après (reponses : null tant qu'on n'a pas répondu).
+// La page reçoit une clé pour répondre ; elle ne permet pas de confirmer à la place du propriétaire de l'adresse.
+const manque=(x,f)=>x.reponses===null&&!!(f.questions||[]).length,cleRep=x=>sha('reponses:'+x.id).slice(0,32),aConfirmer=()=>reglages().confirmer!==false;
 function agit(d,L,F,admin){                            // rend [réponse, nouvelle liste, e-mails à envoyer]
   const a=d.action,auj=aujourdhui();L=expire(L);suit(L,F);const rangDe=x=>1+L.slice(0,L.indexOf(x)).filter(y=>cleDe(y)===cleDe(x)&&y.etat===x.etat).length;
+  const dit_=(x,o)=>{const f=F[x.ev]||{};return{etat:x.etat,rang:rangDe(x),places:entier(f.places),...(x.attend?{valider:x.attend,...(manque(x,f)?{suite:cleRep(x)}:{})}:{}),...o};};
+  // les réponses arrivent, depuis la page ou depuis le lien de l'e-mail ; puis la place devient définitive
+  const repond=(x,f)=>{const [rep,pieces]=reponses(f,d);x.reponses=rep;if(pieces.length)depose(x,pieces);};
+  const confirmee=(x,f,o)=>{x.attend=x.rappel='';const P=promeut(L,F);return[dit_(x,o),L,[...P.filter(y=>y!==x).map(y=>[y,'promu']),[x,x.etat,rangDe(x)],[x,'avis',bilan(L,x,f)]]];};
+  if(a==='repondre'){const x=L.find(x=>cleRep(x)===d.cle);if(!x)throw new Refus('Cette place n’est plus gardée. Inscrivez-vous de nouveau.');const f=F[x.ev]||{};
+    if(f.etat==='annule')throw new Refus('Cette activité est annulée.');if(!x.attend||!manque(x,f))return[dit_(x),L,[]];repond(x,f);return aConfirmer()?[dit_(x),L,[]]:confirmee(x,f);}
   if(a==='inscrire'){
     if(d.site)return[{etat:'confirme'},L,[]];          // champ piège rempli : un robot
     const t=(k,n)=>String(d[k]||'').replace(/\s+/g,' ').trim().slice(0,n),f=F[String(d.ev)],p=t('prenom',60),n=t('nom',60),m=t('mail',120).toLowerCase(),ad=t('adherent',3),num=t('numero',15).toUpperCase(),ecole=domaines();let c=t('creneau',22);
@@ -108,18 +117,18 @@ function agit(d,L,F,admin){                            // rend [réponse, nouvel
       if(H.length?!H.includes(h):h)throw new Refus('Choisissez un créneau.');if((f.sansSeance||[]).includes(c))throw new Refus('Ce créneau est annulé. Choisissez-en un autre.');
       if(h&&L.some(x=>x.ev===f.id&&x.mail===m&&x.creneau!==c&&x.creneau.startsWith(jr+' ')))throw new Refus('Vous avez déjà un créneau ce jour-là. Pour en changer, libérez-le d’abord avec le lien de votre e-mail.');}else c=f.debut||'';
     const P=promeut(L,F),k=f.id+'|'+c,ici=L.filter(x=>cleDe(x)===k),deja=ici.find(x=>x.mail===m),pl=entier(f.places);
-    const rend=(x,o)=>({etat:x.etat,rang:rangDe(x),places:pl,...(x.attend?{valider:x.attend}:{}),...o});
+    const rend=dit_;
     if(deja&&!deja.attend)return[rend(deja,{deja:true}),L,P.map(x=>[x,'promu'])];
     // pas encore confirmée : la demande est mise à jour et l'e-mail repart, mais la place, le rang et le lien ne changent pas
     const plein=!deja&&pl!==null&&ici.filter(x=>x.etat==='confirme').length>=pl;if(plein&&!f.attente)throw new Refus('C’est complet.');
-    const [rep,pieces]=reponses(f,d),confirmer=reglages().confirmer!==false;if(confirmer){const c=CacheService.getScriptCache(),q='v:'+sha(m),n=+(c.get(q)||0);if(n>=5&&deja)return[rend(deja),L,P.map(x=>[x,'promu'])];if(n>=5)throw new Refus('Trop de demandes pour cette adresse. Réessayez dans quelques heures.');c.put(q,String(n+1),21600);}
-    if(deja){Object.assign(deja,{prenom:p,nom:n,numero:num,adherent:ad,reponses:rep,docs:[],attend:confirmer?delaiDe(deja):''});if(pieces.length)depose(deja,pieces);return[rend(deja),L,[...P.map(y=>[y,'promu']),[deja,confirmer?'valider':deja.etat,rangDe(deja)]]];}
+    const tard=!!d.etapes&&(f.questions||[]).length>0,[rep,pieces]=tard?[null,[]]:reponses(f,d),confirmer=aConfirmer()||tard;if(confirmer){const c=CacheService.getScriptCache(),q='v:'+sha(m),n=+(c.get(q)||0);if(n>=5&&deja)return[rend(deja),L,P.map(x=>[x,'promu'])];if(n>=5)throw new Refus('Trop de demandes pour cette adresse. Réessayez dans quelques heures.');c.put(q,String(n+1),21600);}
+    if(deja){Object.assign(deja,{prenom:p,nom:n,numero:num,adherent:ad,...(tard?{}:{reponses:rep,docs:[]}),attend:confirmer?delaiDe(deja):''});if(pieces.length)depose(deja,pieces);return[rend(deja),L,[...P.map(y=>[y,'promu']),[deja,confirmer?'valider':deja.etat,rangDe(deja)]]];}
     const x={id:Utilities.getUuid().replace(/-/g,''),quand:Utilities.formatDate(new Date(),FUSEAU,"yyyy-MM-dd'T'HH:mm:ss"),ev:f.id,titre:f.titre,creneau:c,prenom:p,nom:n,mail:m,numero:num,adherent:ad,reponses:rep,docs:[],etat:plein?'attente':'confirme',attend:'',rappel:'',present:''};if(confirmer)x.attend=delaiDe(x);if(pieces.length)depose(x,pieces);L.push(x);
     return[rend(x),L,[...P.map(y=>[y,'promu']),...(confirmer?[[x,'valider']]:[[x,x.etat,rangDe(x)],[x,'avis',bilan(L,x,f)]])]];}
   // « Confirmer ma place », depuis l'e-mail : la personne montre que l'adresse est la sienne
   if(a==='valider'){const x=L.find(x=>x.id===d.id);if(!x)return[{etat:''},L,[]];const f=F[x.ev]||{},rend=o=>({etat:x.etat,titre:x.titre,creneau:x.creneau,rang:rangDe(x),lieu:f.lieu||'',...o});
-    if(!x.attend)return[rend({deja:true}),L,[]];if(!d.oui)return[rend({attend:x.attend}),L,[]];
-    x.attend=x.rappel='';const P=promeut(L,F);return[rend({fait:true}),L,[...P.filter(y=>y!==x).map(y=>[y,'promu']),[x,x.etat,rangDe(x)],[x,'avis',bilan(L,x,f)]]];}
+    if(!x.attend)return[rend({deja:true}),L,[]];const q=manque(x,f);if(!d.oui||(q&&!d.reponses))return[rend({attend:x.attend,...(q?{questions:f.questions,heure:f.heure||'',prenom:x.prenom,nom:x.nom,sport:f.sport,message:f.message||''}:{})}),L,[]];
+    if(q)repond(x,f);const r=confirmee(x,f);r[0]=rend({fait:true});return r;}
   // « Libérer ma place », sur le site : d'abord montrer l'inscription, puis la retirer si la personne confirme (certaines messageries ouvrent les liens toutes seules)
   if(a==='annuler'){const x=L.find(x=>x.id===d.id);if(!x)return[{etat:''},L,[]];if(!d.oui)return[{etat:x.etat,titre:x.titre,creneau:x.creneau},L,[]];
     const R=L.filter(y=>y!==x),P=promeut(R,F);return[{fait:true},R,[...P.map(y=>[y,'promu']),...(x.etat==='confirme'&&!x.attend?[[x,'libere',bilan(R,x,F[x.ev]||{})]]:[])]];}
@@ -191,7 +200,7 @@ const agenda=(x,f,d,z=d[10]?d.slice(0,10):f.fin||d)=>'https://outlook.office.com
 // mot : message écrit par l'équipe (report, annulation). Un billet n'accompagne que les places confirmées ou en attente
 function lettre(x,f,quoi,rang,mot){f=avecHeure(f,x);const d=x.creneau||f.debut,m=Object.fromEntries(Object.entries(MOTS[quoi]).map(([k,v])=>[k,dit(quoi+'.'+k,v)])),file=x.etat==='attente',seul=['valider','annule','ouvre'].includes(quoi),c=teinte(f),pageDe=SITE+(f.sport?'sport':'evenements')+'.html',
     lien=pageDe+(quoi==='valider'?'?valider='+x.id:quoi==='ouvre'?'#'+x.ev:quoi==='annule'?'':'?annuler='+x.id),quand=d?jourDe(d,enLettres):'À préciser',ag=d&&!file&&!seul?agenda(x,f,d):'',suite=!seul&&!file&&f.message||'',
-    texte=m.texte+(quoi==='valider'?` Elle est gardée jusqu’au ${jourDe(x.attend,{weekday:'long',day:'numeric',month:'long'})}, ${motHeure(x.attend.slice(11))}.`:quoi==='ouvre'?` Ouverture : ${jourDe(f.ouverture,enLettres)}${f.ouverture[10]?' à '+motHeure(f.ouverture.slice(11)):''}.`:''),
+    texte=m.texte+(quoi==='valider'?` Elle est gardée jusqu’au ${jourDe(x.attend,{weekday:'long',day:'numeric',month:'long'})}, ${motHeure(x.attend.slice(11))}.${manque(x,f)?' Si vous n’avez pas encore répondu aux questions, elles vous attendent sur la page.':''}`:quoi==='ouvre'?` Ouverture : ${jourDe(f.ouverture,enLettres)}${f.ouverture[10]?' à '+motHeure(f.ouverture.slice(11)):''}.`:''),
     infos=[...(quoi==='ouvre'?[]:[[dit('billetNom','Passager'),`${x.prenom} ${x.nom}`]]),[f.sport?dit('billetActivite','Activité'):dit('billetEvenement','Événement'),x.titre],['Date',quand],...(f.heure?[['Heure',f.heure]]:[]),[dit('billetLieu','Lieu'),f.lieu||'À préciser'],...(file&&rang&&!seul?[['Rang sur la liste',rang]]:[])],para=t=>html(t).replace(/&#10;|\n/g,'<br>'),attente=quoi==='change'&&file?' Vous restez sur la liste d’attente.':'';
   return{to:x.mail,replyTo:CONTACT,name:'Cercle Aéronautique de l’ESTACA',subject:(quoi==='valider'&&x.rappel?'Rappel, ':'')+m.objet.trim()+' '+x.titre,
     htmlBody:page(c,`${x.titre}, ${quand}${f.heure?', '+f.heure:''}${f.lieu?', '+f.lieu:''}`,quoi==='annule'?'':photo(f),x.titre,`${titreDe(m.titre,c)}<p style="margin:0 0 8px">Bonjour${x.prenom?' '+html(x.prenom):''},</p><p style="margin:0 0 24px;color:${c.doux}">${html(texte+attente)}</p>${mot?`<table ${TABLE} width="100%" style="width:100%;margin-bottom:24px"><tr><td width="4" bgcolor="${c.encre}" style="width:4px;background:${c.encre};font-size:0">&nbsp;</td><td style="padding:4px 0 4px 18px;${POLICE}font-size:16px;line-height:25px">${para(mot)}</td></tr></table>`:''}${seul?lignes_(infos,c):billet(x,f,file?'attente':quoi,rang,c)}${suite?`<p style="margin:24px 0 0;font-size:16px;line-height:25px">${para(suite)}</p>`:''}

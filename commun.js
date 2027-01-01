@@ -111,6 +111,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
       <div class="haut"><h2 id="carte-titre">Carte d’embarquement</h2><button type="button" class="fermer" aria-label="Fermer">×</button></div>
       <p class="quoi"></p>
       <p class="demo" hidden>Démonstration : rien n’est envoyé ni enregistré.</p>
+      <p class="etape" tabindex="-1" hidden></p>
       <div class="champs">
         <fieldset class="large jours" data-creneau hidden><legend data-t="choixJour">Choisissez votre jour</legend><div></div></fieldset>
         <fieldset class="large creneaux" data-horaires hidden><legend data-t="choixCreneau">Choisissez votre créneau</legend><div></div></fieldset>
@@ -123,6 +124,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
         <label class="large coche" data-adherent hidden><input type="checkbox" name="adherent" value="Oui"><span><span data-t="adherent">Je suis adhérent du CAE cette année</span><small data-t="adherentNote">Cette activité est réservée aux adhérents.</small></span></label>
         <h3 class="large" data-reste data-t="reste" hidden>Avant d’embarquer</h3>
         <div class="large" data-questions></div>
+        <p class="large ensuite" hidden></p>
       </div>
       <p class="retour" role="status" tabindex="-1"></p>
       <p class="suite" hidden></p>
@@ -236,7 +238,7 @@ function dessineJours(){const z=$('[data-creneau]',carte),pris=coche('creneau');
 function dessineHoraires(){const j=coche('creneau'),z=$('[data-horaires]',carte),pris=coche('horaire'),H=j?creneauxDe(choix,j):[];z.hidden=!H.length;
   $('div',z).replaceChildren(...H.map(h=>{const s=etatDe(choix,j+' '+h),l=el('label'),r=el('input'),ferme=s.plein&&!choix.attente;r.type='radio';r.name='horaire';r.value=h;r.required=true;r.disabled=ferme;r.checked=h===pris&&!ferme;
     l.append(r,el('span','',heures(h)),el('small','',s.n===null||!s.su?'':s.plein?(choix.attente?'Liste d’attente':'Complet'):pl(s.reste)));return l;}));}
-addEventListener('cae:places',()=>{if(carte.open&&choix?.jours&&!form.matches('.valide,.envoyee')){const ou=document.activeElement?.closest('#carte [type=radio]');dessineJours();dessineHoraires();if(ou)$(`[name=${ou.name}][value="${ou.value}"]`,carte)?.focus();libelle();}});
+addEventListener('cae:places',()=>{if(carte.open&&choix?.jours&&!form.matches('.valide,.envoyee,.questions')){const ou=document.activeElement?.closest('#carte [type=radio]');dessineJours();dessineHoraires();if(ou)$(`[name=${ou.name}][value="${ou.value}"]`,carte)?.focus();libelle();}});
 // Questions de la fiche : {id,q,t,facultatif,choix,si:{q,r}}. « si » : posée seulement si la question q a reçu une des réponses r.
 const CHOIX_Q=q=>q.t==='ouinon'?['Oui','Non']:q.choix||[], zoneQ=id=>$(`[data-q="${id}"]`,carte);
 function dessineQuestion(q){
@@ -252,16 +254,24 @@ const reponsesDe=q=>{const z=zoneQ(q.id),i=[...z.querySelectorAll('input,textare
 // une question cachée est désactivée : le navigateur ne la réclame pas et elle ne part pas
 function suitQuestions(){const vu={};for(const q of choix.questions||[]){const z=zoneQ(q.id),oui=!q.si||(vu[q.si.q]||[]).some(v=>q.si.r.includes(v));z.hidden=z.disabled=!oui;if(oui)vu[q.id]=reponsesDe(q);
     if(q.t==='cases')$('input',z).setCustomValidity(oui&&!q.facultatif&&!vu[q.id].length?'Cochez au moins une réponse.':'');}return vu;}
-function libelle(){const date=choix.jours?creneauChoisi():undefined,plein=(!choix.jours||date)&&etatDe(choix,date).plein;valider.textContent=plein&&choix.attente?'Rejoindre la liste d’attente':choix.bouton||mot('envoyer','S’inscrire');dessinePass();}
+function libelle(){if(form.matches('.questions'))return;const date=choix.jours?creneauChoisi():undefined,plein=(!choix.jours||date)&&etatDe(choix,date).plein;valider.textContent=plein&&choix.attente?'Rejoindre la liste d’attente':choix.bouton||mot('envoyer','S’inscrire');dessinePass();}
+// la carte, remise à zéro pour une activité
+function prepare(e){choix=e;pose=null;form.reset();form.noValidate=false;form.mail.setCustomValidity('');form.classList.remove('valide','en-attente','a-valider','envoyee','questions');for(const i of form.querySelectorAll('.champs input'))i.disabled=false;
+  $('[data-questions]',carte).replaceChildren();$('[data-docs]',carte).hidden=$('[data-reste]',carte).hidden=$('.etape',carte).hidden=$('.ensuite',carte).hidden=true;
+  $('.pass',carte).setAttribute('aria-hidden','true');$('.agenda',carte).hidden=true;$('.suite',carte).hidden=true;$('.demo',carte).hidden=!e.apercu&&!demo;$('.demo',carte).textContent=(e.apercu?'Aperçu':'Démonstration')+' : rien n’est envoyé ni enregistré.';dit('');valider.disabled=false;
+  $('.quoi',carte).textContent=e.titre+(e.jours||!e.debut?'':`, ${long(e.debut)}${e.debut[10]?', '+heures(e.debut.slice(11)):e.heure?', '+motHeure(e.heure):''}`);}
+// Deuxième étape : la place est prise, on répond aux questions de la fiche. envoie(reponses, docs) rend la réponse du service
+let pose=null;
+function demandeReponses(r,bouton,note,envoie){pose=envoie;form.noValidate=false;form.classList.add('questions');for(const i of form.querySelectorAll('.champs input'))i.disabled=true;
+  $('[data-questions]',carte).replaceChildren(...choix.questions.map(dessineQuestion));suitQuestions();$('.ensuite',carte).hidden=true;$('[data-reste]',carte).hidden=false;$('[data-docs]',carte).hidden=!choix.questions.some(q=>q.t==='fichier');
+  const t=$('.etape',carte);t.textContent=(r.etat==='attente'?`Votre rang est gardé : ${r.rang}${r.rang>1?'e':'er'} sur la liste d’attente.`:'Votre place est prise.')+' Prenez votre temps pour répondre.';t.hidden=false;
+  $('.suite',carte).textContent=note;$('.suite',carte).hidden=!note;dit('');valider.textContent=bouton;dessinePass(r.etat==='attente'?r.rang:0);carte.scrollTop=0;t.focus({preventScroll:true});}
 function embarquer(e){
   if(parMail&&!e.apercu){location.href=courrier(e);return;}
-  choix=e;form.reset();form.mail.setCustomValidity('');form.classList.remove('valide','en-attente','a-valider','envoyee');$('.pass',carte).setAttribute('aria-hidden','true');$('.agenda',carte).hidden=true;$('.suite',carte).hidden=true;$('.demo',carte).hidden=!e.apercu&&!demo;$('.demo',carte).textContent=(e.apercu?'Aperçu':'Démonstration')+' : rien n’est envoyé ni enregistré.';dit('');valider.disabled=false;
-  $('.quoi',carte).textContent=e.titre+(e.jours||!e.debut?'':`, ${long(e.debut)}${e.heure?', '+motHeure(e.heure):''}`);
-  dessineJours();dessineHoraires();if(e.jours)compter();      // places à jour à l'ouverture
+  prepare(e);  dessineJours();dessineHoraires();if(e.jours)compter();      // places à jour à l'ouverture
   $('[data-adherent]',carte).hidden=!e.adherents;form.adherent.required=!!e.adherents;
-  // questions choisies dans la fiche, en mode admin
-  $('[data-questions]',carte).replaceChildren(...(e.questions||[]).map(dessineQuestion));suitQuestions();
-  $('[data-docs]',carte).hidden=!e.questions?.some(q=>q.t==='fichier');$('[data-reste]',carte).hidden=!e.questions?.length;
+  // les questions viennent après, une fois la place prise : personne ne perd de temps à cause d'elles
+  const n=e.questions?.length,s=$('.ensuite',carte);s.hidden=!n;s.textContent=n>1?'Quelques questions suivront, une fois votre place prise.':'Une question suivra, une fois votre place prise.';form.noValidate=!!e.apercu;
   libelle();
   carte.showModal();carte.scrollTop=0;if(!telephone)(form.querySelector('[name=creneau]:enabled')||form.prenom).focus();      // sur téléphone, le clavier cacherait la carte dès l'ouverture
 }
@@ -278,15 +288,20 @@ async function piece(f,nom){
   return new Promise((o,n)=>{const r=new FileReader();r.onload=()=>o({nom,contenu:r.result.split(',')[1]});r.onerror=n;r.readAsDataURL(b);});}
 form.addEventListener('submit',async ev=>{ev.preventDefault();if(occupe)return;if(form.matches('.valide,.envoyee')){carte.close();return;}
   occupe=true;valider.disabled=true;dit('Envoi en cours…');const f=form;
-  try{const docs=[],reponses={},vu=suitQuestions();for(const q of choix.questions||[]){const v=vu[q.id];if(!v?.length)continue;if(q.t==='fichier')docs.push({...await piece(v[0],q.q),q:q.id});else reponses[q.id]=q.t==='cases'?v:v[0];}
-    const r=choix.apercu?{etat:'confirme'}:await insiste({action:'inscrire',ev:choix.id,creneau:creneauChoisi(),prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',reponses,docs,site:f.site.value}),mail=choix.apercu?' C’est un aperçu : rien n’a été enregistré.':r.demo?' C’est une démonstration : aucune inscription n’a été enregistrée.':r.mail?' '+mot('okMail','Vous recevez un e-mail de confirmation.'):'';
-    const aValider=r.valider&&!choix.apercu;form.classList.toggle('a-valider',!!aValider);
+  try{if(!pose){const r=choix.apercu?{etat:'confirme'}:await insiste({action:'inscrire',etapes:true,ev:choix.id,creneau:creneauChoisi(),prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',site:f.site.value});
+      if(!choix.questions?.length||!(r.suite||choix.apercu||r.demo)){termine(r);return;}
+      demandeReponses(r,'Envoyer mes réponses',r.valider?`Vous pouvez aussi fermer et répondre plus tard, depuis l’e-mail envoyé à ${f.mail.value}, jusqu’au ${moment(r.valider)}.`:'',async(reponses,docs)=>r.suite?insiste({action:'repondre',cle:r.suite,reponses,docs}):r);return;}
+    const docs=[],reponses={},vu=suitQuestions();for(const q of choix.questions||[]){const v=vu[q.id];if(!v?.length)continue;if(q.t==='fichier')docs.push({...await piece(v[0],q.q),q:q.id});else reponses[q.id]=q.t==='cases'?v:v[0];}
+    termine(await pose(reponses,docs));
+  }catch(e){dit(e.clair?e.message:pose?'Vos réponses ne sont pas parties. Votre place reste prise. Vérifiez votre connexion, puis réessayez.':'L’inscription n’est pas partie. Vérifiez votre connexion, puis réessayez.',true);}
+  finally{occupe=false;valider.disabled=false;compter();}});
+// le dernier écran : place à confirmer, réservée ou en attente
+function termine(r){const f=form,mail=choix.apercu?' C’est un aperçu : rien n’a été enregistré.':r.demo?' C’est une démonstration : aucune inscription n’a été enregistrée.':r.mail?' '+mot('okMail','Vous recevez un e-mail de confirmation.'):'';
+    f.classList.remove('questions');$('.etape',carte).hidden=true;const aValider=r.valider&&!choix.apercu;form.classList.toggle('a-valider',!!aValider);
     dit(aValider?`${r.etat==='attente'?`C’est complet : vous êtes en position ${r.rang} sur la liste d’attente.`:'Votre place est prise.'} ${mot('okValider','Dernière étape : confirmez-la depuis l’e-mail que nous vous envoyons.')} Vous avez jusqu’au ${moment(r.valider)}.`:r.etat==='attente'?`${r.deja?'Cette adresse est déjà sur la liste d’attente':mot('okAttente','C’est complet, vous êtes sur la liste d’attente')}, en position ${r.rang}.${mail}`:(r.deja?'Cette adresse est déjà inscrite. ':'')+mot('ok','Votre place est réservée.')+(r.deja?'':mail));
     $('.suite',carte).textContent=aValider?`L’e-mail arrive en quelques minutes à ${f.mail.value}. Rien reçu\u00a0? Regardez dans les indésirables, ou refaites l’inscription\u00a0: vous gardez votre ${r.etat==='attente'?'rang':'place'}.`:choix.message||'';$('.suite',carte).hidden=!aValider&&(!choix.message||r.etat==='attente');
     const d=choix.jours?creneauChoisi():choix.debut||'',ag=$('.agenda',carte);dessinePass(r.etat==='attente'?r.rang:0);if(!aValider)$('.pass',carte).removeAttribute('aria-hidden');ag.hidden=!d||aValider||r.etat==='attente';if(!ag.hidden)ag.href=lienAgenda(d);
-    f.classList.toggle('en-attente',r.etat==='attente');f.classList.toggle('valide',!aValider);if(aValider)f.classList.add('envoyee');valider.textContent='Fermer';carte.scrollTop=0;retour.focus({preventScroll:true});
-  }catch(e){dit(e.clair?e.message:'L’inscription n’est pas partie. Vérifiez votre connexion, puis réessayez.',true);}
-  finally{occupe=false;valider.disabled=false;compter();}});
+    f.classList.toggle('en-attente',r.etat==='attente');f.classList.toggle('valide',!aValider);if(aValider)f.classList.add('envoyee');valider.textContent='Fermer';carte.scrollTop=0;retour.focus({preventScroll:true});}
 $('.fermer',carte).onclick=()=>carte.close();
 carte.addEventListener('click',e=>{if(e.target===carte)carte.close();});
 
@@ -302,6 +317,9 @@ if(/^[0-9a-f]{32}$/.test(id||'')){
       if(valide){
         if(!r.titre)fin('Cette place n’est plus gardée','Le délai est passé, ou l’inscription a été retirée. Vous pouvez vous inscrire de nouveau sur cette page.');
         else if(r.fait||r.deja){fin(attente?'Vous êtes sur la liste d’attente':'Votre place est confirmée',attente?`Vous êtes en position ${r.rang}. Si une place se libère, vous recevez un e-mail.`:r.deja?'Votre billet vous a déjà été envoyé par e-mail.':'Votre billet arrive par e-mail dans quelques minutes.');compter();}
+        // pas encore répondu aux questions : la carte s'ouvre dessus, et les envoyer confirme la place
+        else if(r.questions){d.close();prepare({titre:r.titre,debut:r.creneau,heure:r.heure,lieu:r.lieu,questions:r.questions,message:r.message,mot:r.sport?'Activité':''});form.prenom.value=r.prenom;form.nom.value=r.nom;
+          demandeReponses(r,attente?'Confirmer mon rang':'Confirmer ma place',`À envoyer avant le ${moment(r.attend)}.`,(reponses,docs)=>insiste({action:'valider',id,oui:true,reponses,docs}).then(x=>({...x,mail:true,deja:false})));carte.showModal();}
         else{titre.textContent=attente?'Confirmer votre rang':'Confirmer votre place';dire(`${attente?'Votre rang est gardé':'Votre place est gardée'} jusqu’au ${moment(r.attend)}.`);bouton(attente?'Confirmer mon rang':'Confirmer ma place');}}
       else if(r.fait){fin('C’est fait','Votre place est libérée. Merci d’avoir prévenu.');compter();}
       else if(!r.titre)fin('Inscription introuvable','Elle a déjà été retirée, ou l’événement est passé.');

@@ -47,7 +47,7 @@ export async function inscrits(action,corps={}){const ou=await adresseGoogle();l
 // un autre script Google répond-il, et vient-il bien d'ici ? (changement de compte)
 export async function verifieAdresse(u){let d;try{d=await (await fetch(u,{method:'POST',body:JSON.stringify({action:'admin-sel'})})).json();}catch{throw new Error('Google ne répond pas à cette adresse. Dans le déploiement, « Qui a accès » doit être sur « Tout le monde ».');}if(!d.sel)throw new Error('Ce script ne vient pas d’ici. Recopiez-le avec « Copier le script », puis déployez une nouvelle version.');}
 // vrai si le script collé chez Google est plus ancien que le site
-export const SCRIPT=3;
+export const SCRIPT=4;
 export const scriptAncien=async()=>!((await inscrits('etat').catch(()=>({version:SCRIPT}))).version>=SCRIPT);
 // le script à coller chez Google, avec ce qui lui permet de reconnaître l'équipe. Donné aux responsables seulement
 export async function scriptGoogle(cible){const [t,e]=await Promise.all([fetch(url('admin/inscriptions-google.gs'),{cache:'no-cache'}).then(r=>r.text()),envoie('etiquettes')]);
