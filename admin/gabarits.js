@@ -16,6 +16,7 @@ const VIDE='class="vide"',PHOTO='<div § class="vide photo">Photo</div>';
 export const BLOCS=[
  ['texte','Texte','Un titre et un paragraphe.',()=>`<section § class="bloc"><h2 §>Nouveau titre</h2><p § ${VIDE}>À compléter : votre texte.</p></section>`],
  ['cote','Texte et photo','Le texte d’un côté, la photo de l’autre.',()=>`<section § class="bloc cote"><div><h2 §>Nouveau titre</h2><p § ${VIDE}>À compléter : votre texte.</p></div>${PHOTO}</section>`],
+ ['publication','Publication Instagram ou LinkedIn','Une photo et un bouton : la publication ou la vidéo se lit sur le site.',()=>`<section § class="bloc cote publi"><div><h2 §>Sur nos réseaux</h2><p § ${VIDE}>À compléter : une phrase sur la publication.</p><a § class="lien-bloc" href="https://www.instagram.com/caestaca">Voir la publication</a></div>${PHOTO}</section>`],
  ['galerie','Galerie de photos','Un clic agrandit la photo.',ph=>`<section § class="bloc"><h2 §>En photos</h2><div data-liste="Ajouter une photo" class="galerie">${ph.map(p=>`<button § type="button"><img § src="${sur(p.chemin)}" alt="" loading="lazy"></button>`).join('\n')}</div></section>`],
  ['cartes','Cartes','Trois cartes avec photo, titre et texte.',()=>`<section § class="bloc"><h2 §>Nouveau titre</h2><div data-liste="Ajouter une carte" class="trio">${`<article §>${PHOTO}<h3 §>Titre</h3><p § ${VIDE}>À compléter : une phrase.</p></article>`.repeat(3)}</div></section>`],
  ['etapes','Étapes ou dates','Une frise avec date, texte et photo.',()=>`<section § class="bloc"><h2 §>Nouveau titre</h2><ol data-liste="Ajouter une étape">${etape('Date','Première étape')}${etape('Date','Deuxième étape')}</ol></section>`],
@@ -24,7 +25,7 @@ const etape=(q,t)=>`\n<li §><span § class="quand">${q}</span><div><h3 §>${t}<
 export const bloc=(type,photos)=>pose(BLOCS.find(b=>b[0]===type)[3](photos));
 
 // ---------- Pages ----------
-const menu=projet=>`<ul>${[['index.html','Accueil'],['evenements.html','Événements'],['sport.html','Sport'],['index.html#projets','Projets'],['contact.html','Contact']].map(([l,n])=>`<li><a href="${l}"${projet&&n==='Projets'?' aria-current="page"':''}>${n}</a></li>`).join('')}<li><a class="adherer" href="index.html#embarquer">Adhérer</a></li></ul>`;
+const menu=projet=>`<ul>${[['index.html','Accueil'],['evenements.html','Événements'],['sport.html','Sport'],['index.html#projets','Projets'],['galerie.html','Galerie'],['contact.html','Contact']].map(([l,n])=>`<li><a href="${l}"${projet&&n==='Projets'?' aria-current="page"':''}>${n}</a></li>`).join('')}<li><a class="adherer" href="index.html#embarquer">Adhérer</a></li></ul>`;
 export function pageNeuve({type,nom,intro,couleur,sujet}){const p=type==='projet',{style,fond}=couleurs(couleur,p),n=sur(nom),i=sur(intro);
  return pose(`<!DOCTYPE html>
 <html lang="fr"><head>

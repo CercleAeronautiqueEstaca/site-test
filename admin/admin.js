@@ -1,7 +1,7 @@
 // Mode admin : on clique sur la page pour modifier un texte, une photo ou une liste ; les contenus répétés (événements, sponsors…) ont leur fiche.
 // Chaque changement est écrit dans le brouillon (depot.js), sur le fichier de la page lui-même : ce qu'on voit est ce qui sera publié.
 import * as D from './depot.js';
-import {JOURS,COLLECTIONS,EDITION,PAGES,ORIGINE,TYPES,PHRASES} from './modeles.js';
+import {JOURS,COLLECTIONS,EDITION,PAGES,ORIGINE,TYPES,PROJETS,PHRASES} from './modeles.js';
 import {BLOCS,bloc,pageNeuve,couleurs} from './gabarits.js';
 
 const hote=document.createElement('div');document.body.append(hote);const R=hote.attachShadow({mode:'open'});
@@ -39,7 +39,7 @@ function etat(){const n=D.journal().length;barre.publier.textContent=n?`Publier 
 export async function demarrer(){
   await stylePret;const reste=document.getElementById('cae-reste');if(!document.getElementById('acces-admin'))return;reste?.remove();R.addEventListener('error',e=>window.caePhoto?.(e),true);
   doc=new DOMParser().parseFromString(await D.lire(page),'text/html');document.documentElement.classList.add('cae-admin');
-  for(const p of (await ouvreFichier('pages')).pages)PAGES[p.fichier]=p.nom;TYPES.splice(0,9e9,...((await ouvreFichier('reglages')).types||[]).map(t=>[t.id,t.nom]));
+  for(const p of (await ouvreFichier('pages')).pages)PAGES[p.fichier]=p.nom;TYPES.splice(0,9e9,...((await ouvreFichier('reglages')).types||[]).map(t=>[t.id,t.nom]));PROJETS.splice(0,9e9,...((await ouvreFichier('projets')).projets||[]).map(p=>[p.id,p.nom]));
   document.head.append(h('style',{},`.cae-admin [data-m]:not(li,section,article,button:has(img)){pointer-events:auto}
 .cae-admin [data-m].cae-vise,.cae-admin [data-fiche].cae-vise{outline:2px dashed #e8791c!important;outline-offset:3px;box-shadow:0 0 0 2px rgba(255,255,255,.5);cursor:pointer}
 .cae-admin [data-m][contenteditable]{outline:2.5px solid #e8791c!important;outline-offset:4px;cursor:text;opacity:1!important}
@@ -53,7 +53,7 @@ export async function demarrer(){
   document.getElementById('acces-admin').parentElement.firstChild.hidden=true;
   boutonsAjout();etat();D.menage().catch(()=>{});
   const r=JSON.parse(sessionStorage.getItem('cae-retour')||'null');sessionStorage.removeItem('cae-retour');
-  if(r){document.documentElement.style.scrollBehavior='auto';scrollTo(0,r.y);const t=Date.now(),v=()=>{const e=r.cible&&document.querySelector(r.cible);if(e){e.scrollIntoView({block:'center'});montreOutils(e);}else if(Date.now()-t<2500){if(!r.cible)scrollTo(0,r.y);setTimeout(v,120);}};v();setTimeout(()=>document.documentElement.style.scrollBehavior='',2600);}
+  if(r){document.documentElement.style.scrollBehavior='auto';scrollTo(0,r.y);const t=Date.now(),v=()=>{const e=r.cible&&document.querySelector(r.cible);if(e){const t=e.closest('[role=tabpanel][hidden]');if(t)document.querySelector(`[aria-controls="${t.id}"]`)?.click();e.scrollIntoView({block:'center'});montreOutils(e);}else if(Date.now()-t<2500){if(!r.cible)scrollTo(0,r.y);setTimeout(v,120);}};v();setTimeout(()=>document.documentElement.style.scrollBehavior='',2600);}
 }
 function boutonsAjout(){
   for(const l of document.querySelectorAll('[data-blocs]')){l.after(bouton('+ Ajouter un bloc',()=>ouvreBlocs(l),'cae-ajout cae-bloc'));}
@@ -177,7 +177,7 @@ function ouvreVolet(nom,corps,pied,retour){terminer();cacheOutils();ferme();vole
 let change=false;function fermeVolet(){ferme();if(change){change=false;recharge();}}
 R.addEventListener('keydown',e=>{if(e.key==='Escape'&&volet&&!R.querySelector('dialog')&&!/INPUT|TEXTAREA/.test(e.target.tagName))fermeVolet();});
 
-function ouvreContenus(){const la=c=>c.partout||c.page===page||c.aussi?.includes(page)||(c===COLLECTIONS['partenaires.partenaires']&&!!document.getElementById('sponsors')),ici=Object.entries(COLLECTIONS).filter(([,c])=>la(c)),autres=Object.entries(COLLECTIONS).filter(([,c])=>!la(c)),r=([k,c])=>h('div',{className:'rang'},h('button',{type:'button',className:'ouvre',onclick:()=>ouvreListe(k)},h('span',{},h('b',{},c.nom),h('small',{},c.partout?'Toutes les pages':c.aussi?'Accueil et pages projets':'Page '+PAGES[c.page]))));
+function ouvreContenus(){const la=c=>c.partout||c.page===page||c.aussi?.includes(page)||(c.journal&&!!document.querySelector('.journal'))||(c===COLLECTIONS['partenaires.partenaires']&&!!document.getElementById('sponsors')),ici=Object.entries(COLLECTIONS).filter(([,c])=>la(c)),autres=Object.entries(COLLECTIONS).filter(([,c])=>!la(c)),r=([k,c])=>h('div',{className:'rang'},h('button',{type:'button',className:'ouvre',onclick:()=>ouvreListe(k)},h('span',{},h('b',{},c.nom),h('small',{},c.partout?'Toutes les pages':c.aussi?'Accueil et pages projets':'Page '+PAGES[c.page]))));
   ouvreVolet('Contenus',[h('p',{},'Les textes et photos de la page se modifient en cliquant dessus. Ici se trouvent les contenus en liste.'),ici.length&&h('h3',{},'Sur cette page'),...ici.map(r),h('h3',{},ici.length?'Sur les autres pages':'Toutes les listes'),...autres.map(r),h('h3',{},'Cette page'),rang('Réglages de la page',doc.title,()=>ouvrePage(page))]);}
 const rang=(nom,note,f,...x)=>h('div',{className:'rang'},h('button',{type:'button',className:'ouvre',onclick:f},h('span',{},h('b',{},nom),note&&h('small',{},note))),...x);
 
@@ -262,7 +262,7 @@ const ouvreFiche=essaie(async(nom,i,depart={})=>{
     if('debut' in x&&!x.titre)return;if(C.tri&&!Array.isArray(x.texte))x.texte=[];
     if(neuve)l.push(x);else l[i]=x;if(C.tri)l.sort(C.tri);
     await ecrisFichier(k.fichier,d,(neuve?'Ajouté : ':'Modifié : ')+court(x[C.titre]));return l.indexOf(x);};
-  const fini=async(la)=>{ferme();change=false;const m=k.mere||C,p=m.partout||m.aussi?.includes(page)?page:m.page;if(p===page)recharge(`[data-fiche="${nom}.${la}"]`);else dis('Enregistré dans le brouillon.',{action:'Voir la page '+PAGES[p],fait:()=>{sessionStorage.setItem('cae-retour',JSON.stringify({y:0,cible:`[data-fiche="${nom}.${la}"]`}));location.href=p;}});};
+  const fini=async(la)=>{ferme();change=false;const m=k.mere||C,p=m.partout||m.aussi?.includes(page)||(m.journal&&document.querySelector('.journal'))?page:m.page;if(p===page)recharge(`[data-fiche="${nom}.${la}"]`);else dis('Enregistré dans le brouillon.',{action:'Voir la page '+PAGES[p],fait:()=>{sessionStorage.setItem('cae-retour',JSON.stringify({y:0,cible:`[data-fiche="${nom}.${la}"]`}));location.href=p;}});};
   f.append(...C.champs.map(c=>{const e=champ(c,x,sauve,nom,i);if(c.form)e.dataset.form='';return e;}));f.onsubmit=e=>{e.preventDefault();};
   const reglages=()=>f.classList.toggle('ailleurs',!f.querySelector('input[value=formulaire]:checked'));f.addEventListener('change',reglages);reglages();
   ouvreVolet(neuve?'Ajouter '+C.un:x[C.titre],[f],[bouton('Enregistrer',essaie(async()=>{const n=await sauve();if(n!=null)await fini(n);}),'b fort'),
@@ -281,7 +281,9 @@ function champ(c,x,sauve,nom,rang){
   if(c.t==='mails'){const i=h('input',{value:v??'',placeholder:'cercleaero@estaca.eu',spellcheck:false,autocapitalize:'none'});c.lit=()=>{const l=[...new Set(i.value.split(/[\s,;]+/).filter(Boolean))];if(l.length===1&&l[0].toLowerCase()==='non')return mets('non');if(l.length>5||l.some(m=>!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[A-Za-z]{2,}$/.test(m)))throw new Error(`« ${c.nom} » : écrivez une adresse e-mail complète, cinq au plus.`);mets(l.join(', '));};return cadre(i);}
   if(c.t==='nombre'){const i=h('input',{type:'number',min:1,max:9999,step:1,value:v??'',style:'max-width:150px'});c.lit=()=>mets(i.value===''?'':+i.value);return cadre(i);}
   if(c.t==='oui'){const i=h('input',{type:'checkbox',checked:!!v});c.lit=()=>mets(i.checked||'');return cadre(h('label',{className:'choix'},i,c.mot),1);}
-  if(c.t==='lien'){const i=h('input',{value:v??'',placeholder:'https://…',spellcheck:false});c.lit=()=>mets(lien(i.value));return cadre(i);}
+  if(c.t==='lien'){const i=h('input',{value:v??'',placeholder:'https://…',spellcheck:false});c.lit=()=>mets(lien(i.value));if(!c.post)return cadre(i);
+    // dit tout de suite si l'adresse est bien celle d'une publication
+    const m=h('small',{role:'status',style:'font-weight:600'}),e=cadre(i),dit=()=>{const u=i.value.trim(),p=Site.post(u);m.textContent=p?(p.reseau==='YouTube'?'Vidéo YouTube':'Publication '+p.reseau)+' reconnue : elle se lira sur le site.':/instagram\.com\/share\//.test(u)?'Adresse de partage : ouvrez-la dans un navigateur, puis recopiez l’adresse affichée en haut.':/instagram\.com|linkedin\.com|lnkd\.in/.test(u)?'Cette adresse ne mène pas à une publication précise : elle s’ouvrira à part.':'';};i.oninput=dit;dit();i.after(m);return e;}
   if(c.t==='choix'){const s=h('select',{},...c.choix.map(([k,n])=>h('option',{value:k,selected:String(v??'')===k},n)));c.lit=()=>mets(c.nombre&&s.value!==''?+s.value:s.value);return cadre(s);}
   if(c.t==='couleur'){const i=h('input',{type:'color',value:v||'#12305c'}),o=h('input',{type:'checkbox',checked:!!v});i.oninput=()=>o.checked=true;c.lit=()=>mets(o.checked?i.value:'');return cadre(h('div',{className:'choix'},o,'Utiliser cette couleur',i),1);}
   if(c.t==='inscription'){const type=!v?'':/^https:/.test(v)?'lien':'formulaire',n='ins'+Math.random(),u=h('input',{value:type==='lien'?v:'',placeholder:'https://www.helloasso.com/…',hidden:type!=='lien'}),r=(k,t)=>h('label',{className:'choix'},h('input',{type:'radio',name:n,value:k,checked:type===k,onchange:()=>{u.hidden=k!=='lien';if(k==='lien')u.focus();}}),t),z=h('div',{},r('formulaire','Formulaire du site'),r('lien','Lien HelloAsso ou autre'),u,r('','Sans inscription'));

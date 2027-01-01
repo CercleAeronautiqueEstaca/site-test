@@ -23,6 +23,31 @@ const Site=(()=>{const lus={},lis=f=>lus[f]||=fetch(`data/${f}.json`).then(r=>{i
   const lien=(t,l)=>{const a=cree('a','',t);a.href=l;if(/^http/i.test(l)){a.target='_blank';a.rel='noopener';}return a;},estLien=l=>/^(https?:|mailto:|tel:|#|[\w-]+\.html)/i.test(l||'');
   return{lis,cree,lien,estLien,ici:location.pathname.split('/').pop()||'index.html',montres:l=>(l||[]).filter(x=>!x.masque)};})();
 
+// ---------- Publications Instagram, LinkedIn et vidéos YouTube : lues sur le site ----------
+// Tout lien vers une publication, où qu'il soit (actu, événement, texte, bouton), ouvre le lecteur ; un lien vers un profil s'ouvre normalement.
+Site.post=u=>{let m;u=String(u||'');try{u=decodeURIComponent(u);}catch{}
+  if(m=u.match(/^https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]{5,})/i))return m[0].includes('/share/')?null:{reseau:'Instagram',video:m[1]!=='p',cadre:`https://www.instagram.com/p/${m[2]}/embed/captioned/`};
+  if(m=u.match(/^https?:\/\/(?:[a-z]+\.)?linkedin\.com\/(?:posts\/|feed\/update\/|embed\/feed\/update\/).*?(activity|share|ugcPost)[-:](\d{10,})/i))return{reseau:'LinkedIn',video:false,cadre:`https://www.linkedin.com/embed/feed/update/urn:li:${m[1]}:${m[2]}`};
+  if(m=u.match(/^https?:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i))return{reseau:'YouTube',video:true,large:!/shorts/.test(u),cadre:`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0`};
+  return null;};
+Site.sigle=(r,c='#fff')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="${c}">${r==='YouTube'?'<path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.600 2.600 0 0 0 2.400 7.200 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.800 2.600 2.600 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.600 2.600 0 0 0 1.800-1.800A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.800zM10 15V9l5.200 3z"/>':r==='LinkedIn'?'<circle cx="5.2" cy="5.2" r="2.2"/><path d="M3.4 9h3.6v11.5H3.4zM9.3 9h3.4v1.6c.6-1 1.8-1.9 3.6-1.9 3.4 0 4.3 2.1 4.3 5.2v6.6H17v-5.9c0-1.5-.2-2.8-1.9-2.8s-2.2 1.3-2.2 2.8v5.9H9.3z"/>':`<g fill="none" stroke="${c}" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/></g><circle cx="17.1" cy="6.9" r="1.35"/>`}</svg>`;
+{let d,cadre,corps;const {cree}=Site,accord=r=>{try{return localStorage.getItem('cae-lecteur-'+r);}catch{}},bouton=(t,f,c)=>{const b=cree('button',c,t);b.type='button';b.onclick=f;return b;};
+ const fabrique=()=>{d=cree('dialog','lecteur');d.setAttribute('aria-labelledby','lecteur-titre');const h=cree('header'),x=bouton('×',()=>d.close(),'fermer');x.setAttribute('aria-label','Fermer');
+   const t=cree('h2');t.id='lecteur-titre';h.append(cree('span','sigle'),t,x);corps=cree('div','corps');const a=cree('a','vers');a.target='_blank';a.rel='noopener';d.append(h,corps,a);document.body.append(d);
+   d.onclick=e=>{if(e.target===d)d.close();};d.addEventListener('close',()=>{if(!d.open)corps.replaceChildren();});                       // le cadre est retiré : la vidéo s'arrête
+   addEventListener('message',e=>{if(!cadre||e.source!==cadre.contentWindow||e.origin!=='https://www.instagram.com')return;try{const m=JSON.parse(e.data);if(m.type==='MEASURE'&&m.details.height>100)cadre.style.height=Math.ceil(m.details.height)+'px';}catch{}});};
+ const montre=(p)=>{cadre=cree('iframe');cadre.title='Publication '+p.reseau;cadre.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';cadre.allowFullscreen=true;cadre.referrerPolicy='strict-origin-when-cross-origin';
+   const attente=cree('p','attente',p.reseau+' charge la '+(p.video?'vidéo…':'publication…'));cadre.onload=()=>attente.remove();cadre.src=p.cadre;corps.className='corps '+p.reseau.toLowerCase();corps.replaceChildren(attente,cadre);corps.scrollTop=0;};
+ Site.lit=(u,p=Site.post(u))=>{if(!p)return false;if(!d)fabrique();d.querySelector('.sigle').innerHTML=Site.sigle(p.reseau);d.querySelector('h2').textContent=(p.video?'Vidéo ':'Publication ')+p.reseau;
+   const a=d.querySelector('.vers');a.href=u;a.textContent='Ouvrir sur '+p.reseau;
+   d.classList.toggle('large',!!p.large);if(accord(p.reseau))montre(p);
+   // la première fois, rien n'est demandé au réseau avant l'accord du visiteur ; le choix est gardé dans son navigateur
+   else{const z=cree('div','accord'),s=cree('span');s.innerHTML=Site.sigle(p.reseau,'#12305c');z.append(s,cree('p','',`${p.reseau} affiche lui-même ${p.reseau==='YouTube'?'sa vidéo':'sa publication'} et peut déposer des cookies.`),bouton(p.video?'Lire la vidéo ici':'Lire la publication ici',()=>{try{localStorage.setItem('cae-lecteur-'+p.reseau,'1');}catch{}montre(p);}));corps.className='corps';corps.replaceChildren(z);}
+   d.showModal();return true;};
+ addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||document.documentElement.classList.contains('cae-admin')||e.target.closest?.('.lecteur'))return;
+   const a=e.target.closest?.('a[href]')||(e.target.matches?.('.publi img')&&e.target.closest('.publi').querySelector('a.lien-bloc'));if(!a)return;
+   if(Site.lit(a.href))e.preventDefault();else if(!e.target.closest('a'))a.click();});}
+
 // ---------- Menu ----------
 {const nav=document.querySelector('header nav:not(.activites),.scene nav'),ul=nav.querySelector('ul'),logo=nav.querySelector('a'),adherer=ul.querySelector('.adherer');
  const {cree}=Site;
@@ -70,16 +95,17 @@ const Site=(()=>{const lus={},lis=f=>lus[f]||=fetch(`data/${f}.json`).then(r=>{i
   sport:`<g transform="rotate(42 14 14)">${c('M14 2.3c1.1 1.4 1.7 3.6 1.8 6.2l.1 2.1 9.3 7v2.5l-9-1.6-.3 3 2.8 2.1v1.6L14 24.1l-4.7 1.1v-1.6l2.8-2.1-.3-3-9 1.6v-2.5l9.3-7 .1-2.1c.1-2.6.7-4.8 1.8-6.2z')+d('M14 7.4v3.2')}</g>`,
   projets:`<g transform="translate(0 1)">${c(PALE)+c(PALE,' transform="rotate(120 14 14)"')+c(PALE,' transform="rotate(240 14 14)"')}<circle class="m" cx="14" cy="14" r="2.7"/></g>`,
   contact:c('M5.6 6.2h16.8A2.6 2.6 0 0 1 25 8.8v10.4a2.6 2.6 0 0 1-2.6 2.6H5.6A2.6 2.6 0 0 1 3 19.2V8.8a2.6 2.6 0 0 1 2.6-2.6z')+d('M4 8.1l8.3 6.3a2.8 2.8 0 0 0 3.4 0L24 8.1M8.3 17.6l-1 1.6M11.5 17.6l-1 1.6'),
+  galerie:c('M5.400 5.400h17.200A2.400 2.400 0 0 1 25 7.800v12.400a2.400 2.400 0 0 1-2.400 2.400H5.400A2.400 2.400 0 0 1 3 20.200V7.800a2.400 2.400 0 0 1 2.400-2.400z')+d('M4.200 19.800l6.300-6.600 4.300 4.300 3-3 5.800 5.600M18.800 9.800v.1'),
   menu:d('M5 8.5h18M5 14h18M5 19.5h11'),
   autre:c('M7.5 3.8h8.6l5.4 5.4v12.6a2.4 2.4 0 0 1-2.4 2.4H8.9a2.4 2.4 0 0 1-2.4-2.4V4.8a1 1 0 0 1 1-1z')+d('M10.5 13.5h7M10.5 17.7h4.6')};
  const bas=cree('div','barre-bas'),cases=cree('ul'),volet=cree('ul','projets-bas');bas.setAttribute('role','navigation');bas.setAttribute('aria-label','Pages du site');volet.id='projets-bas';volet.hidden=true;bas.append(volet,cases);document.body.append(bas);
  let surProjet=!!document.querySelector('.scene');
  const deplie=o=>{volet.hidden=!o;cases.querySelector('[aria-controls]')?.setAttribute('aria-expanded',o);};
  function enBas(l){const trop=l.length>5,deja=!volet.hidden;
-   cases.replaceChildren(...[...(trop?l.slice(0,4):l),...(trop?[{nom:'Menu',menu:true}]:[])].map(x=>{const i=cree('li'),bouton=x.projets||x.menu,e=bouton?cree('button'):Site.lien('',x.lien);
-     const k=x.menu?'menu':x.projets?'projets':{'index.html':'accueil','evenements.html':'evenements','sport.html':'sport','contact.html':'contact'}[x.lien]||'autre';
+   cases.replaceChildren(...[...(trop?l.slice(0,4):l),...(trop?[{nom:'Menu',menu:true,ici:l.slice(4).some(x=>x.lien===Site.ici)}]:[])].map(x=>{const i=cree('li'),bouton=x.projets||x.menu,e=bouton?cree('button'):Site.lien('',x.lien);
+     const k=x.menu?'menu':x.projets?'projets':{'index.html':'accueil','evenements.html':'evenements','sport.html':'sport','galerie.html':'galerie','contact.html':'contact'}[x.lien]||'autre';
      e.innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true">${DESSINS[k]}</svg>`;e.append(cree('span','',x.nom));
-     if(bouton)e.type='button';if(x.menu)e.onclick=()=>menu.showModal();
+     if(bouton)e.type='button';if(x.menu){e.onclick=()=>menu.showModal();if(x.ici)e.classList.add('ici');}
      if(x.projets){e.setAttribute('aria-controls','projets-bas');e.setAttribute('aria-expanded','false');e.onclick=()=>deplie(volet.hidden);if(surProjet)e.classList.add('ici');}
      if(x.lien===Site.ici)e.setAttribute('aria-current','page');i.append(e);return i;}));deplie(deja);}
  enBas([...liste.children].map(i=>i.querySelector('a')).map(a=>a===liste.querySelector('a[href$="#projets"]')?{nom:a.textContent,projets:true}:{nom:a.textContent,lien:a.getAttribute('href')}));
@@ -108,14 +134,14 @@ const Site=(()=>{const lus={},lis=f=>lus[f]||=fetch(`data/${f}.json`).then(r=>{i
 // ---------- Photos et plans : un clic les ouvre en grand, avec leur légende ----------
 // Galeries sur toutes les pages ; sur les pages projet et les pages créées en mode admin, toutes les images du texte aussi.
 // On passe à la suivante au bouton, au clavier ou en balayant ; sur téléphone, toucher l'image ouverte la rapproche, pour lire un plan.
-{const TEXTE='body:not(.accueil,.contact,.event,.sport) :is(main,.blocs) :is(figure,.trio article,.bloc .photo,.bloc.cote) img',GALERIE='.galerie button img',sel=`${TEXTE},${GALERIE}`,toutes=[...document.querySelectorAll(sel)];
-if(toutes.length){
+{const TEXTE='body:not(.accueil,.contact,.event,.sport,.mur) :is(main,.blocs) :is(figure,.trio article,.bloc .photo,.bloc.cote) img:not(.publi img)',GALERIE='.galerie button img',sel=`${TEXTE},${GALERIE}`,toutes=[...document.querySelectorAll(sel)];
+if(toutes.length||document.querySelector('.scene')){
   for(const i of toutes)if(!i.closest('button,a')){i.tabIndex=0;i.setAttribute('role','button');i.setAttribute('aria-label','Agrandir : '+(i.alt||'photo'));i.classList.add('agrandissable');i.parentElement.classList.add('a-agrandir');}
   const d=document.createElement('dialog'),petit=matchMedia('(max-width:800px)');let suite=[],rang=0;d.className='agrandi';d.setAttribute('aria-label','Photo agrandie');
   d.innerHTML='<div class="cadre"><img alt=""></div><p></p><p class="astuce">Touchez l’image pour la rapprocher.</p><div class="pas"><button type="button" data-pas="-1">Précédente</button><button type="button" data-pas="0">Fermer</button><button type="button" data-pas="1">Suivante</button></div>';document.body.append(d);
   const cadre=d.querySelector('.cadre'),grande=cadre.firstChild,astuce=d.querySelector('.astuce');
   const pres=(o,x=.5,y=.5)=>{cadre.classList.toggle('pres',o);astuce.textContent=o?'Glissez pour la parcourir, touchez pour revenir.':'Touchez l’image pour la rapprocher.';if(o){cadre.scrollLeft=x*cadre.scrollWidth-cadre.clientWidth/2;cadre.scrollTop=y*cadre.scrollHeight-cadre.clientHeight/2;}};
-  const montre=()=>{const i=suite[rang];pres(false);grande.src=i.src;d.querySelector('p').textContent=grande.alt=i.alt;};
+  const montre=()=>{const i=suite[rang];pres(false);grande.src=i.dataset.grande||i.src;d.querySelector('p').textContent=grande.alt=i.alt;};
   const pas=n=>{if(suite.length<2||cadre.classList.contains('pres'))return;rang=(rang+n+suite.length)%suite.length;montre();};
   // une galerie se feuillette à part ; les autres images, avec celles de la même partie de la page
   const ouvre=i=>{const g=i.closest('.galerie'),z=g||i.closest('[role=tabpanel],.bloc,main')||document;suite=[...z.querySelectorAll(sel)].filter(x=>!x.closest('[data-masque]')&&x.closest('.galerie')===g);rang=Math.max(0,suite.indexOf(i));

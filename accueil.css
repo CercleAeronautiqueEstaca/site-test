@@ -36,9 +36,12 @@ body.accueil .logos img,body.accueil .logos img+img{width:100%;max-height:13vh;o
 /* Actus : la première en grand, les suivantes en brèves à côté */
 .actus{list-style:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 clamp(30px,5vw,72px)}
 .actus li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:20px;align-items:start;align-content:start;padding:24px 0;border-top:1px solid var(--trait);grid-column:2}
-.actus li>img{grid-column:2;grid-row:1;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:var(--trait)}.actus li>div{grid-column:1;grid-row:1}.actus li:not(:has(>img))>div{grid-column:1/-1}
+.actus li>img{grid-column:2;grid-row:1;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:var(--trait)}.actus li>div:not(.vignette){grid-column:1;grid-row:1}.actus li:not(:has(>img,>.vignette))>div{grid-column:1/-1}
 .actus li:first-child{grid-column:1;grid-row:1/4;display:block;padding:0;border:0}.actus li:first-child>img{aspect-ratio:3/2;border-radius:14px;margin-bottom:22px}
 .actus li:nth-child(2){border-top:0;padding-top:0}.actus li:only-child{grid-column:1/-1}
+.actus .sigle{display:grid;place-items:center;grid-column:2;grid-row:1;justify-self:end;width:30px;height:30px;margin:6px;border-radius:7px;background:#12305c;pointer-events:none}.actus .sigle svg{width:18px;height:18px}
+.actus li:first-child>.sigle{position:absolute;left:14px;top:14px;width:44px;height:44px;margin:0;border-radius:10px}.actus li:first-child .sigle svg{width:26px;height:26px}.actus li.video:first-child>.sigle{border-radius:50%;width:56px;height:56px}
+.actus .vignette{grid-column:2;grid-row:1;display:grid;place-items:center;aspect-ratio:1;border-radius:6px;background:linear-gradient(150deg,#1d5aa8,#12305c 70%)}.actus .vignette .sigle{position:static;grid-area:auto;justify-self:center;margin:0;width:56px;height:56px;background:none}.actus .vignette .sigle svg{width:44px;height:44px}.actus li:first-child .vignette{aspect-ratio:3/2;border-radius:14px;margin-bottom:22px}.actus li:first-child .vignette .sigle{width:110px;height:110px}.actus li:first-child .vignette .sigle svg{width:84px;height:84px}
 .actus .quand{display:block;color:var(--doux);font-size:.95rem}
 .actus h3{font-size:1.25rem;line-height:1.25;letter-spacing:-.02em;margin:4px 0 6px}.actus li:first-child h3{font-size:clamp(1.55rem,2.6vw,2.2rem);line-height:1.15;letter-spacing:-.035em;margin:6px 0 10px}
 .actus a{color:inherit;text-decoration:none}.actus a::after{content:'';position:absolute;inset:0}.actus a:focus-visible{outline:0}.actus li:has(a:focus-visible){outline:3px solid var(--marine);outline-offset:6px;border-radius:6px}

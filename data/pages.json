@@ -17,6 +17,10 @@
    "projets": true
   },
   {
+   "nom": "Galerie",
+   "lien": "galerie.html"
+  },
+  {
    "nom": "Contact",
    "lien": "contact.html"
   },

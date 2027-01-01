@@ -31,7 +31,7 @@ const phrase=(cle,n)=>{reglages.then(r=>{const t=r.textes?.[cle];if(t)n.textCont
 function annonce(e,fiche){
   const a=el('article','prochain'),g=el('div'),d=el('div'),dl=el('dl');a.dataset.fiche=fiche;a.id=e.id;
   if(e.exemple)g.append(el('span','exemple','Exemple à remplacer'));
-  g.append(el('h3','',e.titre),...e.texte.map(t=>el('p','',t)));
+  g.append(el('h3','',e.titre),...e.texte.map(t=>el('p','',t)));if(e.post)g.append(versPost(e));
   for(const [k,v] of [['Type',typeDe(e)[0]],['Date',e.fin&&e.fin!==e.debut?`Du ${long(e.debut)} au ${long(e.fin)}`:long(e.debut)],['Heure',e.heure],['Lieu',e.lieu]])dl.append(el('dt','',k),el('dd','',v||'À préciser'));
   if(motPlaces(e)){const p=el('dd'),maj=()=>p.textContent=motPlaces(e);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
   // inscription : « formulaire » ouvre la carte d'embarquement, une adresse https ouvre HelloAsso ou autre, vide = entrée libre
@@ -55,9 +55,11 @@ function ligneCarnet(e,dossier,genre,fiche,vedette){
   // le détail n'est construit qu'à l'ouverture : les photos ne se chargent pas avant
   v.addEventListener('toggle',()=>{if(!v.open||$('.detail',v))return;
     const d=el('div','detail');for(const x of e.texte.slice(1))d.append(x.startsWith('# ')?el('h5','',x.slice(2)):el('p','',x));
-    if(e.photos?.length)d.append(vignettes(e,dossier));v.append(d);});
+    if(e.photos?.length)d.append(vignettes(e,dossier));if(e.post)d.append(versPost(e));v.append(d);});
   return v;
 }
+// lien vers la publication Instagram ou LinkedIn : elle s'ouvre dans le lecteur (mobile.js)
+function versPost(e){const p=Site.post(e.post),a=el('a','vers-post');a.href=e.post;a.target='_blank';a.rel='noopener';if(p)a.innerHTML=Site.sigle(p.reseau,'currentColor');a.append(p?(p.video?'Voir la vidéo ':'Lire la publication ')+p.reseau:'Voir la publication');return a;}
 function vignettes(e,dossier){
   const p=el('div','photos');
   e.photos.forEach((f,i)=>{const b=el('button'),m=el('img');b.type='button';m.src=photoDe(dossier,f.image,'-p');m.alt=f.affiche?`Affiche, ${e.titre}`:`${e.titre}, photo ${i+1}`;b.append(m);b.onclick=()=>agrandir(e,i,dossier);p.append(b);});
@@ -103,8 +105,9 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
 
 <dialog id="photo" aria-label="Photo agrandie"><img alt=""><p></p><div><button type="button" data-pas="-1">Précédente</button><button type="button" data-pas="0">Fermer</button><button type="button" data-pas="1">Suivante</button></div></dialog>`);
 const vue=$('#photo');let suite=null,rang=0;
-function montre(){const f=suite.photos[rang],i=$('img',vue);i.src=photoDe(suite.dossier,f.image);i.alt=suite.titre;$('p',vue).textContent=suite.titre+(suite.photos.length>1?`, ${rang+1} sur ${suite.photos.length}`:'');
-  if(suite.photos.length>1)new Image().src=photoDe(suite.dossier,suite.photos[(rang+1)%suite.photos.length].image);}   // la suivante est déjà prête
+const grandeDe=f=>suite.brut?f.image:photoDe(suite.dossier,f.image);   // « brut » : adresse complète, donnée par la galerie
+function montre(){const f=suite.photos[rang],i=$('img',vue);i.src=grandeDe(f);i.alt=suite.titre;$('p',vue).textContent=suite.titre+(suite.photos.length>1?`, ${rang+1} sur ${suite.photos.length}`:'');
+  if(suite.photos.length>1)new Image().src=grandeDe(suite.photos[(rang+1)%suite.photos.length]);}   // la suivante est déjà prête
 function agrandir(e,i,dossier){suite={...e,dossier};rang=i;montre();vue.showModal();for(const b of vue.querySelectorAll('[data-pas="1"],[data-pas="-1"]'))b.hidden=e.photos.length<2;}
 const pas=n=>{rang=(rang+n+suite.photos.length)%suite.photos.length;montre();};
 vue.addEventListener('click',e=>{const p=e.target.dataset?.pas;if(p==='0'||e.target===vue)vue.close();else if(p)pas(+p);});
