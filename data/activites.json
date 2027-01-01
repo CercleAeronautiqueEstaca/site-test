@@ -325,6 +325,44 @@
    ]
   },
   {
+   "type": "stage",
+   "texte": [
+    "Cette année, le pôle Sport a organisé un stage d'initiation au parachutisme.",
+    "Au programme : 6 heures de cours théoriques suivies de 5 sessions de test en soufflerie. Enfin, chaque participant a pu effectuer 5 sauts en ouverture automatique !"
+   ],
+   "inscription": "formulaire",
+   "attente": true,
+   "titre": "Stage parachutisme à Dieppe",
+   "debut": "2026-06-08",
+   "fin": "2026-06-12",
+   "lieu": "Dieppe",
+   "photos": [
+    {
+     "image": "img/ajouts/1-mydjjohrek3",
+     "affiche": true
+    },
+    {
+     "image": "img/ajouts/2-mydjjoq59sa"
+    },
+    {
+     "image": "img/ajouts/3-mydjjoyv4jw"
+    },
+    {
+     "image": "img/ajouts/4-mydjjp73deo"
+    },
+    {
+     "image": "img/ajouts/5-mydjjpe5kmw"
+    },
+    {
+     "image": "img/ajouts/6-mydjjpm70tt"
+    },
+    {
+     "image": "img/ajouts/7-mydjjpujvks"
+    }
+   ],
+   "id": "stage-parachutisme-a-dieppe-jyzp"
+  },
+  {
    "id": "soiree-2026",
    "type": "soiree",
    "titre": "Soirée du CAE 2026",
