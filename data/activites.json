@@ -6,7 +6,7 @@
    "texte": [
     "Le CAE vous propose une journée de visite exceptionnelle ! Au programme :",
     "Visite du Bureau Enquête Accident pour la sécurité aéronautique d'état (BEAé) sur la BA 107 de Vélizy, suivi de la découverte du site de la DGA pour les essais propulseurs/moteurs à Saclay.",
-    "Le nombre de places est limité à 14 : premier arrivé, premier servi ;)"
+    "Le nombre de places est limité à 14, premier arrivé, premier servi ;)"
    ],
    "inscription": "formulaire",
    "attente": true,
@@ -14,11 +14,94 @@
    "debut": "2027-03-11",
    "heure": "13:00",
    "lieu": "BEAé, BA 107 de Vélizy-Villacoublay, puis DGA Essais Propulseurs, Saclay",
-   "ouverture": "2027-01-12",
+   "ouverture": "2027-01-28T15:00",
    "places": 14,
    "adherents": true,
    "panneau": "Visite BEAé et DGA EP",
-   "id": "visite-beae-et-dga-essais-prop-2rcv"
+   "id": "visite-beae-et-dga-essais-prop-2rcv",
+   "questions": [
+    {
+     "id": "64ised",
+     "q": "Quelle est ta date de naissance ?",
+     "t": "date"
+    },
+    {
+     "id": "uk1x74",
+     "q": "Quel est ton lieu de Naissance ?",
+     "t": "long"
+    },
+    {
+     "id": "wbqvlx",
+     "q": "Souhaites-tu participer au covoiturage ?",
+     "t": "choix",
+     "choix": [
+      "Oui, je veux m'inscrire au covoiturage !",
+      "Non, je viendrai par mes propres moyens."
+     ]
+    },
+    {
+     "id": "55s3yo",
+     "q": "As-tu une voiture pour le covoiturage ?",
+     "t": "ouinon",
+     "si": {
+      "q": "wbqvlx",
+      "r": [
+       "Oui, je veux m'inscrire au covoiturage !"
+      ]
+     }
+    },
+    {
+     "id": "kiupdb",
+     "q": "Quelle est la plaque d'immatriculation ?",
+     "t": "court",
+     "si": {
+      "q": "55s3yo",
+      "r": [
+       "Oui"
+      ]
+     }
+    },
+    {
+     "id": "4sekz1",
+     "q": "Combien de places disponibles dans ta voiture ?",
+     "t": "court",
+     "si": {
+      "q": "55s3yo",
+      "r": [
+       "Oui"
+      ]
+     }
+    },
+    {
+     "id": "agocq4",
+     "q": "Viendras-tu en voiture/moto ?",
+     "t": "ouinon",
+     "si": {
+      "q": "wbqvlx",
+      "r": [
+       "Non, je viendrai par mes propres moyens."
+      ]
+     }
+    },
+    {
+     "id": "te1ojz",
+     "q": "Quelle est la plaque d'immatriculation de ton véhicule ?",
+     "t": "court",
+     "si": {
+      "q": "agocq4",
+      "r": [
+       "Oui"
+      ]
+     }
+    },
+    {
+     "id": "ggnypf",
+     "q": "Dépose ici une copie de ton passeport ou de ta carte d'identité en recto-verso.",
+     "t": "fichier"
+    }
+   ],
+   "couverture": "img/ajouts/images-3-mydj535dhkg",
+   "message": "Merci de t'être inscrit, on reviendra vers toi rapidement ;)"
   },
   {
    "type": "visite",
