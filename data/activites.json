@@ -178,6 +178,26 @@
    "message": "Merci pour ton inscription, on va revenir vers toi rapidement ;)"
   },
   {
+   "type": "soiree",
+   "texte": [
+    "Enfin ... La traditionnelle raclette de rentrée du CAE. Un beau moment de convivialité entre tous les membres !"
+   ],
+   "inscription": "formulaire",
+   "attente": true,
+   "titre": "Soirée raclette",
+   "panneau": "Soirée Raclette",
+   "debut": "2026-12-03",
+   "heure": "19:00",
+   "lieu": "Pépinière",
+   "couverture": "img/ajouts/acfe0325-8446-4076-9b18--mydjamswv2m",
+   "photos": [
+    {
+     "image": "img/ajouts/acfe0325-8446-4076-9b18--mydjahcpj1p"
+    }
+   ],
+   "id": "soiree-raclette-anr6"
+  },
+  {
    "id": "raaf",
    "type": "conference",
    "titre": "Colin Gray, Royal Australian Air Force",
