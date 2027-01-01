@@ -21,6 +21,8 @@ html{scroll-behavior:smooth}
 .titre h1{font-weight:600;font-size:min(4.9vw,9vh);line-height:1.06;letter-spacing:-.045em}
 .titre p{margin:18px auto 26px;max-width:58ch;text-wrap:balance;font-size:1.08rem;line-height:1.55;font-weight:500;color:var(--doux)}
 body.accueil .titre .bouton{background:#fff;color:var(--marine)}body.accueil .bouton{background:var(--marine);color:#fff}@media(hover:hover){body.accueil .bouton:hover{background:var(--vif);color:var(--marine)}}.titre .bouton{pointer-events:auto}
+/* écran presque carré (tablette) : le plan passe derrière la phrase, on l'efface presque */
+@media(max-width:1000px) and (min-aspect-ratio:6/10){.plans div{opacity:.16}}
 /* Histoire */
 body.accueil main{max-width:none;overflow-x:clip;padding:clamp(70px,10vw,130px) calc(max(0px,(100% - 1240px)/2) + clamp(16px,4vw,56px)) clamp(80px,10vw,140px)}
 body.accueil main section+section{margin-top:clamp(90px,12vw,170px);scroll-margin-top:30px}
