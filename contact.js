@@ -16,8 +16,7 @@
    const s=sujets.find(x=>x.id===veut.get('sujet'));if(!s)invite();else{lettre.sujet.value=s.id;choisir(s);if(veut.has('sujet')&&!petitEcran)$('.lettre',lettre).scrollIntoView({block:'nearest'});}
  }).catch(e=>{console.error(e);zone.replaceChildren(el('p','',`La liste ne s’est pas chargée. Écrivez à ${CAE}.`));});
  // événements proposés : ceux à venir, puis les cinq derniers passés
- Promise.all([lis('evenements'),lis('sport')]).then(([e,s])=>{const nom=x=>x.titre+(x.debut?', '+long(x.debut):''),tous=[...visibles(e.aVenir),...visibles(s.aVenir)].map(([x])=>x).filter(x=>!x.exemple),finis=[...visibles(e.passes),...visibles(s.passes)].map(([x])=>x);
-   const avant=tous.filter(x=>!estPasse(x)).sort((a,b)=>(a.debut||'9').localeCompare(b.debut||'9')),apres=[...tous.filter(estPasse),...finis].sort((a,b)=>b.debut.localeCompare(a.debut)).slice(0,5),groupe=(t,l)=>{const g=el('optgroup');g.label=t;g.append(...l.map(x=>{const o=new Option(nom(x),nom(x));o.dataset.id=x.id;return o;}));return g;};
+ lisActivites().then(L=>{const nom=x=>x.titre+(x.debut?', '+long(x.debut):''),avant=aVenirDe(L).map(([x])=>x),apres=passeesDe(L).map(([x])=>x).slice(0,5),groupe=(t,l)=>{const g=el('optgroup');g.label=t;g.append(...l.map(x=>{const o=new Option(nom(x),nom(x));o.dataset.id=x.id;return o;}));return g;};
    const c=lettre.evenement;c.replaceChildren(new Option('Choisir un événement',''),...(avant.length?[groupe('À venir',avant)]:[]),...(apres.length?[groupe('Récents',apres)]:[]),new Option('Un autre événement','Un autre événement'));
    const vise=veut.get('ev')&&[...c.options].find(o=>o.dataset.id===veut.get('ev'));if(vise)vise.selected=true;}).catch(e=>console.error(e));
  // téléphone : la liste est repliée, le navigateur ne peut pas y montrer l'oubli. On l'ouvre, avant de signaler les autres champs

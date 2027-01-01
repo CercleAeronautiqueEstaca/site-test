@@ -1,30 +1,22 @@
 // Accueil : récit, choix du projet, réservation du simulateur, actus.
 const charge=f=>fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw r.status;return r.json();});
 
-// ---------- Actus : data/actus.json, complétées toutes seules par les événements et les activités ----------
-// ordre : ce qui est épinglé, puis les deux prochaines dates, puis le plus récent ; quatre en tout
-Promise.all([charge('actus'),charge('evenements'),charge('sport'),charge('journal').catch(()=>({})),charge('projets'),typesPrets]).then(([{actus},ev,sp,jo,{projets}])=>{
-  const auj=iso(new Date()),L=[],met=(liste,fiche,dossier,page,genre)=>{for(const [e,n] of visibles(liste))if(!e.exemple&&(e.debut||page==='')){const futur=!!page&&!estPasse(e);L.push({e,fiche:fiche+'.'+n,dossier,lien:page?page+'#'+e.id:e.lien||'',genre:genre||(page?typeDe(e)[0]:''),futur,rang:e.une?0:futur?1:2});}};
-  met(actus,'actus.actus','img/ajouts/','');
-  met(ev.aVenir,'evenements.aVenir','img/ev/','evenements.html');met(ev.passes,'evenements.passes','img/ev/','evenements.html');
-  met(sp.aVenir,'sport.aVenir','img/sp/','sport.html');met(sp.passes,'sport.passes','img/sp/','sport.html');
-  // avancées des projets : une vidéo ou une publication se lit tout de suite, sinon on ouvre la page du projet
-  for(const [e,n] of visibles(jo.nouvelles)){const p=projets.find(x=>x.id===e.projet&&!x.masque);if(p&&e.debut)L.push({e,fiche:'journal.nouvelles.'+n,dossier:'img/ajouts/',lien:Site.post(e.post)?e.post:p.page?p.page+'#avancees':'',genre:p.nom,brut:1,futur:false,rang:2});}
-  const d=x=>x.e.debut||'';L.sort((a,b)=>a.rang-b.rang||(a.rang===1?d(a).localeCompare(d(b)):d(b).localeCompare(d(a))));
-  let prochains=0;const choix=L.filter(x=>x.rang!==1||++prochains<=2).slice(0,4);
-  $('#actus').hidden=!choix.length;
-  $('.actus').replaceChildren(...choix.map((x,i)=>{const {e}=x,l=el('li'),t=el('div'),h=el('h3'),quand=d(x)&&(d(x).length<8?jour(d(x)+'-01').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):jour(d(x)).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}));
-    l.dataset.fiche=x.fiche;t.append(el('span','quand',[x.futur&&'À venir',quand,x.brut?x.genre:x.genre.toLowerCase()].filter(Boolean).join(', ')));
-    // un lien : toute la case y mène
-    if(x.lien){const a=el('a','',e.titre);a.href=x.lien;if(/^https?:/.test(x.lien)){a.target='_blank';a.rel='noopener';}h.append(a);}else h.textContent=e.titre;
-    const post=Site.post(x.lien),video=post&&(e.video||post.video);if(post)l.classList.add('post');if(video)l.classList.add('video');
-    t.append(h);const p=(e.texte||[]).filter(y=>!y.startsWith('# '));if(p.length)t.append(...(x.lien?p.slice(0,1):p).map(y=>el('p',x.lien?'court':'',y)));
-    if(x.lien)t.append(el('span','plus',x.futur?(e.inscription?'Voir et s’inscrire':'Voir l’événement'):video?'Voir la vidéo':post?'Lire la publication':/instagram\.|linkedin\.|facebook\./.test(x.lien)?'Voir la page':/^https?:/.test(x.lien)?'En savoir plus':'Lire la suite'));
-    if(e.couverture){const im=el('img'),grande=photoDe(x.dossier,e.couverture);im.alt='';im.loading='lazy';if(i)im.onerror=()=>{im.onerror=null;im.src=grande;};im.src=i?photoDe(x.dossier,e.couverture,'-p'):grande;l.append(im);}
-    // une publication se reconnaît au sigle du réseau ; sans photo, le sigle prend sa place
-    if(post){const s=el('span','sigle');s.innerHTML=video?'<svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff"><path d="M8 5v14l11-7z"/></svg>':Site.sigle(post.reseau);if(!e.couverture){const v=el('div','vignette');v.append(s);l.append(v);}else l.append(s);}
-    l.append(t);return l;}));
-}).catch(e=>{console.error(e);$('#actus').hidden=true;});
+// ---------- Prochaines dates : toutes les activités à venir, et la prochaine séance de simulateur ----------
+Promise.all([lisActivites(),charge('sport').catch(()=>({})),typesPrets]).then(([L,{activites=[]}])=>{
+  const simu=visibles(activites).find(([a])=>a.jourSemaine&&a.inscription==='formulaire'),jours=simu?joursOuverts(simu[0]):[],R=aVenirDe(L).map(([e,n])=>({e,fiche:'activites.activites.'+n,lien:pageDe(e)+'#'+e.id,genre:typeDe(e)[0]}));
+  if(jours.length)R.push({e:{titre:simu[0].titre,debut:jours[0],lieu:simu[0].lieu},fiche:'sport.activites.'+simu[1],lien:'sport.html#'+simu[0].id,genre:'Chaque semaine',mot:'Réserver un créneau'});
+  R.sort((a,b)=>(a.e.debut||'9').localeCompare(b.e.debut||'9'));$('#dates').hidden=!R.length;
+  $('.dates-liste').replaceChildren(...R.slice(0,6).map(({e,fiche,lien,genre,mot})=>{const l=el('li'),q=el('div','le-jour'),t=el('div'),h=el('h3'),a=el('a','',e.titre),s=el('span','ou'),j=e.debut&&jour(e.debut);l.dataset.fiche=fiche;a.href=lien;h.append(a);
+    q.append(el('b','',j?j.getDate():'?'),el('span','',j?j.toLocaleDateString('fr-FR',{month:'long'}):'date à venir'));
+    t.append(el('span','quand',genre),h,el('p','',[j&&j.toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,m=>m.toUpperCase()),motHeure(e.heure),e.lieu].filter(Boolean).join(', ')));
+    const maj=()=>{s.textContent=mot||phraseStatut(e);l.className=mot?'ouvert':statutDe(e);};maj();addEventListener('cae:places',maj);l.append(q,t,s);return l;}));
+}).catch(e=>{console.error(e);$('#dates').hidden=true;});
+
+// ---------- Actus : les quatre plus récentes ; les autres sont sur actus.html ----------
+lisNouvelles().then(L=>{$('#actus').hidden=!L.length;$('.actus').replaceChildren(...L.slice(0,4).map((x,i)=>carteActu(x,!i)));}).catch(e=>{console.error(e);$('#actus').hidden=true;});
+
+// ---------- Adhésion : l'année et le lien HelloAsso viennent de data/reglages.json (mode admin, Équipe) ----------
+reglages.then(({adhesion:a})=>{if(!a)return;for(const n of document.querySelectorAll('[data-adhesion=annee]'))n.textContent=a.annee;for(const n of document.querySelectorAll('[data-adhesion=lien]'))n.href=a.lien;}).catch(()=>{});
 
 // ---------- Simulateur : mêmes jours et mêmes textes que la page Sport ----------
 charge('sport').then(({activites})=>{

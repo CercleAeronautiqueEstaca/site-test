@@ -1,6 +1,6 @@
 // Constructeur de questions d'une fiche. Une question peut en ouvrir d'autres selon la réponse : elles se rangent dessous.
 // Enregistré à plat, dans l'ordre : {id,q,t,facultatif,choix,si:{q,r}}. « si » : posée seulement si la question q a reçu une des réponses r.
-// Lu par commun.js (formulaire), archives/inscriptions.py et inscriptions-google.gs (vérification).
+// Lu par commun.js (formulaire), inscriptions-google.gs (vérification).
 const GENRES=[['court','Réponse courte'],['long','Réponse longue'],['ouinon','Oui ou non'],['choix','Choix : une seule réponse'],['cases','Choix : plusieurs réponses'],['nombre','Nombre'],['date','Date'],['fichier','Document à joindre']],nomGenre=Object.fromEntries(GENRES);
 const neuf=()=>Math.random().toString(36).slice(2,8),choisir=t=>['ouinon','choix','cases'].includes(t),reponses=n=>n.t==='ouinon'?['Oui','Non']:n.choix||[];
 const MODELES=[['Voiture et plaque',[{q:'Venez-vous en voiture ?',t:'ouinon',enfants:[{q:'Plaque d’immatriculation',t:'court',r:['Oui']}]}]],['Pièce d’identité',[{q:'Pièce d’identité ou passeport',t:'fichier'}]],['Téléphone',[{q:'Numéro de téléphone',t:'court'}]],['Allergies',[{q:'Avez-vous une allergie ou un régime alimentaire ?',t:'ouinon',enfants:[{q:'Lesquels ?',t:'court',r:['Oui']}]}]],['Mineurs',[{q:'Êtes-vous mineur le jour de l’activité ?',t:'ouinon',enfants:[{q:'Autorisation parentale signée',t:'fichier',r:['Oui']}]}]]];

@@ -1,5 +1,6 @@
-// Brouillon (dans ce navigateur) et publication. « envoie » parle au serveur local sur la maquette ;
-// en ligne (« publication » dans data/reglages.json), au script Google, qui seul détient la clé GitHub.
+// Brouillon (dans ce navigateur) et publication. « envoie » parle au script Google, qui seul détient la clé GitHub et connaît l'équipe.
+import {fusionne,uneFiche,cle as cleFiche} from './fusion.js';
+export {cleFiche};
 export const BASE=new URL('..',import.meta.url);
 const NOM='cae-brouillon',url=c=>new URL(c,BASE).href,boite=()=>caches.open(NOM);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -7,82 +8,111 @@ const sha=async b=>hex(await crypto.subtle.digest('SHA-256',b)),octets=t=>new Te
 const b64=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s);},de64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const MIME={webp:'image/webp',svg:'image/svg+xml',pdf:'application/pdf'};
 const pile=(n,v)=>{if(v===undefined)return JSON.parse(localStorage.getItem(n)||'[]');localStorage.setItem(n,JSON.stringify(v));};
-export const journal=()=>pile('cae-journal');
+// une ligne par changement : {t: texte, f: fichier, k: fiche}
+export const journal=()=>pile('cae-journal').map(x=>x.t??x);
 
-// ---------- Mot de passe : il déchiffre la clé de publication, qui n'est écrite nulle part en clair ----------
+// ---------- Entrer : un code reçu par e-mail, ou le mot de passe de secours ----------
+// le mot de passe déchiffre la clé d'un responsable, qui n'est écrite nulle part en clair ; le code donne une session propre à la personne, valable 30 jours
+const SESSION='cae-session',cle=()=>sessionStorage.getItem('cae-cle')||'';
 async function serrure(mdp,sel,tours){const k=await crypto.subtle.importKey('raw',octets(mdp.normalize('NFC')),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:sel,iterations:tours},k,256);
   // preuve : montre au script Google qu'on a le bon mot de passe, sans le lui donner
   return Object.assign(await crypto.subtle.importKey('raw',b,'AES-GCM',false,['encrypt','decrypt']),{preuve:await sha(octets('cae-preuve:'+hex(b)))});}
-export const enLigne=async()=>(await reglages()).publication==='google';
-export const acces=async()=>{if(await enLigne())return{enLigne:true};const r=await fetch(url('admin/acces.json'),{cache:'no-store'});return r.ok?r.json():null;};
-const dechiffre=async(mdp,a)=>{try{const s=await serrure(mdp,de64(a.sel),a.tours),c=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:de64(a.iv)},s,de64(a.chiffre)));sessionStorage.setItem('cae-preuve',await sha(octets(s.preuve)));return c;}catch{return null;}};
-// en ligne, la clé chiffrée n'est donnée qu'à qui prouve déjà avoir le mot de passe : personne ne peut l'emporter pour chercher le mot de passe chez soi
-async function ouvreEnLigne(mdp){const {sel,tours}=await envoie('sel'),s=await serrure(mdp,de64(sel),tours);let a;
+// la clé chiffrée n'est donnée qu'à qui prouve déjà avoir le mot de passe : personne ne peut l'emporter pour chercher le mot de passe chez soi
+async function dechiffre(mdp){const {sel,tours}=await envoie('sel'),s=await serrure(mdp,de64(sel),tours);let a;
   try{a=await envoie('entrer',{preuve:s.preuve});}catch(e){if(e.code===401)return null;throw e;}
   return{preuve:s.preuve,cle:new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:de64(a.iv)},s,de64(a.chiffre)))};}
 const chiffre=async(mdp,cle)=>{const al=n=>crypto.getRandomValues(new Uint8Array(n)),sel=al(16),iv=al(12),tours=600000,s=await serrure(mdp,sel,tours);return{acces:{sel:b64(sel),iv:b64(iv),chiffre:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},s,octets(cle))),tours},preuve:await sha(octets(s.preuve))};};
-export async function ouvre(mdp,a){if(a.enLigne){const o=await ouvreEnLigne(mdp);if(!o)return false;sessionStorage.setItem('cae-cle',o.cle);return true;}
-  const c=await dechiffre(mdp,a);if(!c)return false;sessionStorage.setItem('cae-cle',c);return true;}
-// nouveau mot de passe, même clé : le script Google, qui reconnaît la clé, continue de marcher sans rien recoller
-export async function changeMdp(ancien,nouveau){const a=await acces(),o=a?.enLigne?await ouvreEnLigne(ancien):{cle:a&&await dechiffre(ancien,a)},cle=o?.cle;if(!cle)throw new Error('Le mot de passe actuel n’est pas le bon.');
-  const n=await chiffre(nouveau,cle);await envoie('motdepasse',a.enLigne?{acces:{...n.acces,preuve:n.preuve},preuve:o.preuve}:{acces:n.acces});sessionStorage.setItem('cae-cle',cle);if(!a.enLigne)sessionStorage.setItem('cae-preuve',n.preuve);}
-export async function installe(mdp){const cle=hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
-  const n=await chiffre(mdp,cle);await envoie('installer',{acces:n.acces,empreinte:await sha(octets(cle))});sessionStorage.setItem('cae-cle',cle);sessionStorage.setItem('cae-preuve',n.preuve);}
-export async function envoie(quoi,corps={}){let r;const g=await reglages();
-  if(g.publication==='google'){let d;try{d=await (await fetch(g.inscriptions,{method:'POST',body:JSON.stringify({...corps,action:'admin-'+quoi,cle:sessionStorage.getItem('cae-cle')||''})})).json();}catch{throw new Error('Google ne répond pas. Vos changements restent dans le brouillon.');}
-    if(d.erreur)throw Object.assign(new Error(d.erreur==='Demande inconnue.'?'Le script Google n’est pas à jour : il ne sait pas encore publier.':d.erreur),{code:d.code});return d;}
-  try{r=await fetch(url('_admin/'+quoi),{method:'POST',headers:{'Content-Type':'application/json','X-Cle':sessionStorage.getItem('cae-cle')||''},body:JSON.stringify(corps)});}catch{throw new Error('Le serveur ne répond pas. Vos changements restent dans le brouillon.');}
-  const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.erreur||'La publication a échoué. Vos changements restent dans le brouillon.'),{code:r.status});return d;}
+const entre=async c=>{sessionStorage.setItem('cae-cle',c);await identite();};
+// qui est connecté : {nom, role, projet, secours}. Un script Google pas encore à jour ne connaît que le mot de passe
+export const moi=()=>JSON.parse(sessionStorage.getItem('cae-moi')||'{"nom":"Responsable","role":"responsable","secours":true}');
+async function identite(){let m;try{m=await envoie('moi');}catch(e){if(!/pas à jour/.test(e.message))throw e;m={nom:'Responsable',role:'responsable',secours:true,version:0};}sessionStorage.setItem('cae-moi',JSON.stringify(m));}
+export async function ouvre(mdp){const o=await dechiffre(mdp);if(!o)return false;await entre(o.cle);return true;}
+export const demandeCode=mail=>envoie('code',{mail});
+export async function entreCode(mail,code,reste){const r=await envoie('ouvrir',{mail,code});if(reste)localStorage.setItem(SESSION,r.cle);await entre(r.cle);}
+// appareil déjà connu : on entre sans code
+export async function reprend(){const c=localStorage.getItem(SESSION);if(!c)return false;try{await entre(c);return true;}catch(e){sessionStorage.removeItem('cae-cle');if(e.code!==401)throw e;localStorage.removeItem(SESSION);return false;}}
+// nouveau mot de passe, même clé : le script Google continue de la reconnaître sans rien recoller
+export async function changeMdp(ancien,nouveau){const o=await dechiffre(ancien);if(!o)throw new Error('Le mot de passe actuel n’est pas le bon.');
+  const n=await chiffre(nouveau,o.cle);await envoie('motdepasse',{acces:{...n.acces,preuve:n.preuve},preuve:o.preuve});}
+export async function envoie(quoi,corps={}){const g=await reglages();let d;
+  try{d=await (await fetch(g.inscriptions,{method:'POST',body:JSON.stringify({...corps,action:'admin-'+quoi,cle:cle()})})).json();}catch{throw new Error('Google ne répond pas. Vos changements restent dans le brouillon.');}
+  if(d.erreur)throw Object.assign(new Error(d.erreur==='Demande inconnue.'?'Le script Google n’est pas à jour : recopiez-le (Équipe, Connexion Google).':d.erreur),{code:d.code});return d;}
 
-// ---------- Inscriptions : les vraies sont chez Google (« google » dans data/reglages.json), celles de la maquette sur cet ordinateur ----------
+// ---------- Inscriptions : la liste est chez Google ----------
 const reglages=async()=>(await fetch(url('data/reglages.json'),{cache:'no-cache'})).json();
-export const source={essais:false};                      // vrai : montrer les essais de la maquette alors que Google est branché
-export const adresseGoogle=async()=>{const r=await reglages();return r.google||(r.publication==='google'?r.inscriptions:'');};
-export async function inscrits(action,corps={},vers){const r=await reglages(),ou=vers||(!source.essais&&r.google)||r.inscriptions;let d;
-  if(!ou)throw new Error('Les inscriptions arrivent par e-mail, à cercleaero@estaca.eu. Le formulaire n’est pas encore branché.');
-  try{d=await (await fetch(new URL(ou,BASE),{method:'POST',body:JSON.stringify({...corps,action,cle:sessionStorage.getItem('cae-cle')})})).json();}catch{throw new Error('Le service d’inscription ne répond pas. Réessayez.');}
+export const adresseGoogle=async()=>(await reglages()).inscriptions;
+export async function inscrits(action,corps={}){const ou=await adresseGoogle();let d;if(!ou)throw new Error('Le service d’inscription n’est pas branché.');
+  try{d=await (await fetch(new URL(ou,BASE),{method:'POST',body:JSON.stringify({...corps,action,cle:cle()})})).json();}catch{throw new Error('Le service d’inscription ne répond pas. Réessayez.');}
   if(d.erreur)throw new Error(d.erreur);return d;}
+// un autre script Google répond-il, et vient-il bien d'ici ? (changement de compte)
+export async function verifieAdresse(u){let d;try{d=await (await fetch(u,{method:'POST',body:JSON.stringify({action:'admin-sel'})})).json();}catch{throw new Error('Google ne répond pas à cette adresse. Dans le déploiement, « Qui a accès » doit être sur « Tout le monde ».');}if(!d.sel)throw new Error('Ce script ne vient pas d’ici. Recopiez-le avec « Copier le script », puis déployez une nouvelle version.');}
 // vrai si le script collé chez Google est plus ancien que le site
-const SCRIPT=2;
-export const scriptAncien=async()=>{const u=await adresseGoogle();if(!u)return false;const e=await inscrits('etat',{},u).catch(()=>null);return!!e&&!(e.version>=SCRIPT);};
-// le script à coller chez Google reconnaît la clé de l'équipe à son empreinte ; la clé elle-même ne sort pas d'ici
-export async function scriptGoogle(){const t=await (await fetch(url('admin/inscriptions-google.gs'),{cache:'no-cache'})).text(),e=await sha(octets(sessionStorage.getItem('cae-cle')||''));
-  if(!t.includes("const EMPREINTE='';")||!t.includes('const COFFRE=null;'))throw new Error('Le script ne s’ouvre pas. Réessayez.');
-  const p=sessionStorage.getItem('cae-preuve');if(!p)throw new Error('Cliquez sur « Quitter », entrez de nouveau le mot de passe, puis copiez le script.');
-  const {sel,iv,chiffre,tours}=await acces();return t.replace("const EMPREINTE='';",`const EMPREINTE='${e}';`).replace('const COFFRE=null;',`const COFFRE=${JSON.stringify({sel,iv,chiffre,tours,preuve:p})};`);}
+export const SCRIPT=3;
+export const scriptAncien=async()=>!((await inscrits('etat').catch(()=>({version:SCRIPT}))).version>=SCRIPT);
+// le script à coller chez Google, avec ce qui lui permet de reconnaître l'équipe. Donné aux responsables seulement
+export async function scriptGoogle(cible){const [t,e]=await Promise.all([fetch(url('admin/inscriptions-google.gs'),{cache:'no-cache'}).then(r=>r.text()),envoie('etiquettes')]);
+  if(!t.includes("const EMPREINTE='';")||!t.includes('const COFFRE=null;')||!t.includes("const CIBLE='test'"))throw new Error('Le script ne s’ouvre pas. Réessayez.');
+  return t.replace("const EMPREINTE='';",`const EMPREINTE='${e.empreinte}';`).replace('const COFFRE=null;',`const COFFRE=${JSON.stringify(e.coffre)};`).replace("const CIBLE='test'",`const CIBLE='${cible||e.cible}'`);}
 
 // ---------- Brouillon : textes dans localStorage, photos dans le cache du navigateur ----------
 const TEXTE=/\.(html|json)$/,lisB=c=>JSON.parse(localStorage.getItem('cae-b:'+c)||'null');
-// ok : déjà publié, gardé à l'écran le temps que GitHub mette le site à jour (une minute environ)
-const metB=(c,t,base,ok)=>{try{localStorage.setItem('cae-b:'+c,JSON.stringify({t,base,ok}));}catch{throw new Error('Le brouillon est plein. Publiez, puis continuez.');}};
+// t : texte du brouillon (null : page supprimée). b : texte en ligne au moment où on a commencé. ok : déjà publié, gardé à l'écran le temps que GitHub mette le site à jour (une minute environ)
+const metB=(c,t,b,ok)=>{try{localStorage.setItem('cae-b:'+c,JSON.stringify({t,b,ok}));}catch{throw new Error('Le brouillon est plein. Publiez, puis continuez.');}};
 const brouillons=()=>Object.keys(localStorage).filter(k=>k.startsWith('cae-b:')).map(k=>k.slice(6));
 export async function lire(c){const b=lisB(c);if(b?.t!=null)return b.t;if(b)throw new Error(`« ${c} » vient d’être supprimé.`);const r=await fetch(url(c),{cache:'no-cache'});if(!r.ok)throw new Error(`« ${c} » ne s’ouvre pas.`);return r.text();}
 let file=Promise.resolve();
 const alaSuite=f=>file=file.catch(()=>{}).then(f);
-// contenu null : le fichier sera supprimé à la publication. avec : même geste que l'écriture précédente (« Annuler » défait les deux)
-const empreinte=async c=>{const r=await fetch(url(c)+'?direct='+Date.now(),{cache:'no-store'});return r.ok?await sha(await r.arrayBuffer()):'';};   // version en ligne : évite d'écraser le travail d'un autre
-export const ecrire=(c,contenu,libelle,avec)=>alaSuite(async()=>{
+const enPlace=async c=>{const r=await fetch(url(c)+'?direct='+Date.now(),{cache:'no-store'});return r.ok?r.text():null;};   // version en ligne
+// contenu null : le fichier sera supprimé à la publication. avec : même geste que l'écriture précédente (« Annuler » défait les deux). fiche : celle qui change, pour pouvoir la publier seule
+export const ecrire=(c,contenu,libelle,avec,fiche)=>alaSuite(async()=>{
   if(!TEXTE.test(c)){await (await boite()).put(url(c),new Response(contenu,{headers:{'Content-Type':MIME[c.split('.').pop()]}}));return;}
-  const deja=lisB(c),base=deja?deja.base:await empreinte(c);
-  if(contenu===null&&!base)localStorage.removeItem('cae-b:'+c);else metB(c,contenu,base);
-  const a=pile('cae-annuler');a.push({c,avant:deja?deja.t:null,base,ok:deja?.ok,sup:!!deja&&deja.t===null,...(avec?{avec:1}:{libelle})});while(a.length>30||JSON.stringify(a).length>1.2e6||a[0]?.avec)a.shift();pile('cae-annuler',a);if(!avec)pile('cae-journal',[...journal(),libelle]);});
+  const deja=lisB(c),b=deja?(deja.ok?deja.t:deja.b):await enPlace(c);
+  if(contenu===null&&b===null)localStorage.removeItem('cae-b:'+c);else metB(c,contenu,b);
+  const a=pile('cae-annuler');a.push({c,avant:deja?deja.t:undefined,ok:deja?.ok,...(avec?{avec:1}:{libelle})});while(a.length>30||JSON.stringify(a).length>1.2e6||a[0]?.avec)a.shift();pile('cae-annuler',a);if(!avec)pile('cae-journal',[...pile('cae-journal'),{t:libelle,f:c,k:fiche}]);});
 export const annulable=()=>pile('cae-annuler').length;
 export const annule=()=>alaSuite(async()=>{const a=pile('cae-annuler');let d;
-  do{d=a.pop();if(!d)return;if(d.avant===null&&!(d.sup&&d.ok))localStorage.removeItem('cae-b:'+d.c);else metB(d.c,d.avant,d.base??lisB(d.c)?.base??'',d.ok);}while(d.avec);
-  pile('cae-annuler',a);pile('cae-journal',journal().slice(0,-1));return d.libelle;});
+  do{d=a.pop();if(!d)return;if(!('avant' in d))localStorage.removeItem('cae-b:'+d.c);else metB(d.c,d.avant,d.ok?d.avant:lisB(d.c)?.b??null,d.ok);}while(d.avec);
+  pile('cae-annuler',a);pile('cae-journal',pile('cae-journal').slice(0,-1));return d.libelle;});
 export const existe=async c=>{const b=lisB(c);return b?b.t!=null:(await fetch(url(c)+'?direct='+Date.now(),{method:'HEAD',cache:'no-store'})).ok;};
 export const attend=()=>file.catch(()=>{});
-export async function vide(){await attend();for(const c of brouillons())if(!lisB(c).ok)localStorage.removeItem('cae-b:'+c);if(!brouillons().length)await caches.delete(NOM);pile('cae-annuler',[]);pile('cae-journal',[]);}
+export async function vide(){await attend();for(const c of brouillons())if(!lisB(c).ok)localStorage.removeItem('cae-b:'+c);if(!brouillons().length)await caches.delete(NOM);pile('cae-annuler',[]);pile('cae-journal',[]);localStorage.removeItem('cae-avis');}
 // ce qui est publié et visible en ligne quitte le brouillon ; au bout d'un quart d'heure, on fait confiance au site
-export const menage=()=>alaSuite(async()=>{for(const c of brouillons()){const x=lisB(c);if(!x.ok||(Date.now()-x.ok<9e5&&await empreinte(c)!==x.base))continue;if(lisB(c)?.ok)localStorage.removeItem('cae-b:'+c);}
+export const menage=()=>alaSuite(async()=>{for(const c of brouillons()){const x=lisB(c);if(!x.ok||(Date.now()-x.ok<9e5&&await enPlace(c)!==x.t))continue;if(lisB(c)?.ok)localStorage.removeItem('cae-b:'+c);}
   if(!brouillons().length&&!journal().length)await caches.delete(NOM);});
-export async function publie(){await attend();const b=await boite(),f=brouillons().filter(c=>!lisB(c).ok).map(c=>{const x=lisB(c);return{chemin:c,base:x.base,contenu:x.t==null?null:b64(octets(x.t).buffer),t:x.t||''};}),tout=f.map(x=>x.t).join('\n');
-  if(!f.length)throw new Error('Rien à publier.');
+// Publie tout le brouillon, ou une seule fiche ({f: 'data/activites.json', k: identifiant}). On repart toujours de la version en ligne : le travail des autres est gardé.
+// garder : « mien » ou « leur », la réponse de la personne quand la même case a été changée des deux côtés
+export async function publie({seule,garder,reste=3}={}){await attend();const B=brouillons().filter(c=>!lisB(c).ok&&(!seule||c===seule.f));if(!B.length)throw new Error('Rien à publier.');
+  const {fichiers:la}=await envoie('lire',{chemins:B}),f=[],conflits=[];
+  for(const c of B){const x=lisB(c),h=la[c]??null;let t=x.t;
+    if(c.endsWith('.json')&&t!=null){const mien=JSON.parse(t),base=x.b?JSON.parse(x.b):{};const m=seule?[seule.k,...(seule.k0?[seule.k0]:[])].reduce((b,k)=>uneFiche(b,mien,k),base):mien;
+      if(h!==null&&(h!==x.b||seule)){const r=fusionne(base,JSON.parse(h),m,garder);conflits.push(...r.conflits);t=JSON.stringify(r.resultat,null,1)+'\n';}}
+    else if(h!==x.b&&h!==t){conflits.push('la page '+c);if(garder==='leur')t=h;}
+    f.push({c,t,h});}
+  if(conflits.length&&!garder)throw Object.assign(new Error('La même chose a été modifiée par quelqu’un d’autre.'),{conflits});
+  const tout=f.map(x=>x.t||'').join('\n'),fichiers=[];for(const x of f)if(x.t!==x.h)fichiers.push({chemin:x.c,base:x.h===null?'':await sha(octets(x.h)),contenu:x.t===null?null:b64(octets(x.t).buffer)});
   // les photos importées puis abandonnées ne partent pas
-  for(const q of await b.keys()){const c=q.url.slice(BASE.href.length);if(tout.includes(c.replace(/(-p)?\.\w+$/,'')))f.push({chemin:c,base:'',contenu:b64(await (await b.match(q)).arrayBuffer())});}
-  await envoie('publier',{message:[...new Set(journal())].join('\n'),fichiers:f.map(({t,...x})=>x)});
-  if(!await enLigne())return vide();
-  for(const x of f)if(TEXTE.test(x.chemin))metB(x.chemin,x.contenu===null?null:x.t,x.contenu===null?'':await sha(octets(x.t)),Date.now());pile('cae-annuler',[]);pile('cae-journal',[]);}
+  const b=await boite();for(const q of await b.keys()){const c=q.url.slice(BASE.href.length);if(tout.includes(c.replace(/(-p)?\.\w+$/,'')))fichiers.push({chemin:c,base:'',contenu:b64(await (await b.match(q)).arrayBuffer())});}
+  const J=pile('cae-journal'),a=x=>!seule||(x.f===seule.f&&x.k===seule.k);
+  if(fichiers.some(x=>TEXTE.test(x.chemin)))try{await envoie('publier',{message:[...new Set(J.filter(a).map(x=>x.t??x))].join('\n')||'Mise à jour',fichiers});}
+    catch(e){if(e.code===409&&reste)return publie({seule,garder,reste:reste-1});throw e;}        // quelqu'un vient de publier : on reprend sa version et on recommence
+  for(const {c,t} of f){const x=lisB(c);if(seule){const r=JSON.stringify(fusionne(JSON.parse(x.b||'{}'),JSON.parse(t),JSON.parse(x.t),'mien').resultat,null,1)+'\n';if(r!==t){metB(c,r,t);continue;}}metB(c,t,t,Date.now());}
+  pile('cae-annuler',[]);pile('cae-journal',J.filter(x=>!a(x)));
+  try{return await avise(seule);}catch(e){throw Object.assign(new Error('Publié, mais les inscrits ne sont pas encore prévenus. '+e.message+' Le menu permet de réessayer.'),{publie:1});}}
+
+// ---------- Messages aux inscrits : préparés avec la fiche, envoyés une fois le changement publié ----------
+const avis=()=>JSON.parse(localStorage.getItem('cae-avis')||'{}'),gardeAvis=a=>localStorage.setItem('cae-avis',JSON.stringify(a));
+export const avisPrets=()=>Object.values(avis());
+export const prepareAvis=(ev,x)=>{const a=avis();if(x)a[ev]={ev,...x};else delete a[ev];gardeAvis(a);};
+export async function avise(seule){const a=avis();let n=0;for(const x of Object.values(a)){if(seule&&x.ev!==seule.k)continue;const {titre,...d}=x;n+=(await inscrits('prevenir',d)).prevenus;delete a[x.ev];gardeAvis(a);}return n;}
+
+// ---------- Historique : annuler une publication, ou reprendre une ancienne version d'une fiche, dans le brouillon ----------
+// on n'annule que ce que cette publication a changé ; ce qui a été fait depuis, par qui que ce soit, reste
+export async function defait(v){const {fichiers}=await envoie('version',{id:v.id}),anciens=[];let n=0;for(const x of fichiers){let la;try{la=await lire(x.chemin);}catch{la=null;}
+    if(x.chemin.endsWith('.json')){if(la===null||x.avant===null||x.apres===null){anciens.push(x.chemin);continue;}const t=JSON.stringify(fusionne(JSON.parse(x.apres),JSON.parse(la),JSON.parse(x.avant),'mien').resultat,null,1)+'\n';if(t===la)continue;await ecrire(x.chemin,t,'Annulé : '+v.message.split('\n')[0],n);n++;}
+    else if(la!==x.avant){if(x.apres!==la){anciens.push(x.chemin);continue;}await ecrire(x.chemin,x.avant,'Annulé : '+v.message.split('\n')[0],n);n++;}}
+  return{n,anciens};}
+export async function versionsDe(f,k){const V=await envoie('versions',{chemin:f}),R=[];for(const v of V){if(!v.texte)continue;const d=JSON.parse(v.texte),x=d[Object.keys(d).find(z=>Array.isArray(d[z]))].find(y=>cleFiche(y)===k);R.push({...v,fiche:x||null});}
+  return R.filter((v,i)=>v.fiche&&JSON.stringify(v.fiche)!==JSON.stringify(R[i+1]?.fiche));}
 
 // ---------- Photos : réduites et converties avant d'entrer dans le brouillon (la position GPS des téléphones disparaît au passage) ----------
 const nomAjout=f=>'img/ajouts/'+(f.name.replace(/\.\w+$/,'').normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,24)||'photo')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -97,6 +127,6 @@ export async function importe(f,{max=2000,vignette=false}={}){const nom=nomAjout
     const b=await new Promise(o=>t.toBlob(o,'image/webp',.84));if(b?.type!=='image/webp')throw new Error('Ce navigateur ne sait pas convertir les photos. Utilisez Chrome, Edge ou Firefox.');await ecrire(c,b);return t;};
   const t=await fait(max,nom+'.webp');if(vignette)await fait(420,nom+'-p.webp');return{nom,chemin:nom+'.webp',l:t.width,h:t.height};}
 
-export const sors=async()=>{await attend();sessionStorage.removeItem('cae-cle');sessionStorage.removeItem('cae-preuve');};
+export const sors=async()=>{await attend();if(localStorage.getItem(SESSION))await envoie('sortir').catch(()=>{});localStorage.removeItem(SESSION);for(const k of ['cae-cle','cae-moi'])sessionStorage.removeItem(k);};
 // textes laissés « À compléter » dans les pages du brouillon : [page, nombre]
 export const aCompleter=()=>brouillons().filter(c=>c.endsWith('.html')&&lisB(c).t!=null&&!lisB(c).ok).map(c=>[c,(lisB(c).t?.match(/<p [^>]*class="vide"/g)||[]).length]).filter(x=>x[1]);

@@ -178,3 +178,11 @@
 /* pièces jointes */
 .pieces{list-style:none;padding:0;margin-top:20px;display:grid;gap:8px;max-width:60ch}.pieces a{display:flex;align-items:center;gap:14px;min-height:48px;padding:8px 14px;border:1.5px solid currentColor;border-radius:8px;color:inherit;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .pieces span{margin-left:auto;flex:none;font-weight:500;font-size:.9rem;color:var(--doux)}@media(hover:hover){.pieces a:hover{background:var(--encre);color:var(--vif)}.pieces a:hover span{color:inherit}}
+
+/* Brouillon à relire, report, annulation ; place à confirmer ; « me prévenir » */
+.bandeau{grid-column:1/-1;max-width:none!important;background:#fff3d1;color:#3d2c00!important;border-radius:8px;padding:12px 16px;font-weight:500}.bandeau b{font-weight:700}.annule>.bandeau{background:#ffe3d8;color:#7a2406!important}.annule h3{text-decoration:line-through;text-decoration-thickness:2px}
+.illustre>.bandeau{grid-column:1/-1}
+#carte .envoyee .champs,#carte .envoyee .mention{display:none}#carte .envoyee .retour{font-size:1.3rem;line-height:1.45;font-weight:600;letter-spacing:-.01em;outline:0;max-width:34ch}
+.alerte{margin-top:12px}.alerte .lien{font:600 1rem Poppins,sans-serif;color:inherit;background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
+.alerte form{display:grid;gap:12px;max-width:380px}.alerte label{font-weight:500}.alerte input{display:block;width:100%;margin-top:6px;font:500 1rem Poppins,sans-serif;color:#14202c;background:#fff;border:1.5px solid #8795a8;border-radius:8px;padding:12px 14px;min-height:48px}.alerte .bouton{justify-self:start;cursor:pointer}
+.illustre:has(>.bandeau){grid-template-rows:auto auto 1fr}.illustre>.bandeau{grid-row:1}.illustre:has(>.bandeau)>.affiche{grid-row:2/4}@media(max-width:800px){.illustre:has(>.bandeau){grid-template-rows:none}.illustre>.bandeau,.illustre:has(>.bandeau)>.affiche{grid-row:auto}}

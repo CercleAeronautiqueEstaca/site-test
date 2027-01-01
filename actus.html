@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>if(sessionStorage.getItem('cae-cle'))document.write('<script src="admin/apercu.js"><\/script>')</script>
+<meta charset="UTF-8"><meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff"><meta name="format-detection" content="telephone=no,date=no,address=no">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="img/icone.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icone.png">
+<title>Toutes les actus du CAE</title>
+<meta name="description" content="Les nouvelles du Cercle Aéronautique de l’ESTACA : ses activités, ses projets et la vie de l’association.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Cercle Aéronautique de l’ESTACA"><meta property="og:image" content="https://cercleaero.estaca.eu/site-test/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="projet.css?v=b4f6a32a">
+<link rel="stylesheet" href="commun.css?v=96879566">
+<link rel="stylesheet" href="galerie.css?v=52f1bf00">
+<link rel="stylesheet" href="actus.css?v=9afe48ca">
+<link rel="preload" as="fetch" href="data/activites.json" crossorigin><link rel="preload" as="fetch" href="data/actus.json" crossorigin>
+</head>
+<body class="mur">
+
+<header class="poste">
+  <nav aria-label="Navigation principale"><a href="index.html"><img src="img/logo-marine.png" alt="CAE, retour à l’accueil"></a>
+    <ul><li><a href="index.html">Accueil</a></li><li><a href="evenements.html">Événements</a></li><li><a href="sport.html">Sport</a></li><li><a href="index.html#projets">Projets</a></li><li><a href="galerie.html">Galerie</a></li><li><a href="contact.html">Contact</a></li><li><a class="adherer" href="index.html#embarquer">Adhérer</a></li></ul></nav>
+</header>
+
+<main>
+  <h1 data-m="m1">Actus</h1>
+  <p data-m="m2" class="chapeau">Ce que les membres ont vécu, et où en sont les projets.</p>
+  <div class="reglettes"><div class="filtres" role="group" aria-label="Filtrer par thème"></div><label>Année <select id="annee"><option value="">Toutes</option></select></label></div>
+  <div id="nouvelles" data-collection="actus.actus" aria-live="polite"></div>
+  <noscript><p>Activez JavaScript pour lire les actus.</p></noscript>
+</main>
+<div class="blocs" data-liste="" data-blocs></div>
+
+<footer id="contact">
+  <div class="appel"><div><h2 data-m="m3">Vous avez une nouvelle à partager ?</h2><p data-m="m4">Envoyez-la au pôle Communication, avec une photo si possible.</p><a data-m="m5" class="bouton" href="contact.html?sujet=com">Écrire au pôle Communication</a></div><img data-m="m6" class="encre" src="img/accueil/plan-dessus-marine.webp?v=4e7aa74c" width="1744" height="1348" alt="" loading="lazy"></div>
+  <div class="cartouche" data-collection="pied.cases"><noscript><p>ESTACA Campus, 12 avenue Paul Delouvrier, 78180 Montigny-le-Bretonneux. <a href="mailto:cercleaero@estaca.eu">cercleaero@estaca.eu</a></p></noscript></div>
+</footer>
+<div class="acces"><button type="button" id="acces-admin">Administration</button></div>
+
+<script src="mobile.js?v=b95ef5a8"></script>
+<script src="commun.js?v=ccb9344c"></script>
+<script src="actus.js?v=06d7be4c"></script>
+<script src="admin/bouton.js"></script>
+</body>
+</html>

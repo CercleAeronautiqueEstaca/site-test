@@ -1,0 +1,10 @@
+/* Page Actus : en-tête et filtres de la galerie (galerie.css), cartes en grille. */
+.nouvelles{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:40px 28px}
+.nouvelles li{position:relative;display:flex;flex-direction:column;min-width:0}
+.nouvelles li>img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin-bottom:14px;background:var(--trait)}
+.nouvelles .quand{display:block;color:var(--doux);font-size:.95rem}.nouvelles h3{font-size:1.25rem;line-height:1.28;letter-spacing:-.02em;margin:3px 0 6px}
+.nouvelles a{color:inherit;text-decoration:none}.nouvelles a::after{content:'';position:absolute;inset:0}.nouvelles a:focus-visible{outline:0}.nouvelles li:has(a:focus-visible){outline:3px solid var(--encre);outline-offset:6px;border-radius:6px}
+.nouvelles p{color:var(--doux);line-height:1.55}.nouvelles p+p{margin-top:8px}.nouvelles .court{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.nouvelles .plus{display:none}
+.nouvelles .sigle{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:38px;height:38px;padding:8px;border-radius:9px;background:rgba(6,16,34,.82);pointer-events:none}.nouvelles .sigle svg{width:22px;height:22px;display:block}
+.nouvelles .vignette{display:grid;place-items:center;aspect-ratio:3/2;border-radius:10px;margin-bottom:14px;background:linear-gradient(150deg,#1d5aa8,#12305c 70%)}.nouvelles .vignette .sigle{position:static;width:64px;height:64px;background:none}.nouvelles .vignette .sigle svg{width:48px;height:48px}
+@media(hover:hover){.nouvelles li:has(a):hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}}

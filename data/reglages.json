@@ -1,5 +1,12 @@
 {
+ "lire": "inscriptions : adresse du script Google. confirmer : une place se confirme par e-mail. adhesion : année et lien HelloAsso, repris partout. domaines : adresses acceptées. types : catégories de la page Événements. textes : phrases modifiées.",
  "inscriptions": "https://script.google.com/macros/s/AKfycbwhuA32ahmOMCFksaPXKFXzjXq1voPBmbX83W_P9x1F-ke9kBnBzAtFo0QJCP9f6oTB/exec",
+ "publication": "google",
+ "confirmer": true,
+ "adhesion": {
+  "annee": "2026-2027",
+  "lien": "https://www.helloasso.com/associations/cercle-aeronautique-de-l-estaca/adhesions/adhesion-au-cercle-aeronautique-de-l-estaca-2026-2027"
+ },
  "domaines": [
   "estaca.eu"
  ],
@@ -25,6 +32,5 @@
    "pluriel": "Soirées"
   }
  ],
- "textes": {},
- "publication": "google"
+ "textes": {}
 }

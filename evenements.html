@@ -14,9 +14,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="projet.css?v=b4f6a32a">
-<link rel="stylesheet" href="commun.css?v=122a22fa">
+<link rel="stylesheet" href="commun.css?v=96879566">
 <link rel="stylesheet" href="evenements.css?v=30fd9120">
-<link rel="preload" as="fetch" href="data/evenements.json" crossorigin><link rel="preload" as="fetch" href="data/sport.json" crossorigin><link rel="preload" as="fetch" href="data/reglages.json" crossorigin>
+<link rel="preload" as="fetch" href="data/activites.json" crossorigin><link rel="preload" as="fetch" href="data/sport.json" crossorigin><link rel="preload" as="fetch" href="data/reglages.json" crossorigin>
 </head>
 <body class="event">
 
@@ -33,13 +33,13 @@
 <main data-liste="" data-blocs>
   <section data-m="m2" aria-labelledby="t-venir">
     <h2 data-m="m3" id="t-venir">À venir</h2>
-    <div id="venir" data-collection="evenements.aVenir"></div>
+    <div id="venir" data-collection="activites.activites"></div>
   </section>
 
   <section data-m="m4" aria-labelledby="t-passes" class="carnet">
     <div class="tete"><h2 data-m="m5" id="t-passes">Déjà passés</h2>
       <div class="filtres" role="group" aria-label="Filtrer par type d’événement"></div></div>
-    <div id="passes" data-collection="evenements.passes"></div>
+    <div id="passes"></div>
     <noscript><p>Activez JavaScript pour voir la liste des événements.</p></noscript>
   </section>
 </main>
@@ -51,8 +51,8 @@
 <div class="acces"><button type="button" id="acces-admin">Administration</button></div>
 
 <script src="mobile.js?v=b95ef5a8"></script>
-<script src="commun.js?v=17b17ee8"></script>
-<script src="evenements.js?v=3654a2cd"></script>
+<script src="commun.js?v=ccb9344c"></script>
+<script src="evenements.js?v=6150860b"></script>
 <script src="admin/bouton.js"></script>
 </body>
 </html>

@@ -1,18 +1,21 @@
 // Page Sport : les activités viennent de data/sport.json, le Rafale de img/sp/rafale.mp4 (source et licence : img/sp/SOURCE.txt).
 // Sur téléphone, le simulateur se réserve dès le haut de la page, sans chercher sa section plus bas.
 function avecReserver(a,l){const r=el('div','rang'),b=el('button','bouton','Réserver');b.type='button';b.setAttribute('aria-label',`Réserver : ${a.titre}`);b.onclick=()=>embarquer({...a,mot:'Activité',debut:'',jours:joursOuverts(a)});r.append(l,b);return r;}
-// Une activité liée à un type d'événement (« type » dans sa fiche) affiche les dates de « aVenir », puis de « passes » une fois le jour venu.
-fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).then(({activites,aVenir=[],passes=[]})=>{
-  const annonces=visibles(aVenir),finis=[...annonces.filter(([e])=>estPasse(e)).map(([e,n])=>[e,n,'aVenir']),...visibles(passes).map(([e,n])=>[e,n,'passes'])];
+// Une rubrique liée à un type (« type » dans sa fiche) affiche les dates de ce type, lues dans data/activites.json.
+Promise.all([fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}),lisActivites()]).then(([{activites},L])=>{
+  const annonces=aVenirDe(L),finis=passeesDe(L);
   for(const [a,n] of visibles(activites)){
     const l=el('a','',a.titre);l.href='#'+a.id;l.append(el('span','',a.court));$('.activites').append(a.jourSemaine!==undefined&&a.inscription==='formulaire'&&joursOuverts(a).length?avecReserver(a,l):l);
     const s=el('section','activite'),h=el('h2','',a.titre),i=el('img'),c=el('div','corps'),g=el('div'),d=el('div'),dl=el('dl');
     s.id=a.id;s.dataset.fiche='sport.activites.'+n;h.id='t-'+a.id;s.setAttribute('aria-labelledby',h.id);if(a.photo)i.src=photoDe('img/sp/',a.photo);i.alt=a.alt||'';i.loading='lazy';
     g.append(...a.texte.map(t=>el('p','',t)));if(a.photos?.length)g.append(vignettes(a,'img/sp/'));
-    const dates=a.type?annonces.filter(([e])=>e.type===a.type&&!estPasse(e)).sort(([x],[y])=>(x.debut||'9').localeCompare(y.debut||'9')):[],debut=a.type?dates.find(([e])=>e.debut)?.[0].debut:a.debut;
+    const dates=a.type?annonces.filter(([e])=>e.type===a.type):[],debut=a.type?dates.find(([e])=>e.debut&&e.etat!=='annule')?.[0].debut:a.debut;
     // la date réglée dans la fiche remplace la ligne « Prochaine… »
     const faits=(a.faits||[]).map(([k,v])=>[k,debut&&/^prochaine/i.test(k)?(debut<iso(new Date())&&!a.type?'À préciser':long(debut)):v]);
     if(debut&&!faits.some(([k])=>/^prochaine/i.test(k)))faits.unshift(['Prochaine date',long(debut)]);
+    // lieu, jours et public viennent des réglages de la fiche : écrits une seule fois, ils restent d'accord avec le billet
+    if(!a.type&&a.inscription){const J=Object.keys(a.jourSemaine||{}).map(Number).sort((x,y)=>(x||7)-(y||7)).map(n=>['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][n]+'s');
+      if(a.adherents&&!faits.some(([k])=>/^pour qui/i.test(k)))faits.unshift(['Pour qui','Les adhérents du CAE']);if(a.lieu&&!faits.some(([k])=>/^lieu/i.test(k)))faits.unshift(['Lieu',a.lieu]);if(J.length&&!faits.some(([k])=>/^quand/i.test(k)))faits.unshift(['Quand','Tous les '+J.join(', ').replace(/, ([^,]*)$/,' et $1')]);}
     for(const [k,v] of faits)dl.append(el('dt','',k),el('dd','',v));d.append(dl);
     const mot=a.bouton||'S’inscrire';
     if(a.type){if(!dates.length)d.append(phrase('rienSport',el('p','etat','Aucune date ouverte pour l’instant. Les prochaines s’afficheront ici.')));}
@@ -24,8 +27,8 @@ fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).the
       if(!semaine&&a.inscription==='formulaire'&&/\d/.test(a.places??'')){const p=el('dd'),maj=()=>p.textContent=motPlaces(x);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
       d.append(semaine&&!x.jours.length?phrase('rienSport',el('p','etat','Aucune date ouverte pour l’instant. Les prochaines s’afficheront ici.')):porte(x,mot));}
     c.append(g,d);s.append(h,...(a.photo?[i]:[]),c);
-    if(a.type){const z=el('div','dates');z.dataset.collection='sport.aVenir';z.dataset.neuf=JSON.stringify({type:a.type});z.dataset.un={vol:'une journée vol',stage:'un stage',formation:'une formation'}[a.type];z.append(...dates.map(([e,k])=>annonce({...e,mot:'Activité'},'sport.aVenir.'+k)));s.append(z);}
-    const avant=[...(a.type?finis.filter(([e])=>e.type===a.type).map(([e,k,ou])=>[e,'img/sp/',`sport.${ou}.${k}`]):[])].sort(([x],[y])=>y.debut.localeCompare(x.debut));
+    if(a.type){const z=el('div','dates');z.dataset.collection='activites.activites';z.dataset.neuf=JSON.stringify({type:a.type});z.dataset.un={vol:'une journée vol',stage:'un stage',formation:'une formation'}[a.type];z.append(...dates.map(([e,k])=>annonce(e,'activites.activites.'+k)));s.append(z);}
+    const avant=[...(a.type?finis.filter(([e])=>e.type===a.type).map(([e,k])=>[e,'img/sp/','activites.activites.'+k]):[])];
     if(avant.length)s.append(petitEcran?plie(s,avant.length):el('h3','','Déjà passés'),...avant.map(([e,dossier,fiche])=>ligneCarnet(e,dossier,'',fiche)));
     $('#liste').append(s);}
   suivreAncre(()=>deplie(document.getElementById(location.hash.slice(1))?.closest('.activite')));

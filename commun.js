@@ -8,7 +8,16 @@ const motHeure=h=>/^\d\d:\d\d(-\d\d:\d\d)?$/.test(h||'')?heures(h):h||'', moment
 // Photo d'un contenu : « nom » dans le dossier de la page, ou « img/ajouts/nom » si elle vient du mode admin. suf « -p » = vignette
 const photoDe=(dossier,nom,suf='')=>(nom.includes('/')?nom:dossier+nom)+suf+'.webp';
 // Éléments visibles d'une liste, avec leur rang dans le fichier (le mode admin s'en sert pour les retrouver)
-const visibles=l=>(l||[]).map((x,i)=>[x,i]).filter(([x])=>!x.masque);
+// « masque » : un brouillon. L'adresse ?relire=identifiant le montre à qui on l'envoie, avec un bandeau
+const aRelire=new URLSearchParams(location.search).get('relire');
+const visibles=l=>(l||[]).map((x,i)=>[x,i]).filter(([x])=>!x.masque||(aRelire&&x.id===aRelire));
+// Toutes les activités datées, avec leur rang : une seule liste, data/activites.json. Le type décide de la page.
+const SPORT=['vol','stage','formation'],surSport=e=>SPORT.includes(e.type),pageDe=e=>surSport(e)?'sport.html':'evenements.html';
+const lisActivites=()=>fetch('data/activites.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).then(d=>visibles(d.activites).map(([e,n])=>[surSport(e)?{...e,mot:'Activité'}:e,n]));
+// à venir : la plus proche d'abord, les dates à préciser à la fin. Passées : la plus récente d'abord, sans celles qui ont été annulées
+const aVenirDe=L=>L.filter(([e])=>!estPasse(e)).sort(([a],[b])=>(a.debut||'9').localeCompare(b.debut||'9')),passeesDe=L=>L.filter(([e])=>estPasse(e)&&e.etat!=='annule').sort(([a],[b])=>b.debut.localeCompare(a.debut));
+// résumé d'un texte : son premier paragraphe, sans une fin laissée en suspens (« Au programme : »)
+const resume=(e,max=220)=>{let t=((e.texte||[]).find(x=>!x.startsWith('# '))||'').split('\n')[0].trim();if(/:$/.test(t))t=t.replace(/[^.!?]*:$/,'').trim()||t.replace(/\s*:$/,'.');if(t.length>max)t=t.slice(0,max).replace(/\s+\S*$/,'')+'…';return t;};
 const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Activité qui revient chaque semaine : « jourSemaine » donne les jours ouverts et leurs créneaux, 0 pour dimanche : {"4":["14:00-14:30"],"5":[]}. Liste vide : une séance sans heure.
@@ -29,6 +38,27 @@ const typeDe=e=>TYPES[e.type]||['Événement','Événements'];
 // une phrase du site : le texte d'origine, remplacé par celui des réglages s'il y en a un
 const phrase=(cle,n)=>{reglages.then(r=>{const t=r.textes?.[cle];if(t)n.textContent=t;}).catch(()=>{});return n;};
 
+// ---------- Les actus : celles de data/actus.json, et les activités passées, qui s'y ajoutent toutes seules ----------
+const quandCourt=d=>d.length<8?jour(d+'-01').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):jour(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+// [{e, fiche, lien, genre, theme, une}], la plus récente d'abord ; celle mise en avant passe devant
+async function lisNouvelles(){const [L,{actus},{projets}]=await Promise.all([lisActivites(),Site.lis('actus'),Site.lis('projets').catch(()=>({projets:[]})),typesPrets]),act=new Map(L.map(([e])=>[e.id,e])),R=[];
+  for(const [e,n] of passeesDe(L))R.push({e,fiche:'activites.activites.'+n,lien:pageDe(e)+'#'+e.id,genre:typeDe(e)[0],theme:surSport(e)?'sport':'evenements'});
+  for(const [e,n] of visibles(actus)){if(!e.debut)continue;const p=projets.find(x=>x.id===e.projet&&!x.masque),a=act.get(e.activite);if(e.projet&&!p)continue;
+    // une publication se lit sur place ; sinon l'actu mène à son lien, à son activité ou à la page de son projet
+    R.push({e,fiche:'actus.actus.'+n,lien:e.post||(a?pageDe(a)+'#'+a.id:p?.page?p.page+'#avancees':''),genre:p?p.nom:a?typeDe(a)[0]:'',brut:!!p,theme:p?'projets':a?(surSport(a)?'sport':'evenements'):'cae',une:e.une});}
+  return R.sort((a,b)=>!!b.une-!!a.une||b.e.debut.localeCompare(a.e.debut));}
+function carteActu(x,grande){const {e}=x,l=el('li'),t=el('div'),h=el('h3'),post=Site.post(x.lien),video=post&&(e.video||post.video),P=(e.texte||[]).filter(y=>!y.startsWith('# ')),couv=e.couverture||e.photos?.[0]?.image;
+  l.dataset.fiche=x.fiche;t.append(el('span','quand',[quandCourt(e.debut),x.brut?x.genre:x.genre.toLowerCase()].filter(Boolean).join(', ')));
+  // un lien : toute la case y mène
+  if(x.lien){const a=el('a','',e.titre);a.href=x.lien;if(/^https?:/.test(x.lien)){a.target='_blank';a.rel='noopener';}h.append(a);}else h.textContent=e.titre;
+  if(post)l.classList.add('post');if(video)l.classList.add('video');t.append(h);
+  if(P.length)t.append(...(x.lien?[el('p','court',resume(e))]:P.map(y=>el('p','',y))));
+  if(x.lien)t.append(el('span','plus',video?'Voir la vidéo':post?'Lire la publication':/instagram\.|linkedin\.|facebook\./.test(x.lien)?'Voir la page':/^https?:/.test(x.lien)?'En savoir plus':'Lire la suite'));
+  if(couv){const im=el('img'),g=photoDe('img/ajouts/',couv);im.alt='';im.loading='lazy';if(!grande)im.onerror=()=>{im.onerror=null;im.src=g;};im.src=grande?g:photoDe('img/ajouts/',couv,'-p');l.append(im);}
+  // une publication se reconnaît au sigle du réseau ; sans photo, le sigle prend sa place
+  if(post){const s=el('span','sigle');s.innerHTML=video?'<svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff"><path d="M8 5v14l11-7z"/></svg>':Site.sigle(post.reseau);if(!couv){const v=el('div','vignette');v.append(s);l.append(v);}else l.append(s);}
+  l.append(t);return l;}
+
 // ---------- Une annonce : description, infos pratiques et inscription ----------
 function annonce(e,fiche){
   const a=el('article','prochain'),g=el('div'),d=el('div'),dl=el('dl');a.dataset.fiche=fiche;a.id=e.id;
@@ -41,7 +71,9 @@ function annonce(e,fiche){
   if(!e.exemple){const p=el('p','demander'),q=phrase('question',el('a','','Une question sur cette date ?'));q.href=`contact.html?sujet=question&ev=${encodeURIComponent(e.id)}`;p.append(q);d.append(p);}
   // photo ou affiche : montrée en entier, un clic l'agrandit
   if(e.couverture){const dossier=fiche.startsWith('sport')?'img/sp/':'img/ev/',b=el('button','affiche'),i=el('img');b.type='button';b.setAttribute('aria-label',`Agrandir la photo : ${e.titre}`);i.alt='';i.loading='lazy';i.src=photoDe(dossier,e.couverture);b.append(i);b.onclick=()=>agrandir({titre:e.titre,photos:[{image:e.couverture}]},0,dossier);a.classList.add('illustre');a.append(b);}
-  a.append(g,d);return a;}
+  a.append(g,d);if(e.masque)a.prepend(el('p','bandeau','Brouillon à relire : cette fiche n’est pas encore sur le site.'));
+  if(e.etat==='annule'||e.etat==='reporte'){a.classList.add(e.etat);const b=el('p','bandeau');b.append(el('b','',e.etat==='annule'?'Annulé':e.debut?'Nouvelle date':'Reporté'),' '+(e.motif||(e.etat==='annule'?'Cette activité n’aura pas lieu.':e.debut?'':'La nouvelle date sera annoncée ici.')));a.prepend(b);}
+  return a;}
 
 // ---------- Une ligne du carnet : date, titre, photo ; un clic ouvre la suite et les photos ----------
 const petitEcran=matchMedia('(max-width:800px)').matches;
@@ -50,13 +82,13 @@ function ligneCarnet(e,dossier,genre,fiche,vedette){
   if(mois)q.append(el('span','mois',j.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})));
   else q.append(el('span','jour',j.getDate()+(e.fin?'-'+jour(e.fin).getDate():'')),el('span','mois',j.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})));
   if(genre)t.append(el('span','genre-t',genre));
-  t.append(el('h4','',e.titre),el('p','',e.texte[0]||''),el('span','plus'));
+  t.append(el('h4','',e.titre),el('p','',resume(e,400)),el('span','plus'));
   c.loading='lazy';c.alt='';if(e.couverture){const grande=photoDe(dossier,e.couverture);c.src=grande;
     // téléphone : la vignette suffit ; si elle n'existe pas (photo ajoutée en mode admin), on prend la grande
     if(petitEcran&&!vedette){c.onerror=()=>{c.onerror=null;c.src=grande;};c.src=photoDe(dossier,e.couverture,'-p');}}s.append(q,t,...(e.couverture?[c]:[]));v.append(s);
   // le détail n'est construit qu'à l'ouverture : les photos ne se chargent pas avant
   v.addEventListener('toggle',()=>{if(!v.open||$('.detail',v))return;
-    const d=el('div','detail');for(const x of e.texte.slice(1))d.append(x.startsWith('# ')?el('h5','',x.slice(2)):el('p','',x));
+    const d=el('div','detail');for(const x of resume(e,400)===e.texte[0]?e.texte.slice(1):e.texte)d.append(x.startsWith('# ')?el('h5','',x.slice(2)):el('p','',x));
     if(e.photos?.length)d.append(vignettes(e,dossier));if(e.pieces?.length)d.append(pieces(e));if(e.post)d.append(versPost(e));v.append(d);});
   return v;
 }
@@ -122,6 +154,8 @@ vue.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pas(1);if(e.key==='Ar
 // « demo » (version test, avant le branchement de Google) : le formulaire répond, mais rien ne sort de cette page
 async function appel(corps){const {inscriptions}=await reglages;if(inscriptions==='demo')return corps.action==='places'?{}:{etat:'confirme',demo:true};
   const d=await (await fetch(inscriptions,{method:'POST',body:JSON.stringify(corps)})).json();if(d.erreur)throw Object.assign(new Error(d.erreur),{clair:true});return d;}
+// beaucoup de monde à la même seconde : Google refuse parfois un appel. On réessaie tout seul ; la place garde son rang
+async function insiste(corps){for(let n=0;;n++)try{return await appel(corps);}catch(e){if(n>3||e.clair&&!/Réessayez\.$/.test(e.message)||e.clair&&/Trop de/.test(e.message))throw e;await new Promise(o=>setTimeout(o,800*(n+1)+Math.random()*1500));}}
 let comptes=null;                                        // {« id|date » : [inscrits, en attente]}, ou null tant qu'on ne sait pas
 const compter=()=>appel({action:'places'}).then(c=>{comptes=c;dispatchEvent(new Event('cae:places'));}).catch(e=>console.error(e));
 // adresse vide dans data/reglages.json : pas encore de service, on s'inscrit par e-mail
@@ -141,14 +175,19 @@ function etatDe(e,date=e.debut||''){
   const m=maintenant(),n=/^\d+$/.test(e.places??'')?+e.places:null,[pris,attente]=comptes?.[e.id+'|'+date]||[0,0];
   return{clos:fini(e.limite,m)||fini(debutDe(e),m),bientot:!!e.ouverture&&!fini(e.ouverture.length>10?e.ouverture:e.ouverture+'T00:00',m),n,su:!!comptes,reste:n===null?null:Math.max(0,n-pris),plein:n!==null&&!!comptes&&pris>=n,attente};}
 const pl=n=>`${n} place${n>1?'s':''}`;
-function motPlaces(e){if(e.inscription!=='formulaire')return e.places?String(e.places):'';const s=etatDe(e);
+// l'étape où en est une activité : la même partout (panneau, accueil, fiche, mode admin)
+function statutDe(e){if(e.etat==='annule')return'annule';if(estPasse(e))return'passe';if(e.etat==='reporte'&&!e.debut)return'reporte';if(aCommence(e))return'encours';if(!e.inscription)return'libre';const s=etatDe(e);return s.bientot?'bientot':s.clos?'ferme':s.plein?'complet':'ouvert';}
+const STATUTS={annule:'Annulé',passe:'Terminé',reporte:'Reporté',encours:'En cours',libre:'Libre',bientot:'Bientôt',ferme:'Fermé',complet:'Complet',ouvert:'Ouvert'};
+// la même chose en une phrase
+const phraseStatut=e=>({annule:'Annulé',reporte:'Reporté, nouvelle date à venir',encours:'En cours',libre:'Entrée libre',bientot:e.ouverture?'Inscriptions le '+jour(e.ouverture).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+(e.ouverture[10]?' à '+heures(e.ouverture.slice(11)):''):'',ferme:'Inscriptions closes',complet:e.attente?'Complet, liste d’attente ouverte':'Complet',ouvert:'Inscriptions ouvertes'}[statutDe(e)]||'');
+function motPlaces(e){if(e.etat)return '';if(e.inscription!=='formulaire')return e.places?String(e.places):'';const s=etatDe(e);
   return s.n===null?'Sans limite':!s.su||s.clos?pl(s.n):s.plein?`Complet (${pl(s.n)})`:`${s.reste} sur ${s.n} encore libre${s.reste>1?'s':''}`;}
 // Bouton d'inscription, redessiné quand le compte des places change
 function porte(e,mot='S’inscrire'){
   let attend;const z=el('div','porte'),dessine=()=>{z.replaceChildren();clearTimeout(attend);
-    const s=etatDe(e);if(s.clos){z.append(el('p','etat','Inscriptions closes.'));return;}
+    const s=etatDe(e);if(e.etat==='annule')return;if(e.etat==='reporte'&&!e.debut){z.append(el('p','etat','Les inscriptions reprendront avec la nouvelle date.'));return;}if(s.clos){z.append(el('p','etat','Inscriptions closes.'));return;}
     // la page restée ouverte montre le bouton à l'heure dite
-    if(s.bientot){z.append(el('p','etat',`Les inscriptions ouvrent le ${moment(e.ouverture)}.`));attend=setTimeout(dessine,10000);return;}
+    if(s.bientot){z.append(el('p','etat',`Les inscriptions ouvrent le ${moment(e.ouverture)}.`));attend=setTimeout(dessine,Math.max(250,Math.min(10000,Date.parse((e.ouverture+'T00:00').slice(0,16))-Date.now()+100)));if(e.inscription==='formulaire'&&!parMail&&!e.masque)z.append(previensMoi(e));return;}
     const regles=[e.adherents&&'Réservé aux adhérents du CAE.',e.limite&&`Inscriptions jusqu’au ${moment(e.limite)}.`].filter(Boolean);
     if(/^https:/.test(e.inscription)){const b=el('a','bouton',mot==='S’inscrire'&&/helloasso\.com/.test(e.inscription)?'S’inscrire sur HelloAsso':mot);b.href=e.inscription;b.target='_blank';b.rel='noopener';z.append(b);if(regles.length)z.append(el('p','etat',regles.join(' ')));return;}
     if(parMail){const b=el('a','bouton',mot);b.href=courrier(e);z.append(b,el('p','etat',['L’inscription se fait par e-mail.',...regles].join(' ')));return;}
@@ -157,6 +196,16 @@ function porte(e,mot='S’inscrire'){
     const notes=[plein&&(s.attente?`C’est complet, ${s.attente} personne${s.attente>1?'s':''} en attente.`:'C’est complet pour l’instant.'),...regles].filter(Boolean);
     if(notes.length)z.append(el('p','etat',notes.join(' ')));};
   dessine();addEventListener('cae:places',dessine);return z;}
+
+// « Me prévenir » : l'adresse part au service d'inscription, qui écrit une seule fois, la veille de l'ouverture
+const alertesFaites=new Set();
+function previensMoi(e){const z=el('div','alerte');if(alertesFaites.has(e.id)){z.append(el('p','etat','C’est noté : vous recevrez un e-mail avant l’ouverture.'));return z;}
+  const b=el('button','lien','Me prévenir par e-mail');b.type='button';z.append(b);
+  b.onclick=()=>{const f=el('form'),l=el('label','','Votre e-mail ESTACA'),i=el('input'),o=el('button','bouton','Me prévenir'),r=el('p','etat');r.setAttribute('role','status');i.type='email';i.required=true;i.autocomplete='email';i.name='mail';l.append(i);f.append(l,o,r);
+    f.onsubmit=async ev=>{ev.preventDefault();if(!mailEcole(i.value)){r.textContent='Utilisez votre adresse de l’école, en @'+domaines.join(' ou @')+'.';i.focus();return;}o.disabled=true;r.textContent='Un instant…';
+      try{await appel({action:'alerter',ev:e.id,mail:i.value});alertesFaites.add(e.id);z.replaceChildren(el('p','etat','C’est noté : vous recevrez un e-mail avant l’ouverture.'));}catch(x){r.textContent=x.clair&&x.message!=='Demande inconnue.'?x.message:'Cela n’a pas marché. Réessayez plus tard.';o.disabled=false;}};
+    b.replaceWith(f);i.focus();};
+  return z;}
 
 // ---------- Inscription ----------
 phrase('carte',$('#carte-titre'));
@@ -187,7 +236,7 @@ function dessineJours(){const z=$('[data-creneau]',carte),pris=coche('creneau');
 function dessineHoraires(){const j=coche('creneau'),z=$('[data-horaires]',carte),pris=coche('horaire'),H=j?creneauxDe(choix,j):[];z.hidden=!H.length;
   $('div',z).replaceChildren(...H.map(h=>{const s=etatDe(choix,j+' '+h),l=el('label'),r=el('input'),ferme=s.plein&&!choix.attente;r.type='radio';r.name='horaire';r.value=h;r.required=true;r.disabled=ferme;r.checked=h===pris&&!ferme;
     l.append(r,el('span','',heures(h)),el('small','',s.n===null||!s.su?'':s.plein?(choix.attente?'Liste d’attente':'Complet'):pl(s.reste)));return l;}));}
-addEventListener('cae:places',()=>{if(carte.open&&choix?.jours&&!form.classList.contains('valide')){const ou=document.activeElement?.closest('#carte [type=radio]');dessineJours();dessineHoraires();if(ou)$(`[name=${ou.name}][value="${ou.value}"]`,carte)?.focus();libelle();}});
+addEventListener('cae:places',()=>{if(carte.open&&choix?.jours&&!form.matches('.valide,.envoyee')){const ou=document.activeElement?.closest('#carte [type=radio]');dessineJours();dessineHoraires();if(ou)$(`[name=${ou.name}][value="${ou.value}"]`,carte)?.focus();libelle();}});
 // Questions de la fiche : {id,q,t,facultatif,choix,si:{q,r}}. « si » : posée seulement si la question q a reçu une des réponses r.
 const CHOIX_Q=q=>q.t==='ouinon'?['Oui','Non']:q.choix||[], zoneQ=id=>$(`[data-q="${id}"]`,carte);
 function dessineQuestion(q){
@@ -206,7 +255,7 @@ function suitQuestions(){const vu={};for(const q of choix.questions||[]){const z
 function libelle(){const date=choix.jours?creneauChoisi():undefined,plein=(!choix.jours||date)&&etatDe(choix,date).plein;valider.textContent=plein&&choix.attente?'Rejoindre la liste d’attente':choix.bouton||mot('envoyer','S’inscrire');dessinePass();}
 function embarquer(e){
   if(parMail&&!e.apercu){location.href=courrier(e);return;}
-  choix=e;form.reset();form.mail.setCustomValidity('');form.classList.remove('valide','en-attente');$('.pass',carte).setAttribute('aria-hidden','true');$('.agenda',carte).hidden=true;$('.suite',carte).hidden=true;$('.demo',carte).hidden=!e.apercu&&!demo;$('.demo',carte).textContent=(e.apercu?'Aperçu':'Démonstration')+' : rien n’est envoyé ni enregistré.';dit('');valider.disabled=false;
+  choix=e;form.reset();form.mail.setCustomValidity('');form.classList.remove('valide','en-attente','a-valider','envoyee');$('.pass',carte).setAttribute('aria-hidden','true');$('.agenda',carte).hidden=true;$('.suite',carte).hidden=true;$('.demo',carte).hidden=!e.apercu&&!demo;$('.demo',carte).textContent=(e.apercu?'Aperçu':'Démonstration')+' : rien n’est envoyé ni enregistré.';dit('');valider.disabled=false;
   $('.quoi',carte).textContent=e.titre+(e.jours||!e.debut?'':`, ${long(e.debut)}${e.heure?', '+motHeure(e.heure):''}`);
   dessineJours();dessineHoraires();if(e.jours)compter();      // places à jour à l'ouverture
   $('[data-adherent]',carte).hidden=!e.adherents;form.adherent.required=!!e.adherents;
@@ -227,33 +276,38 @@ async function piece(f,nom){
     const k=Math.min(1,2200/Math.max(i.width,i.height)),t=document.createElement('canvas');t.width=Math.round(i.width*k);t.height=Math.round(i.height*k);const x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,t.width,t.height);x.drawImage(i,0,0,t.width,t.height);b=await new Promise(o=>t.toBlob(o,'image/jpeg',.85));}
   if(b.size>5e6)throw trop();
   return new Promise((o,n)=>{const r=new FileReader();r.onload=()=>o({nom,contenu:r.result.split(',')[1]});r.onerror=n;r.readAsDataURL(b);});}
-form.addEventListener('submit',async ev=>{ev.preventDefault();if(occupe)return;if(form.classList.contains('valide')){carte.close();return;}
+form.addEventListener('submit',async ev=>{ev.preventDefault();if(occupe)return;if(form.matches('.valide,.envoyee')){carte.close();return;}
   occupe=true;valider.disabled=true;dit('Envoi en cours…');const f=form;
   try{const docs=[],reponses={},vu=suitQuestions();for(const q of choix.questions||[]){const v=vu[q.id];if(!v?.length)continue;if(q.t==='fichier')docs.push({...await piece(v[0],q.q),q:q.id});else reponses[q.id]=q.t==='cases'?v:v[0];}
-    const r=choix.apercu?{etat:'confirme'}:await appel({action:'inscrire',ev:choix.id,creneau:creneauChoisi(),prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',reponses,docs,site:f.site.value}),mail=choix.apercu?' C’est un aperçu : rien n’a été enregistré.':r.demo?' C’est une démonstration : aucune inscription n’a été enregistrée.':r.mail?' '+mot('okMail','Vous recevez un e-mail de confirmation.'):'';
-    dit(r.etat==='attente'?`${r.deja?'Cette adresse est déjà sur la liste d’attente':mot('okAttente','C’est complet, vous êtes sur la liste d’attente')}, en position ${r.rang}.${mail}`:(r.deja?'Cette adresse est déjà inscrite. ':'')+mot('ok','Votre place est réservée.')+(r.deja?'':mail));
-    $('.suite',carte).textContent=choix.message||'';$('.suite',carte).hidden=!choix.message||r.etat==='attente';
-    const d=choix.jours?creneauChoisi():choix.debut||'',ag=$('.agenda',carte);dessinePass(r.etat==='attente'?r.rang:0);$('.pass',carte).removeAttribute('aria-hidden');ag.hidden=!d||r.etat==='attente';if(!ag.hidden)ag.href=lienAgenda(d);
-    f.classList.toggle('en-attente',r.etat==='attente');f.classList.add('valide');valider.textContent='Fermer';carte.scrollTop=0;retour.focus({preventScroll:true});
+    const r=choix.apercu?{etat:'confirme'}:await insiste({action:'inscrire',ev:choix.id,creneau:creneauChoisi(),prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',reponses,docs,site:f.site.value}),mail=choix.apercu?' C’est un aperçu : rien n’a été enregistré.':r.demo?' C’est une démonstration : aucune inscription n’a été enregistrée.':r.mail?' '+mot('okMail','Vous recevez un e-mail de confirmation.'):'';
+    const aValider=r.valider&&!choix.apercu;form.classList.toggle('a-valider',!!aValider);
+    dit(aValider?`${r.etat==='attente'?`C’est complet : vous êtes en position ${r.rang} sur la liste d’attente.`:'Votre place est prise.'} ${mot('okValider','Dernière étape : confirmez-la depuis l’e-mail que nous vous envoyons.')} Vous avez jusqu’au ${moment(r.valider)}.`:r.etat==='attente'?`${r.deja?'Cette adresse est déjà sur la liste d’attente':mot('okAttente','C’est complet, vous êtes sur la liste d’attente')}, en position ${r.rang}.${mail}`:(r.deja?'Cette adresse est déjà inscrite. ':'')+mot('ok','Votre place est réservée.')+(r.deja?'':mail));
+    $('.suite',carte).textContent=aValider?`L’e-mail arrive en quelques minutes à ${f.mail.value}. Rien reçu\u00a0? Regardez dans les indésirables, ou refaites l’inscription\u00a0: vous gardez votre ${r.etat==='attente'?'rang':'place'}.`:choix.message||'';$('.suite',carte).hidden=!aValider&&(!choix.message||r.etat==='attente');
+    const d=choix.jours?creneauChoisi():choix.debut||'',ag=$('.agenda',carte);dessinePass(r.etat==='attente'?r.rang:0);if(!aValider)$('.pass',carte).removeAttribute('aria-hidden');ag.hidden=!d||aValider||r.etat==='attente';if(!ag.hidden)ag.href=lienAgenda(d);
+    f.classList.toggle('en-attente',r.etat==='attente');f.classList.toggle('valide',!aValider);if(aValider)f.classList.add('envoyee');valider.textContent='Fermer';carte.scrollTop=0;retour.focus({preventScroll:true});
   }catch(e){dit(e.clair?e.message:'L’inscription n’est pas partie. Vérifiez votre connexion, puis réessayez.',true);}
   finally{occupe=false;valider.disabled=false;compter();}});
 $('.fermer',carte).onclick=()=>carte.close();
 carte.addEventListener('click',e=>{if(e.target===carte)carte.close();});
 
-// ---------- Lien « Libérer ma place » des e-mails : ?annuler=identifiant ----------
-// ici et pas sur une page Google : Google refuse ses pages à qui a plusieurs comptes ouverts
-const aAnnuler=new URLSearchParams(location.search).get('annuler');
-if(/^[0-9a-f]{32}$/.test(aAnnuler||'')){
+// ---------- Liens des e-mails : ?valider=identifiant (confirmer sa place) et ?annuler=identifiant (la libérer) ----------
+// ici et pas sur une page Google : Google refuse ses pages à qui a plusieurs comptes ouverts. Toujours un clic de plus : certaines messageries ouvrent les liens toutes seules
+{const veut=new URLSearchParams(location.search),valide=veut.get('valider'),id=valide||veut.get('annuler');
+if(/^[0-9a-f]{32}$/.test(id||'')){
   document.body.insertAdjacentHTML('beforeend','<dialog id="annuler" aria-labelledby="annuler-titre"><div class="billet"><div class="haut"><h2 id="annuler-titre">Votre inscription</h2><button type="button" class="fermer" aria-label="Fermer">×</button></div><p class="quoi" hidden></p><p class="retour" role="status">Un instant…</p><button type="button" class="valider" hidden></button></div></dialog>');
-  const d=$('#annuler'),titre=$('h2',d),quoi=$('.quoi',d),mot=$('.retour',d),b=$('.valider',d),dire=(t,mal)=>{mot.textContent=t;mot.classList.toggle('mal',!!mal);};
+  const d=$('#annuler'),titre=$('h2',d),quoi=$('.quoi',d),mot=$('.retour',d),b=$('.valider',d),dire=(t,mal)=>{mot.textContent=t;mot.classList.toggle('mal',!!mal);},fin=(t,x)=>{titre.textContent=t;dire(x);b.hidden=true;};
   const demande=async(oui)=>{b.disabled=true;
-    try{const r=await appel({action:'annuler',id:aAnnuler,...(oui&&{oui})});
-      if(r.fait){titre.textContent='C’est fait';dire('Votre place est libérée. Merci d’avoir prévenu.');b.hidden=true;compter();}
-      else if(!r.titre){titre.textContent='Inscription introuvable';dire('Elle a déjà été retirée, ou l’événement est passé.');b.hidden=true;}
-      else{const attente=r.etat==='attente';titre.textContent=attente?'Quitter la liste d’attente':'Libérer votre place';quoi.textContent=r.titre+(r.creneau?`, ${long(r.creneau)}`:'');quoi.hidden=false;
-        dire(attente?'Votre nom sera retiré de la liste.':'Quelqu’un d’autre pourra en profiter.');b.textContent=attente?'Quitter la liste':'Libérer ma place';b.onclick=()=>{dire('Un instant…');demande(true);};b.hidden=false;}
+    try{const r=await appel({action:valide?'valider':'annuler',id,...(oui&&{oui})}),attente=r.etat==='attente';if(r.titre){quoi.textContent=r.titre+(r.creneau?`, ${long(r.creneau)}`:'');quoi.hidden=false;}
+      const bouton=t=>{b.textContent=t;b.onclick=()=>{dire('Un instant…');demande(true);};b.hidden=false;};
+      if(valide){
+        if(!r.titre)fin('Cette place n’est plus gardée','Le délai est passé, ou l’inscription a été retirée. Vous pouvez vous inscrire de nouveau sur cette page.');
+        else if(r.fait||r.deja){fin(attente?'Vous êtes sur la liste d’attente':'Votre place est confirmée',attente?`Vous êtes en position ${r.rang}. Si une place se libère, vous recevez un e-mail.`:r.deja?'Votre billet vous a déjà été envoyé par e-mail.':'Votre billet arrive par e-mail dans quelques minutes.');compter();}
+        else{titre.textContent=attente?'Confirmer votre rang':'Confirmer votre place';dire(`${attente?'Votre rang est gardé':'Votre place est gardée'} jusqu’au ${moment(r.attend)}.`);bouton(attente?'Confirmer mon rang':'Confirmer ma place');}}
+      else if(r.fait){fin('C’est fait','Votre place est libérée. Merci d’avoir prévenu.');compter();}
+      else if(!r.titre)fin('Inscription introuvable','Elle a déjà été retirée, ou l’événement est passé.');
+      else{titre.textContent=attente?'Quitter la liste d’attente':'Libérer votre place';dire(attente?'Votre nom sera retiré de la liste.':'Quelqu’un d’autre pourra en profiter.');bouton(attente?'Quitter la liste':'Libérer ma place');}
     }catch(e){dire(e.clair?e.message:'Cela n’a pas marché. Vérifiez votre connexion, puis réessayez.',true);b.textContent='Réessayer';b.onclick=()=>{dire('Un instant…');demande(oui);};b.hidden=false;}
     finally{b.disabled=false;}};
   $('.fermer',d).onclick=()=>d.close();d.addEventListener('close',()=>history.replaceState(null,'',location.pathname));
   d.showModal();demande();
-}
+}}

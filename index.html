@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="projet.css?v=b4f6a32a">
-<link rel="stylesheet" href="commun.css?v=122a22fa">
-<link rel="stylesheet" href="accueil.css?v=4c2fca1f">
+<link rel="stylesheet" href="commun.css?v=96879566">
+<link rel="stylesheet" href="accueil.css?v=62e78df1">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="modulepreload" media="(min-width:801px)" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"><link rel="modulepreload" media="(min-width:801px)" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js"><link rel="modulepreload" media="(min-width:801px)" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
 <link rel="preload" media="(min-width:801px)" as="fetch" href="modeles/spitfire.glb?v=15d8cf50" crossorigin>
@@ -46,9 +46,15 @@
     <figure class="logos"><div data-liste="Ajouter un logo"><img data-m="m9" src="img/accueil/logo-1.webp" alt="Ancien logo du CAE, lettres ailées" loading="lazy"><img data-m="m10" src="img/accueil/logo-2.webp" alt="Ancien logo du CAE, avion et couronne de laurier" loading="lazy"><img data-m="m11" src="img/accueil/logo-3.webp" alt="Logo du CAE, avion de face" loading="lazy"><img data-m="m12" src="img/accueil/logo-4.webp" alt="Logo actuel du CAE" loading="lazy"></div><figcaption data-m="m13">Les logos du CAE au fil des années</figcaption></figure>
   </section>
 
+  <section data-m="m70" id="dates" aria-labelledby="t-dates">
+    <h2 data-m="m71" id="t-dates">Prochaines dates</h2>
+    <ul class="dates-liste" data-collection="activites.activites" data-un="une activité"></ul>
+  </section>
+
   <section data-m="m66" id="actus" aria-labelledby="t-actus">
     <h2 data-m="m67" id="t-actus">Les actus</h2>
     <ul class="actus" data-collection="actus.actus"></ul>
+    <p class="toutes"><a data-m="m72" href="actus.html">Toutes les actus</a></p>
     <p data-m="m68" class="suivre">Le reste se passe sur <a href="https://www.instagram.com/caestaca" target="_blank" rel="noopener">Instagram</a> et <a href="https://www.linkedin.com/company/caestaca/" target="_blank" rel="noopener">LinkedIn</a>.</p>
   </section>
 
@@ -72,8 +78,8 @@
   <section data-m="m37" id="embarquer" aria-labelledby="t-embarquer">
     <h2 data-m="m38" id="t-embarquer">Embarquer</h2>
     <div data-liste="Ajouter un billet" class="billets">
-      <article data-m="m39" class="billet-a plein"><div><h3 data-m="m40">Adhérer au CAE</h3><p data-m="m41">L’adhésion ouvre les activités et les projets du CAE. Elle se fait en ligne, sur HelloAsso.</p><a data-m="m42" class="bouton" href="https://www.helloasso.com/associations/cercle-aeronautique-de-l-estaca/adhesions/adhesion-au-cercle-aeronautique-de-l-estaca-2026-2027" target="_blank" rel="noopener">Adhérer sur HelloAsso</a></div>
-        <div class="talon"><span data-m="m43">Année</span><b data-m="m44">2026-2027</b><i class="barres" aria-hidden="true"></i></div></article>
+      <article data-m="m39" class="billet-a plein"><div><h3 data-m="m40">Adhérer au CAE</h3><p data-m="m41">L’adhésion ouvre les activités et les projets du CAE. Elle se fait en ligne, sur HelloAsso.</p><a data-auto data-adhesion="lien" class="bouton" href="https://www.helloasso.com/associations/cercle-aeronautique-de-l-estaca/adhesions/adhesion-au-cercle-aeronautique-de-l-estaca-2026-2027" target="_blank" rel="noopener">Adhérer sur HelloAsso</a></div>
+        <div class="talon"><span data-m="m43">Année</span><b data-auto data-adhesion="annee">2026-2027</b><i class="barres" aria-hidden="true"></i></div></article>
       <article data-m="m45" class="billet-a"><div><h3 data-m="m46">Réserver le simulateur</h3><p data-m="m47">Le simulateur sur vérins est ouvert aux membres. Choisissez votre jour et votre créneau.</p><button data-m="m48" class="bouton" type="button" id="simu">Réserver un créneau</button></div>
         <div class="talon"><span data-m="m49">Prochaine séance</span><b id="jeudi">Bientôt</b><i class="barres" aria-hidden="true"></i></div></article>
     </div>
@@ -92,8 +98,8 @@
 <div class="acces"><button type="button" id="acces-admin">Administration</button></div>
 
 <script src="mobile.js?v=b95ef5a8"></script>
-<script src="commun.js?v=17b17ee8"></script>
-<script src="accueil.js?v=279035ec"></script>
+<script src="commun.js?v=ccb9344c"></script>
+<script src="accueil.js?v=d576be46"></script>
 <script type="module" src="spitfire.js?v=6ff7e9f4"></script>
 <script src="admin/bouton.js"></script>
 </body>
