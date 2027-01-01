@@ -5,7 +5,7 @@ const NOM='cae-brouillon',url=c=>new URL(c,BASE).href,boite=()=>caches.open(NOM)
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async b=>hex(await crypto.subtle.digest('SHA-256',b)),octets=t=>new TextEncoder().encode(t);
 const b64=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s);},de64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const MIME={webp:'image/webp',svg:'image/svg+xml'};
+const MIME={webp:'image/webp',svg:'image/svg+xml',pdf:'application/pdf'};
 const pile=(n,v)=>{if(v===undefined)return JSON.parse(localStorage.getItem(n)||'[]');localStorage.setItem(n,JSON.stringify(v));};
 export const journal=()=>pile('cae-journal');
 
@@ -42,6 +42,9 @@ export async function inscrits(action,corps={},vers){const r=await reglages(),ou
   if(!ou)throw new Error('Les inscriptions arrivent par e-mail, à cercleaero@estaca.eu. Le formulaire n’est pas encore branché.');
   try{d=await (await fetch(new URL(ou,BASE),{method:'POST',body:JSON.stringify({...corps,action,cle:sessionStorage.getItem('cae-cle')})})).json();}catch{throw new Error('Le service d’inscription ne répond pas. Réessayez.');}
   if(d.erreur)throw new Error(d.erreur);return d;}
+// vrai si le script collé chez Google est plus ancien que le site
+const SCRIPT=2;
+export const scriptAncien=async()=>{const u=await adresseGoogle();if(!u)return false;const e=await inscrits('etat',{},u).catch(()=>null);return!!e&&!(e.version>=SCRIPT);};
 // le script à coller chez Google reconnaît la clé de l'équipe à son empreinte ; la clé elle-même ne sort pas d'ici
 export async function scriptGoogle(){const t=await (await fetch(url('admin/inscriptions-google.gs'),{cache:'no-cache'})).text(),e=await sha(octets(sessionStorage.getItem('cae-cle')||''));
   if(!t.includes("const EMPREINTE='';")||!t.includes('const COFFRE=null;'))throw new Error('Le script ne s’ouvre pas. Réessayez.');
@@ -82,8 +85,12 @@ export async function publie(){await attend();const b=await boite(),f=brouillons
   for(const x of f)if(TEXTE.test(x.chemin))metB(x.chemin,x.contenu===null?null:x.t,x.contenu===null?'':await sha(octets(x.t)),Date.now());pile('cae-annuler',[]);pile('cae-journal',[]);}
 
 // ---------- Photos : réduites et converties avant d'entrer dans le brouillon (la position GPS des téléphones disparaît au passage) ----------
-export async function importe(f,{max=2000,vignette=false}={}){
-  const nom='img/ajouts/'+(f.name.replace(/\.\w+$/,'').normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,24)||'photo')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const nomAjout=f=>'img/ajouts/'+(f.name.replace(/\.\w+$/,'').normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,24)||'photo')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+// pièce jointe d'un événement : un PDF tel quel, ou une image réduite. Rend son adresse
+export async function importePiece(f){if(!/pdf$/i.test(f.type||f.name))return(await importe(f,{max:2000})).chemin;
+  if(f.size>1e7)throw new Error(`« ${f.name} » dépasse 10 Mo. Réduisez le PDF, puis réessayez.`);const b=await f.arrayBuffer();if(new TextDecoder('latin1').decode(b.slice(0,5))!=='%PDF-')throw new Error(`« ${f.name} » n’est pas un vrai PDF.`);
+  const c=nomAjout(f)+'.pdf';await ecrire(c,b);return c;}
+export async function importe(f,{max=2000,vignette=false}={}){const nom=nomAjout(f);
   if(f.type==='image/svg+xml'&&!vignette){await ecrire(nom+'.svg',await f.arrayBuffer());return{nom,chemin:nom+'.svg'};}
   let i;try{i=await createImageBitmap(f);}catch{throw new Error(/hei[cf]$/i.test(f.name)?'Photo iPhone (HEIC) : exportez-la en JPEG, puis réessayez.':'Ce fichier n’est pas une image lisible.');}
   const fait=async(m,c)=>{const k=Math.min(1,m/Math.max(i.width,i.height)),t=document.createElement('canvas');t.width=Math.round(i.width*k);t.height=Math.round(i.height*k);const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,t.width,t.height);

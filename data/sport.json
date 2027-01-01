@@ -1,5 +1,5 @@
 {
- "lire": "Pour ajouter une édition, copier un bloc de « editions ». inscription : « formulaire » = carte d'embarquement, une adresse https = HelloAsso, vide = pas d'inscription.",
+ "lire": "activites : rubriques de la page Sport. aVenir et passes : journées vol, stages et formations, même fiche que data/evenements.json.",
  "activites": [
   {
    "id": "journees-vol",
@@ -20,118 +20,6 @@
      "Avec",
      "Aéroclub du Val de Seine et Aéroclub des Alcyons"
     ]
-   ],
-   "editions": [
-    {
-     "id": "jv-2026-10",
-     "titre": "Journée vol aux Mureaux",
-     "debut": "2026-10-10",
-     "texte": [
-      "Le samedi 10 octobre 2026, le pôle Sport du CAE a organisé une journée vol à l’aérodrome des Mureaux.",
-      "Les membres ont pu embarquer pour un vol et découvrir les avions de près, dans une ambiance conviviale."
-     ],
-     "couverture": "couv-octobre-2026",
-     "photos": [
-      {
-       "image": "journee-vol-10-10-26-1",
-       "affiche": true
-      },
-      {
-       "image": "journee-vol-10-10-26-2",
-       "affiche": true
-      },
-      {
-       "image": "journee-vol-10-10-26-3",
-       "affiche": true
-      },
-      {
-       "image": "journee-vol-10-10-26-4",
-       "affiche": true
-      },
-      {
-       "image": "journee-vol-10-10-26-5",
-       "affiche": true
-      }
-     ]
-    },
-    {
-     "id": "jv-2026-03",
-     "titre": "Journée vol à Saint-Cyr",
-     "debut": "2026-03-28",
-     "texte": [
-      "Le samedi 28 mars 2026, le pôle Sport du CAE a organisé un vol découverte au-dessus des Yvelines, au départ de Saint-Cyr, à l’Aéroclub des Alcyons.",
-      "Des membres pilotes de l’association ont enchaîné les vols pour faire découvrir les bases du vol, le fonctionnement de l’appareil et les sensations en vol au plus grand nombre.",
-      "Les conditions étaient idéales et tous les participants ont pu admirer la ville depuis les airs.",
-      "Pour finir, un barbecue était organisé le soir avec les membres des Alcyons. Un grand merci à l’Aéroclub des Alcyons pour leur accueil !"
-     ],
-     "couverture": "journee-vol-2026-photo4",
-     "photos": [
-      {
-       "image": "journee-vol-2026",
-       "affiche": true
-      },
-      {
-       "image": "journee-vol-2026-photo"
-      },
-      {
-       "image": "journee-vol-2026-photo2"
-      },
-      {
-       "image": "journee-vol-2026-photo3"
-      },
-      {
-       "image": "journee-vol-2026-photo4"
-      }
-     ]
-    },
-    {
-     "id": "jv-2025",
-     "titre": "Journée vol aux Mureaux",
-     "debut": "2025-04-05",
-     "texte": [
-      "Le samedi 5 avril 2025, les membres ont pris leur envol pour un vol découverte de 30 minutes au-dessus des Yvelines, au départ des Mureaux, avec l’Aéroclub du Val de Seine.",
-      "Avant de s’envoler, les pilotes bénévoles de l’aéroclub ont animé un briefing pour que chacun comprenne les bases du vol, les consignes de sécurité et le fonctionnement de l’appareil.",
-      "À midi, un barbecue a offert à tous l’occasion de se détendre.",
-      "Un immense merci à l’Aéroclub du Val de Seine et à ses pilotes bénévoles pour leur accueil chaleureux et leur professionnalisme. Cette journée n’aurait pas été possible sans leur engagement."
-     ],
-     "couverture": "jv2025-1",
-     "photos": [
-      {
-       "image": "jv2025-1"
-      },
-      {
-       "image": "jv2025-2"
-      },
-      {
-       "image": "jv2025-3"
-      },
-      {
-       "image": "jv2025-4"
-      }
-     ]
-    },
-    {
-     "id": "jv-2024",
-     "titre": "Journée vol aux Mureaux",
-     "debut": "2024-04-06",
-     "texte": [
-      "Le samedi 6 avril 2024, depuis l’aérodrome des Mureaux et grâce au partenariat avec l’Aéroclub du Val de Seine, chacun a pu s’offrir un vol découverte de 30 minutes au-dessus des Yvelines.",
-      "Avant le vol, les pilotes bénévoles ont animé un briefing sur les principes essentiels du vol et les mesures de sécurité.",
-      "Un grand merci aux pilotes de l’Aéroclub du Val de Seine pour leur professionnalisme et leur passion communicative."
-     ],
-     "couverture": "jv2024-1",
-     "photos": [
-      {
-       "image": "jv2024-1"
-      },
-      {
-       "image": "jv2024-2"
-      },
-      {
-       "image": "jv2024-3"
-      }
-     ]
-    }
    ],
    "type": "vol",
    "inscription": ""
@@ -208,29 +96,6 @@
      "5 jours, à Angers Marcé"
     ]
    ],
-   "editions": [
-    {
-     "id": "planeur-2024",
-     "titre": "Stage planeur à Angers Marcé",
-     "debut": "2024-06",
-     "texte": [
-      "En juin 2024, le pôle Sport a organisé un stage planeur de 5 jours à l’aérodrome d’Angers Marcé.",
-      "Ce séjour a offert à nos membres une immersion totale dans le vol non motorisé, pour goûter à des sensations inédites et vivre une expérience aérienne toute en douceur."
-     ],
-     "couverture": "stage2024-3",
-     "photos": [
-      {
-       "image": "stage2024-3"
-      },
-      {
-       "image": "stage1"
-      },
-      {
-       "image": "stage2024-2"
-      }
-     ]
-    }
-   ],
    "type": "stage",
    "inscription": ""
   },
@@ -258,8 +123,7 @@
      "Pour les étudiants de 2ᵉ année"
     ]
    ],
-   "inscription": "formulaire",
-   "type": "stage"
+   "type": "formation"
   }
  ],
  "aVenir": [
@@ -270,7 +134,7 @@
    "attente": true,
    "titre": "Journée Vol [TEST]",
    "debut": "2027-03-12",
-   "heure": "13",
+   "heure": "13:00",
    "lieu": "Toussus-le-Noble",
    "ouverture": "2027-02-10",
    "places": 1,
@@ -278,5 +142,142 @@
    "id": "journee-vol-test-7xv8"
   }
  ],
- "passes": []
+ "passes": [
+  {
+   "id": "jv-2026-10",
+   "titre": "Journée vol aux Mureaux",
+   "debut": "2026-10-10",
+   "texte": [
+    "Le samedi 10 octobre 2026, le pôle Sport du CAE a organisé une journée vol à l’aérodrome des Mureaux.",
+    "Les membres ont pu embarquer pour un vol et découvrir les avions de près, dans une ambiance conviviale."
+   ],
+   "couverture": "couv-octobre-2026",
+   "photos": [
+    {
+     "image": "journee-vol-10-10-26-1",
+     "affiche": true
+    },
+    {
+     "image": "journee-vol-10-10-26-2",
+     "affiche": true
+    },
+    {
+     "image": "journee-vol-10-10-26-3",
+     "affiche": true
+    },
+    {
+     "image": "journee-vol-10-10-26-4",
+     "affiche": true
+    },
+    {
+     "image": "journee-vol-10-10-26-5",
+     "affiche": true
+    }
+   ],
+   "type": "vol"
+  },
+  {
+   "id": "jv-2026-03",
+   "titre": "Journée vol à Saint-Cyr",
+   "debut": "2026-03-28",
+   "texte": [
+    "Le samedi 28 mars 2026, le pôle Sport du CAE a organisé un vol découverte au-dessus des Yvelines, au départ de Saint-Cyr, à l’Aéroclub des Alcyons.",
+    "Des membres pilotes de l’association ont enchaîné les vols pour faire découvrir les bases du vol, le fonctionnement de l’appareil et les sensations en vol au plus grand nombre.",
+    "Les conditions étaient idéales et tous les participants ont pu admirer la ville depuis les airs.",
+    "Pour finir, un barbecue était organisé le soir avec les membres des Alcyons. Un grand merci à l’Aéroclub des Alcyons pour leur accueil !"
+   ],
+   "couverture": "journee-vol-2026-photo4",
+   "photos": [
+    {
+     "image": "journee-vol-2026",
+     "affiche": true
+    },
+    {
+     "image": "journee-vol-2026-photo"
+    },
+    {
+     "image": "journee-vol-2026-photo2"
+    },
+    {
+     "image": "journee-vol-2026-photo3"
+    },
+    {
+     "image": "journee-vol-2026-photo4"
+    }
+   ],
+   "type": "vol"
+  },
+  {
+   "id": "jv-2025",
+   "titre": "Journée vol aux Mureaux",
+   "debut": "2025-04-05",
+   "texte": [
+    "Le samedi 5 avril 2025, les membres ont pris leur envol pour un vol découverte de 30 minutes au-dessus des Yvelines, au départ des Mureaux, avec l’Aéroclub du Val de Seine.",
+    "Avant de s’envoler, les pilotes bénévoles de l’aéroclub ont animé un briefing pour que chacun comprenne les bases du vol, les consignes de sécurité et le fonctionnement de l’appareil.",
+    "À midi, un barbecue a offert à tous l’occasion de se détendre.",
+    "Un immense merci à l’Aéroclub du Val de Seine et à ses pilotes bénévoles pour leur accueil chaleureux et leur professionnalisme. Cette journée n’aurait pas été possible sans leur engagement."
+   ],
+   "couverture": "jv2025-1",
+   "photos": [
+    {
+     "image": "jv2025-1"
+    },
+    {
+     "image": "jv2025-2"
+    },
+    {
+     "image": "jv2025-3"
+    },
+    {
+     "image": "jv2025-4"
+    }
+   ],
+   "type": "vol"
+  },
+  {
+   "id": "planeur-2024",
+   "titre": "Stage planeur à Angers Marcé",
+   "debut": "2024-06",
+   "texte": [
+    "En juin 2024, le pôle Sport a organisé un stage planeur de 5 jours à l’aérodrome d’Angers Marcé.",
+    "Ce séjour a offert à nos membres une immersion totale dans le vol non motorisé, pour goûter à des sensations inédites et vivre une expérience aérienne toute en douceur."
+   ],
+   "couverture": "stage2024-3",
+   "photos": [
+    {
+     "image": "stage2024-3"
+    },
+    {
+     "image": "stage1"
+    },
+    {
+     "image": "stage2024-2"
+    }
+   ],
+   "type": "stage"
+  },
+  {
+   "id": "jv-2024",
+   "titre": "Journée vol aux Mureaux",
+   "debut": "2024-04-06",
+   "texte": [
+    "Le samedi 6 avril 2024, depuis l’aérodrome des Mureaux et grâce au partenariat avec l’Aéroclub du Val de Seine, chacun a pu s’offrir un vol découverte de 30 minutes au-dessus des Yvelines.",
+    "Avant le vol, les pilotes bénévoles ont animé un briefing sur les principes essentiels du vol et les mesures de sécurité.",
+    "Un grand merci aux pilotes de l’Aéroclub du Val de Seine pour leur professionnalisme et leur passion communicative."
+   ],
+   "couverture": "jv2024-1",
+   "photos": [
+    {
+     "image": "jv2024-1"
+    },
+    {
+     "image": "jv2024-2"
+    },
+    {
+     "image": "jv2024-3"
+    }
+   ],
+   "type": "vol"
+  }
+ ]
 }

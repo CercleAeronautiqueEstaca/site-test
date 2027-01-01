@@ -88,7 +88,7 @@
 #carte:has(.valide){width:min(100vw - 32px,780px);overflow:hidden auto}
 #carte form.valide{grid-template-columns:minmax(0,1fr)}
 #carte .valide .billet{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;border-radius:14px;padding-bottom:26px;position:relative;z-index:1}
-.valide .champs,.valide .mention{display:none}.valide .billet>*{grid-column:1/-1}.valide .haut h2{font-size:1.05rem;color:var(--doux)}.valide .quoi{display:none}
+.valide .champs,.valide .mention{display:none}.suite{grid-column:1/-1;margin-top:12px;color:var(--doux);white-space:pre-line}.valide .billet>*{grid-column:1/-1}.valide .haut h2{font-size:1.05rem;color:var(--doux)}.valide .quoi{display:none}
 .valide .demo{margin:8px 0 14px}.valide .retour{margin:2px 0 0;font-size:1.5rem;font-weight:600;line-height:1.35;letter-spacing:-.015em;outline:0;max-width:30ch}
 #carte .valide .agenda{grid-column:1}.valide .valider{margin-top:20px;border:2px solid var(--encre);padding:14px;background:#fff;color:var(--encre)}.valide .agenda{margin-top:20px}.valide .agenda:not([hidden])+.valider{grid-column:2}
 @media(hover:hover){.valide .valider:hover{background:var(--encre);color:var(--vif)}.agenda:hover{background:#333}}
@@ -127,7 +127,7 @@
 /* Annonce d’un événement, d’une journée vol ou d’un stage */
 .prochain{display:grid;grid-template-columns:1.5fr 1fr;gap:26px 60px;padding:34px 0;border-top:3px solid var(--encre)}
 .prochain h3{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:12px}
-.prochain p{color:var(--doux);max-width:60ch}
+.prochain p{color:var(--doux);max-width:60ch}.prochain p+p{margin-top:14px}
 .prochain .exemple{display:inline-block;background:var(--vif);color:var(--encre);font-weight:600;font-size:.9rem;padding:3px 12px;border-radius:4px;margin-bottom:14px}
 .prochain dl{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;margin-bottom:24px}
 .prochain dt{color:var(--doux)}.prochain dd{font-weight:600}
@@ -135,9 +135,9 @@
 .affiche{grid-row:1/3;justify-self:start;align-self:start;padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px;overflow:hidden}.affiche img{display:block;max-width:100%;max-height:640px}
 @media(hover:hover){.affiche:hover img{opacity:.88}}
 @media(max-width:800px){.prochain{grid-template-columns:minmax(0,1fr)}.illustre{grid-template-rows:none}.illustre>div,.affiche{grid-column:auto;grid-row:auto}.affiche{justify-self:center}.affiche img{max-height:72vh}}
-/* Questions et documents demandés à l’inscription */
+/* Questions posées à l’inscription */
 .demo{background:var(--vif);font-weight:600;font-size:.92rem;border-radius:6px;padding:9px 13px;margin:-8px 0 20px}
-[data-questions],[data-documents]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}[data-questions]:empty,[data-documents]:empty{display:none}
+[data-questions]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}[data-questions]:empty{display:none}
 /* créneaux horaires : une case par créneau, avec les places qui restent */
 .creneaux>div{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
 .creneaux label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:52px;border:1.5px solid #7c868f;border-radius:8px;cursor:pointer;transition:background .15s}
@@ -147,20 +147,34 @@
 .jours label:has(:disabled),.creneaux label:has(:disabled){background:#ececec;border-color:#c4c9ce;color:#5c5c5c;cursor:not-allowed}.jours label:has(:disabled) input,.creneaux label:has(:disabled) input{cursor:not-allowed}.jours label:has(:disabled) small,.creneaux label:has(:disabled) small{color:inherit}
 @media(max-width:480px){.creneaux>div{grid-template-columns:minmax(0,1fr)}}
 .seances{display:grid;gap:4px}.seances span{display:flex;justify-content:space-between;gap:14px}.seances small{font-size:.92em;font-weight:400;white-space:nowrap}
-/* oui ou non : deux boutons côte à côte, à droite de la question */
-[data-questions] fieldset{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-width:0}[data-questions] legend{float:left;flex:1 1 220px;padding:0}
-.champs [data-questions] label{position:relative;display:flex;align-items:center;cursor:pointer;margin:0;min-height:44px;min-width:74px;padding:0 18px;justify-content:center;border:1.5px solid #8a8a8a;border-radius:6px;font-weight:600}
-.champs [data-questions] input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-[data-questions] label:has(:checked){background:var(--encre);border-color:var(--encre);color:var(--vif)}[data-questions] label:has(:focus-visible){outline:3px solid var(--vif);outline-offset:1px}
+/* oui ou non : deux boutons à droite de la question ; choix et cases : une réponse par ligne */
+[data-questions] fieldset[hidden]{display:none}[data-questions] legend{padding:0;font-weight:500;line-height:1.4}
+.q-ouinon{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.q-ouinon legend{float:left;flex:1 1 220px}.q-ouinon .options{display:flex;gap:10px}
+.options label{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px;border:1.5px solid #7c868f;border-radius:8px;font-weight:600;font-size:.98rem;line-height:1.35;cursor:pointer}
+.q-ouinon .options label{min-width:78px;justify-content:center;padding:0 18px}.champs .q-ouinon input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+:is(.q-choix,.q-cases) .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:9px}
+.options label:has(:checked){border-color:var(--encre);background:color-mix(in srgb,var(--vif) 16%,#fff)}.q-ouinon .options label:has(:checked){background:var(--encre);color:var(--vif)}
+.options label:has(:focus-visible){outline:3px solid var(--vif);outline-offset:1px}.options :focus-visible{outline:0}
+.case{display:block;background:#f4f6f8;border:1.5px solid #7c868f;border-radius:8px;padding:9px 14px 7px;font-size:.84rem;font-weight:500;line-height:1.35;color:var(--doux);cursor:text}
+.case:focus-within{background:#fff;border-color:var(--encre);box-shadow:0 0 0 1.5px var(--encre),0 0 0 5px var(--vif)}.case:has(:user-invalid):not(:focus-within){border-color:#a92a1c;background:#fdf1ef}
+.case :is(input,textarea){display:block;width:100%;margin:1px 0 0;padding:3px 0 4px;font:600 1.1rem/1.4 Poppins,sans-serif;color:var(--encre);background:none;border:0;outline:0;resize:vertical}
+/* question qui dépend de la précédente : elle se déplie dessous */
+.liee{padding-left:16px;border-left:3px solid var(--vif)!important;animation:deplie .22s ease-out}@keyframes deplie{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.liee{animation:none}}
 /* document à joindre : toute la ligne ouvre le choix du fichier */
 .fichier{position:relative;display:flex;align-items:center;gap:14px;padding:11px 13px;border:1.5px dashed #8a8a8a;border-radius:6px;font-weight:500;font-size:.95rem;cursor:pointer}
 .fichier span{flex:1;min-width:0}.fichier small{display:block;font-weight:400;font-size:.85rem;color:var(--doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fichier i{flex:none;font:600 .92rem Poppins,sans-serif;background:#ececec;border-radius:4px;padding:9px 14px}
 .champs .fichier input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .fichier.plein{border-style:solid;border-color:var(--encre)}.fichier.plein small{color:var(--encre);font-weight:500}.fichier:has(:focus-visible){outline:3px solid var(--vif);outline-offset:1px}
-@media(hover:hover){.fichier:hover{border-color:var(--encre)}[data-questions] label:hover{border-color:var(--encre)}}
-@media(max-width:480px){[data-questions] legend{flex-basis:100%}.champs [data-questions] label{flex:1}}
+@media(hover:hover){.fichier:hover,.options label:hover{border-color:var(--encre)}}
+@media(max-width:480px){.q-ouinon legend{flex-basis:100%}.q-ouinon .options{flex:1}.q-ouinon .options label{flex:1}}
 .demander{margin-top:14px;font-size:.95rem}.demander a{text-underline-offset:4px;display:inline-block;padding:4px 0}
 /* téléphone : rien sous 14 px */
-@media(max-width:800px){.mention,.champs>label:not(.coche),.coche small,.jours label,.vol-infos dt,.creneaux small,.fichier small{font-size:.9rem}}
+@media(max-width:800px){.mention,.champs>label:not(.coche),.coche small,.jours label,.vol-infos dt,.creneaux small,.fichier small,.case{font-size:.9rem}}
 .vers-post{display:inline-flex;align-items:center;gap:10px;margin-top:18px;min-height:44px;font-weight:600;color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}.vers-post svg{width:22px;height:22px;flex:none}
+/* un retour à la ligne dans une fiche en est un sur la page */
+.prochain p,.vol p,.activite .corps p{white-space:pre-line}
+/* pièces jointes */
+.pieces{list-style:none;padding:0;margin-top:20px;display:grid;gap:8px;max-width:60ch}.pieces a{display:flex;align-items:center;gap:14px;min-height:48px;padding:8px 14px;border:1.5px solid currentColor;border-radius:8px;color:inherit;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.pieces span{margin-left:auto;flex:none;font-weight:500;font-size:.9rem;color:var(--doux)}@media(hover:hover){.pieces a:hover{background:var(--encre);color:var(--vif)}.pieces a:hover span{color:inherit}}

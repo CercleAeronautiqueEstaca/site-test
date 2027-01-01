@@ -8,7 +8,6 @@ Promise.all([charge('actus'),charge('evenements'),charge('sport'),charge('journa
   met(actus,'actus.actus','img/ajouts/','');
   met(ev.aVenir,'evenements.aVenir','img/ev/','evenements.html');met(ev.passes,'evenements.passes','img/ev/','evenements.html');
   met(sp.aVenir,'sport.aVenir','img/sp/','sport.html');met(sp.passes,'sport.passes','img/sp/','sport.html');
-  sp.activites.forEach((a,k)=>{if(!a.masque)met(a.editions,`sport.activites.${k}.editions`,'img/sp/','sport.html',a.type?typeDe(a)[0]:a.titre);});
   // avancées des projets : une vidéo ou une publication se lit tout de suite, sinon on ouvre la page du projet
   for(const [e,n] of visibles(jo.nouvelles)){const p=projets.find(x=>x.id===e.projet&&!x.masque);if(p&&e.debut)L.push({e,fiche:'journal.nouvelles.'+n,dossier:'img/ajouts/',lien:Site.post(e.post)?e.post:p.page?p.page+'#avancees':'',genre:p.nom,brut:1,futur:false,rang:2});}
   const d=x=>x.e.debut||'';L.sort((a,b)=>a.rang-b.rang||(a.rang===1?d(a).localeCompare(d(b)):d(b).localeCompare(d(a))));

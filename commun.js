@@ -3,6 +3,8 @@ const $=(s,p=document)=>p.querySelector(s), el=(t,c,x)=>{const e=document.create
 // une date « 2027-01-28 », ou un créneau « 2027-01-28 14:00-14:30 »
 const heures=h=>h.split('-').map(t=>t.replace(/^0/,'').replace(':00','\u00a0h').replace(':','\u00a0h\u00a0')).join(' à ');
 const jour=d=>new Date(d.slice(0,10)+'T12:00'), long=d=>d?jour(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(d[10]?', '+heures(d.slice(11)):''):'À préciser';
+// heure d'une fiche : « 13:00 », « 13:00-17:00 », ou un texte libre. Ouverture et fermeture des inscriptions : « 2027-01-12 » ou « 2027-01-12T18:00 »
+const motHeure=h=>/^\d\d:\d\d(-\d\d:\d\d)?$/.test(h||'')?heures(h):h||'', moment=d=>long(d.slice(0,10))+(d[10]?' à '+heures(d.slice(11)):'');
 // Photo d'un contenu : « nom » dans le dossier de la page, ou « img/ajouts/nom » si elle vient du mode admin. suf « -p » = vignette
 const photoDe=(dossier,nom,suf='')=>(nom.includes('/')?nom:dossier+nom)+suf+'.webp';
 // Éléments visibles d'une liste, avec leur rang dans le fichier (le mode admin s'en sert pour les retrouver)
@@ -17,12 +19,12 @@ function joursOuverts(e){const r=[],d=new Date();d.setHours(12,0,0,0);
   for(let k=1;k<=70&&(k<=42||!r.length);k++){d.setDate(d.getDate()+1);const t=iso(d),H=e.jourSemaine[d.getDay()];if(H&&!(e.sansSeance||[]).includes(t)&&(!H.length||creneauxDe(e,t).length))r.push(t);}
   return r;}
 
-// Types d'événements : [au singulier, au pluriel]. Journées vol et stages sont seulement sur la page Sport (data/sport.json), le reste seulement sur Événements.
-let TYPES={conference:['Conférence','Conférences'],visite:['Visite','Visites'],voyage:['Voyage','Voyages'],soiree:['Soirée','Soirées'],vol:['Journée vol','Journées vol'],stage:['Stage','Stages']};
+// Types d'événements : [au singulier, au pluriel]. Journées vol, stages et formations sont seulement sur la page Sport (data/sport.json), le reste seulement sur Événements.
+let TYPES={conference:['Conférence','Conférences'],visite:['Visite','Visites'],voyage:['Voyage','Voyages'],soiree:['Soirée','Soirées'],vol:['Journée vol','Journées vol'],stage:['Stage','Stages'],formation:['Formation','Formations']};
 
 // Réglages du site (data/reglages.json) : service d'inscription, types d'événements, phrases modifiables en mode admin
 const reglages=fetch('data/reglages.json').then(r=>r.json());
-const typesPrets=reglages.then(r=>{if(r.types?.length)TYPES={...Object.fromEntries(r.types.map(t=>[t.id,[t.nom,t.pluriel||t.nom]])),vol:TYPES.vol,stage:TYPES.stage};}).catch(()=>{});
+const typesPrets=reglages.then(r=>{if(r.types?.length)TYPES={...Object.fromEntries(r.types.map(t=>[t.id,[t.nom,t.pluriel||t.nom]])),vol:TYPES.vol,stage:TYPES.stage,formation:TYPES.formation};}).catch(()=>{});
 const typeDe=e=>TYPES[e.type]||['Événement','Événements'];
 // une phrase du site : le texte d'origine, remplacé par celui des réglages s'il y en a un
 const phrase=(cle,n)=>{reglages.then(r=>{const t=r.textes?.[cle];if(t)n.textContent=t;}).catch(()=>{});return n;};
@@ -31,8 +33,8 @@ const phrase=(cle,n)=>{reglages.then(r=>{const t=r.textes?.[cle];if(t)n.textCont
 function annonce(e,fiche){
   const a=el('article','prochain'),g=el('div'),d=el('div'),dl=el('dl');a.dataset.fiche=fiche;a.id=e.id;
   if(e.exemple)g.append(el('span','exemple','Exemple à remplacer'));
-  g.append(el('h3','',e.titre),...e.texte.map(t=>el('p','',t)));if(e.post)g.append(versPost(e));
-  for(const [k,v] of [['Type',typeDe(e)[0]],['Date',e.fin&&e.fin!==e.debut?`Du ${long(e.debut)} au ${long(e.fin)}`:long(e.debut)],['Heure',e.heure],['Lieu',e.lieu]])dl.append(el('dt','',k),el('dd','',v||'À préciser'));
+  g.append(el('h3','',e.titre),...e.texte.map(t=>el('p','',t)));if(e.pieces?.length)g.append(pieces(e));if(e.post)g.append(versPost(e));
+  for(const [k,v] of [['Type',typeDe(e)[0]],['Date',e.fin&&e.fin!==e.debut?`Du ${long(e.debut)} au ${long(e.fin)}`:long(e.debut)],['Heure',motHeure(e.heure)],['Lieu',e.lieu]])dl.append(el('dt','',k),el('dd','',v||'À préciser'));
   if(motPlaces(e)){const p=el('dd'),maj=()=>p.textContent=motPlaces(e);maj();addEventListener('cae:places',maj);dl.append(el('dt','','Places'),p);}
   // inscription : « formulaire » ouvre la carte d'embarquement, une adresse https ouvre HelloAsso ou autre, vide = entrée libre
   d.append(dl,e.inscription?porte(e):phrase('libre',el('p','','Entrée libre, sans inscription.')));
@@ -55,11 +57,13 @@ function ligneCarnet(e,dossier,genre,fiche,vedette){
   // le détail n'est construit qu'à l'ouverture : les photos ne se chargent pas avant
   v.addEventListener('toggle',()=>{if(!v.open||$('.detail',v))return;
     const d=el('div','detail');for(const x of e.texte.slice(1))d.append(x.startsWith('# ')?el('h5','',x.slice(2)):el('p','',x));
-    if(e.photos?.length)d.append(vignettes(e,dossier));if(e.post)d.append(versPost(e));v.append(d);});
+    if(e.photos?.length)d.append(vignettes(e,dossier));if(e.pieces?.length)d.append(pieces(e));if(e.post)d.append(versPost(e));v.append(d);});
   return v;
 }
 // lien vers la publication Instagram ou LinkedIn : elle s'ouvre dans le lecteur (mobile.js)
 function versPost(e){const p=Site.post(e.post),a=el('a','vers-post');a.href=e.post;a.target='_blank';a.rel='noopener';if(p)a.innerHTML=Site.sigle(p.reseau,'currentColor');a.append(p?(p.video?'Voir la vidéo ':'Lire la publication ')+p.reseau:'Voir la publication');return a;}
+// pièces jointes : PDF ou image, à ouvrir dans un nouvel onglet
+function pieces(e){const u=el('ul','pieces');u.append(...e.pieces.map(p=>{const l=el('li'),a=el('a','',p.nom);a.href=p.fichier;a.target='_blank';a.rel='noopener';a.append(el('span','',/\.pdf$/.test(p.fichier)?'PDF':'Image'));l.append(a);return l;}));return u;}
 function vignettes(e,dossier){
   const p=el('div','photos');
   e.photos.forEach((f,i)=>{const b=el('button'),m=el('img');b.type='button';m.src=photoDe(dossier,f.image,'-p');m.alt=f.affiche?`Affiche, ${e.titre}`:`${e.titre}, photo ${i+1}`;b.append(m);b.onclick=()=>agrandir(e,i,dossier);p.append(b);});
@@ -76,28 +80,28 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="carte" aria-labelledby
       <p class="quoi"></p>
       <p class="demo" hidden>Démonstration : rien n’est envoyé ni enregistré.</p>
       <div class="champs">
-        <fieldset class="large jours" data-creneau hidden><legend>Choisissez votre jour</legend><div></div></fieldset>
-        <fieldset class="large creneaux" data-horaires hidden><legend>Choisissez votre créneau</legend><div></div></fieldset>
-        <h3 class="large">Le passager</h3>
+        <fieldset class="large jours" data-creneau hidden><legend data-t="choixJour">Choisissez votre jour</legend><div></div></fieldset>
+        <fieldset class="large creneaux" data-horaires hidden><legend data-t="choixCreneau">Choisissez votre créneau</legend><div></div></fieldset>
+        <h3 class="large" data-t="passager">Le passager</h3>
         <label>Prénom<input name="prenom" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" required></label>
         <label>Nom<input name="nom" autocomplete="family-name" autocapitalize="words" enterkeyhint="next" required></label>
         <label>Numéro étudiant<input name="numero" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" maxlength="15" pattern="[A-Za-z0-9\\-]{3,15}" title="Des chiffres et des lettres, sans espace" required></label>
         <label>E-mail ESTACA<input name="mail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="done" required></label>
         <label class="piege" aria-hidden="true">Ne pas remplir<input name="site" tabindex="-1" autocomplete="off"></label>
-        <label class="large coche" data-adherent hidden><input type="checkbox" name="adherent" value="Oui"><span>Je suis adhérent du CAE cette année<small>Cette activité est réservée aux adhérents.</small></span></label>
-        <h3 class="large" data-reste hidden>Avant d’embarquer</h3>
+        <label class="large coche" data-adherent hidden><input type="checkbox" name="adherent" value="Oui"><span><span data-t="adherent">Je suis adhérent du CAE cette année</span><small data-t="adherentNote">Cette activité est réservée aux adhérents.</small></span></label>
+        <h3 class="large" data-reste data-t="reste" hidden>Avant d’embarquer</h3>
         <div class="large" data-questions></div>
-        <div class="large" data-documents></div>
       </div>
       <p class="retour" role="status" tabindex="-1"></p>
-      <a class="agenda" target="_blank" rel="noopener" hidden>Ajouter à mon agenda</a>
+      <p class="suite" hidden></p>
+      <a class="agenda" target="_blank" rel="noopener" hidden data-t="agenda">Ajouter à mon agenda</a>
       <button class="valider">S’inscrire</button>
       <p class="mention">Le CAE utilise ces informations uniquement pour organiser l’activité et les efface trois mois après<span data-docs hidden> (les documents, un mois après)</span>. Pour les corriger ou les supprimer : <a href="mailto:cercleaero@estaca.eu">cercleaero@estaca.eu</a>.</p>
     </div>
     <div class="fente"><div class="pass" aria-hidden="true">
       <div class="date"><span data-s="haut"></span><b data-s="gros"></b><span data-s="bas"></span><strong data-s="heure"></strong></div>
       <div class="vol-infos"><img src="img/logo-blanc.png" alt="">
-        <dl><div class="nom"><dt>Passager</dt><dd data-s="nom"></dd></div><div><dt data-s="mot"></dt><dd data-s="titre"></dd></div><div><dt>Lieu</dt><dd data-s="lieu"></dd></div></dl>
+        <dl><div class="nom"><dt data-t="billetNom">Passager</dt><dd data-s="nom"></dd></div><div><dt data-s="mot"></dt><dd data-s="titre"></dd></div><div><dt data-t="billetLieu">Lieu</dt><dd data-s="lieu"></dd></div></dl>
         <i class="barres"></i></div>
     </div></div>
   </form>
@@ -121,27 +125,32 @@ async function appel(corps){const {inscriptions}=await reglages;if(inscriptions=
 let comptes=null;                                        // {« id|date » : [inscrits, en attente]}, ou null tant qu'on ne sait pas
 const compter=()=>appel({action:'places'}).then(c=>{comptes=c;dispatchEvent(new Event('cae:places'));}).catch(e=>console.error(e));
 // adresse vide dans data/reglages.json : pas encore de service, on s'inscrit par e-mail
-let parMail=false,domaines=["estaca.eu"];reglages.then(r=>{if(r.domaines?.length)domaines=r.domaines;$('.demo',carte).hidden=r.inscriptions!=='demo';if(r.inscriptions)compter();else{parMail=true;dispatchEvent(new Event('cae:places'));}});
-const courrier=e=>`mailto:cercleaero@estaca.eu?subject=${encodeURIComponent('Inscription : '+e.titre)}&body=${encodeURIComponent(`Bonjour,\n\nJe souhaite m’inscrire : ${e.titre}.\n${e.jours?'Jour souhaité :':'Date : '+long(e.debut)}\n\nNom :\nPrénom :\nNuméro étudiant :\nE-mail ESTACA :\n${e.adherents?'Adhérent du CAE (oui ou non) :\n':''}${(e.questions||[]).map(q=>q+' (oui ou non) :\n').join('')}${e.documents?.length?'\nÀ joindre à cet e-mail : '+e.documents.map(d=>d.nom+(d.facultatif?' (facultatif)':'')).join(', ')+'\n':''}`)}`;
+let demo=false,parMail=false,domaines=["estaca.eu"];reglages.then(r=>{if(r.domaines?.length)domaines=r.domaines;demo=r.inscriptions==='demo';if(r.inscriptions)compter();else{parMail=true;dispatchEvent(new Event('cae:places'));}});
+const courrier=e=>`mailto:cercleaero@estaca.eu?subject=${encodeURIComponent('Inscription : '+e.titre)}&body=${encodeURIComponent(`Bonjour,\n\nJe souhaite m’inscrire : ${e.titre}.\n${e.jours?'Jour souhaité :':'Date : '+long(e.debut)}\n\nNom :\nPrénom :\nNuméro étudiant :\nE-mail ESTACA :\n${e.adherents?'Adhérent du CAE (oui ou non) :\n':''}${(e.questions||[]).map(q=>q.q+(q.t==='fichier'?' : à joindre à cet e-mail':' :')+'\n').join('')}`)}`;
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-// Un événement est passé le lendemain de son dernier jour
-const estPasse=e=>{const f=e.fin||e.debut;return !!f&&f<iso(new Date());};
-const aCommence=e=>!!e.debut&&e.debut<iso(new Date());
+// Un événement est passé à son heure de fin, ou le lendemain de son dernier jour s'il n'en a pas
+// L'heure est celle de Paris. Une date sans heure compte jusqu'au soir.
+const maintenant=()=>new Date().toLocaleString('sv-SE',{timeZone:'Europe/Paris'}).slice(0,16).replace(' ','T');
+const fini=(d,m=maintenant())=>!!d&&(d.length>10?m>=d:m.slice(0,d.length)>d);
+const bornes=e=>/^\d\d:\d\d/.test(e.heure||'')?e.heure.split('-'):[];
+const debutDe=e=>e.debut&&e.debut+(bornes(e)[0]?'T'+bornes(e)[0]:'');
+const estPasse=e=>{const f=e.fin||e.debut,h=bornes(e)[1];return fini(f&&f+(h?'T'+h:''));};
+const aCommence=e=>fini(debutDe(e));
 // État d'un événement, ou d'une séance s'il y en a chaque semaine
 function etatDe(e,date=e.debut||''){
-  const auj=iso(new Date()),n=/^\d+$/.test(e.places??'')?+e.places:null,[pris,attente]=comptes?.[e.id+'|'+date]||[0,0];
-  return{clos:[e.limite,e.debut].some(d=>d&&d<auj),bientot:!!e.ouverture&&e.ouverture>auj,n,su:!!comptes,reste:n===null?null:Math.max(0,n-pris),plein:n!==null&&!!comptes&&pris>=n,attente};}
+  const m=maintenant(),n=/^\d+$/.test(e.places??'')?+e.places:null,[pris,attente]=comptes?.[e.id+'|'+date]||[0,0];
+  return{clos:fini(e.limite,m)||fini(debutDe(e),m),bientot:!!e.ouverture&&!fini(e.ouverture.length>10?e.ouverture:e.ouverture+'T00:00',m),n,su:!!comptes,reste:n===null?null:Math.max(0,n-pris),plein:n!==null&&!!comptes&&pris>=n,attente};}
 const pl=n=>`${n} place${n>1?'s':''}`;
 function motPlaces(e){if(e.inscription!=='formulaire')return e.places?String(e.places):'';const s=etatDe(e);
   return s.n===null?'Sans limite':!s.su||s.clos?pl(s.n):s.plein?`Complet (${pl(s.n)})`:`${s.reste} sur ${s.n} encore libre${s.reste>1?'s':''}`;}
 // Bouton d'inscription, redessiné quand le compte des places change
 function porte(e,mot='S’inscrire'){
-  const z=el('div','porte'),dessine=()=>{z.replaceChildren();
-    if(aCommence(e)){z.append(el('p','etat','Inscriptions closes.'));return;}
-    if(/^https:/.test(e.inscription)){const b=el('a','bouton',mot);b.href=e.inscription;b.target='_blank';b.rel='noopener';z.append(b);return;}
+  let attend;const z=el('div','porte'),dessine=()=>{z.replaceChildren();clearTimeout(attend);
     const s=etatDe(e);if(s.clos){z.append(el('p','etat','Inscriptions closes.'));return;}
-    if(s.bientot){z.append(el('p','etat',`Les inscriptions ouvrent le ${long(e.ouverture)}.`));return;}
-    const regles=[e.adherents&&'Réservé aux adhérents du CAE.',e.limite&&`Inscriptions jusqu’au ${long(e.limite)}.`].filter(Boolean);
+    // la page restée ouverte montre le bouton à l'heure dite
+    if(s.bientot){z.append(el('p','etat',`Les inscriptions ouvrent le ${moment(e.ouverture)}.`));attend=setTimeout(dessine,10000);return;}
+    const regles=[e.adherents&&'Réservé aux adhérents du CAE.',e.limite&&`Inscriptions jusqu’au ${moment(e.limite)}.`].filter(Boolean);
+    if(/^https:/.test(e.inscription)){const b=el('a','bouton',mot==='S’inscrire'&&/helloasso\.com/.test(e.inscription)?'S’inscrire sur HelloAsso':mot);b.href=e.inscription;b.target='_blank';b.rel='noopener';z.append(b);if(regles.length)z.append(el('p','etat',regles.join(' ')));return;}
     if(parMail){const b=el('a','bouton',mot);b.href=courrier(e);z.append(b,el('p','etat',['L’inscription se fait par e-mail.',...regles].join(' ')));return;}
     const plein=s.plein&&!e.jours;if(plein&&!e.attente){z.append(phrase('complet',el('p','etat','C’est complet.')));return;}
     const b=el('button','bouton',plein?'Rejoindre la liste d’attente':mot);b.type='button';b.onclick=()=>embarquer(e);z.append(b);
@@ -150,7 +159,10 @@ function porte(e,mot='S’inscrire'){
   dessine();addEventListener('cae:places',dessine);return z;}
 
 // ---------- Inscription ----------
-phrase('carte',$('#carte-titre'));reglages.then(r=>{const t=r.textes?.mention;if(t)$('#carte .mention').textContent=t;}).catch(()=>{});
+phrase('carte',$('#carte-titre'));
+// textes de la carte et du billet, modifiables en mode admin (Billets et e-mails)
+let dits={};const mot=(cle,origine)=>dits[cle]||origine;
+reglages.then(r=>{dits=r.textes||{};for(const n of document.querySelectorAll('#carte [data-t]'))if(dits[n.dataset.t])n.textContent=dits[n.dataset.t];if(dits.mention)$('#carte .mention').textContent=dits.mention;}).catch(()=>{});
 const carte=$('#carte'),form=$('form',carte),sur=k=>$(`[data-s=${k}]`,carte),retour=$('.retour',carte),valider=$('.valider',carte);let choix=null,occupe=false;
 const dit=(t,mal)=>{retour.textContent=t;retour.classList.toggle('mal',!!mal);};
 // date choisie, avec l'heure si l'activité a des créneaux : « 2027-01-28 14:00-14:30 » ; vide tant que le choix n'est pas complet
@@ -161,12 +173,12 @@ function barres(t){let n=7,x=0;const L=[];for(let i=0;x<100;i++){n=(n*31+(t.char
 // la carte suit la saisie : grande date (ou rang sur la liste d'attente), passager, vol
 function dessinePass(rang){const d=choix.jours?creneauChoisi()||coche('creneau'):choix.debut||'',nom=`${form.prenom.value} ${form.nom.value}`.trim(),dit=o=>jour(d).toLocaleDateString('fr-FR',o);
   const [haut,gros,bas]=rang?['Votre rang',rang+(rang>1?'e':'er'),'sur la liste']:d?[dit({weekday:'long'}),jour(d).getDate(),dit({month:'long',year:'numeric'})]:['Date','?',choix.jours?'à choisir':'à préciser'];
-  sur('haut').textContent=haut;sur('gros').textContent=gros;sur('bas').textContent=bas;sur('heure').textContent=rang?(d?long(d):''):d[10]?heures(d.slice(11)):d&&choix.heure||'';
-  sur('nom').textContent=nom||'Votre nom';sur('nom').classList.toggle('attend',!nom);sur('titre').textContent=choix.titre;sur('mot').textContent=choix.mot||'Événement';sur('lieu').textContent=choix.lieu||'À préciser';
+  sur('haut').textContent=haut;sur('gros').textContent=gros;sur('bas').textContent=bas;sur('heure').textContent=rang?(d?long(d):''):d[10]?heures(d.slice(11)):d&&motHeure(choix.heure)||'';
+  sur('nom').textContent=nom||mot('billetVide','Votre nom');sur('nom').classList.toggle('attend',!nom);sur('titre').textContent=choix.titre;sur('mot').textContent=choix.mot==='Activité'?mot('billetActivite','Activité'):mot('billetEvenement','Événement');sur('lieu').textContent=choix.lieu||'À préciser';
   $('.barres',carte).style.backgroundImage=barres(nom+d+choix.titre+form.numero.value);}
 // même lien que dans l'e-mail de confirmation : ouvre l'agenda Outlook, sur le créneau ou sur la journée
-function lienAgenda(d){const j=d.slice(0,10),h=d[10]?d.slice(11).split('-'):null,l=new Date(j+'T12:00');l.setDate(l.getDate()+1);
-  return 'https://outlook.office.com/calendar/deeplink/compose?'+new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',...(h?{startdt:`${j}T${h[0]}:00`,enddt:`${j}T${h[1]}:00`}:{allday:'true',startdt:j,enddt:iso(l)}),subject:'CAE : '+choix.titre+(!h&&choix.heure?` (${choix.heure})`:''),location:choix.lieu||''}).toString().replace(/\+/g,'%20');}
+function lienAgenda(d){const j=d.slice(0,10),b=bornes(choix),h=d[10]?d.slice(11).split('-'):b[1]?b:null,z=choix.fin||j,l=new Date(z+'T12:00');l.setDate(l.getDate()+1);
+  return 'https://outlook.office.com/calendar/deeplink/compose?'+new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',...(h?{startdt:`${j}T${h[0]}:00`,enddt:`${d[10]?j:z}T${h[1]}:00`}:{allday:'true',startdt:j,enddt:iso(l)}),subject:'CAE : '+choix.titre+(!h&&choix.heure?` (${motHeure(choix.heure)})`:''),location:choix.lieu||''}).toString().replace(/\+/g,'%20');}
 // une case par jour ouvert, avec les places qui restent
 function dessineJours(){const z=$('[data-creneau]',carte),pris=coche('creneau');z.hidden=!choix.jours;
   $('div',z).replaceChildren(...(choix.jours||[]).map(j=>{const H=creneauxDe(choix,j),S=(H.length?H.map(h=>j+' '+h):[j]).map(k=>etatDe(choix,k)),n=S.every(s=>s.su&&s.n!==null)?S.reduce((t,s)=>t+s.reste,0):null,ferme=n===0&&!choix.attente,l=el('label'),r=el('input'),d=o=>jour(j).toLocaleDateString('fr-FR',o);
@@ -176,21 +188,35 @@ function dessineHoraires(){const j=coche('creneau'),z=$('[data-horaires]',carte)
   $('div',z).replaceChildren(...H.map(h=>{const s=etatDe(choix,j+' '+h),l=el('label'),r=el('input'),ferme=s.plein&&!choix.attente;r.type='radio';r.name='horaire';r.value=h;r.required=true;r.disabled=ferme;r.checked=h===pris&&!ferme;
     l.append(r,el('span','',heures(h)),el('small','',s.n===null||!s.su?'':s.plein?(choix.attente?'Liste d’attente':'Complet'):pl(s.reste)));return l;}));}
 addEventListener('cae:places',()=>{if(carte.open&&choix?.jours&&!form.classList.contains('valide')){const ou=document.activeElement?.closest('#carte [type=radio]');dessineJours();dessineHoraires();if(ou)$(`[name=${ou.name}][value="${ou.value}"]`,carte)?.focus();libelle();}});
-function libelle(){const date=choix.jours?creneauChoisi():undefined,plein=(!choix.jours||date)&&etatDe(choix,date).plein;valider.textContent=plein&&choix.attente?'Rejoindre la liste d’attente':choix.bouton||'S’inscrire';dessinePass();}
+// Questions de la fiche : {id,q,t,facultatif,choix,si:{q,r}}. « si » : posée seulement si la question q a reçu une des réponses r.
+const CHOIX_Q=q=>q.t==='ouinon'?['Oui','Non']:q.choix||[], zoneQ=id=>$(`[data-q="${id}"]`,carte);
+function dessineQuestion(q){
+  const z=el('fieldset','q-'+q.t),n='q_'+q.id,nom=q.q+(q.facultatif?' (facultatif)':'');z.dataset.q=q.id;if(q.si)z.classList.add('liee');
+  if(['ouinon','choix','cases'].includes(q.t)){z.append(el('legend','',nom));const g=el('div','options');
+    g.append(...CHOIX_Q(q).map(v=>{const l=el('label'),i=el('input');i.type=q.t==='cases'?'checkbox':'radio';i.name=n;i.value=v;i.required=q.t!=='cases'&&!q.facultatif;l.append(i,el('span','',v));return l;}));z.append(g);return z;}
+  const l=el('label',q.t==='fichier'?'fichier':'case'),i=el(q.t==='long'?'textarea':'input');i.name=n;i.required=!q.facultatif;
+  if(q.t==='fichier'){const t=el('span','',nom),p=el('small','','PDF ou photo, 5 Mo max'),b=el('i','','Choisir');i.type='file';i.accept='application/pdf,image/jpeg,image/png';
+    i.onchange=()=>{const x=i.files[0];l.classList.toggle('plein',!!x);p.textContent=x?x.name:'PDF ou photo, 5 Mo max';b.textContent=x?'Changer':'Choisir';};t.append(p);l.append(i,t,b);}
+  else{if(q.t==='date')i.type='date';if(q.t==='nombre'){i.type='number';i.inputMode='decimal';i.step='any';}if(q.t==='long')i.rows=3;if(q.t!=='date')i.autocomplete='off';i.maxLength=q.t==='long'?1000:200;l.append(nom,i);}
+  z.append(l);return z;}
+const reponsesDe=q=>{const z=zoneQ(q.id),i=[...z.querySelectorAll('input,textarea')];return ['ouinon','choix','cases'].includes(q.t)?i.filter(x=>x.checked).map(x=>x.value):q.t==='fichier'?[...i[0].files]:[i[0].value.trim()].filter(Boolean);};
+// une question cachée est désactivée : le navigateur ne la réclame pas et elle ne part pas
+function suitQuestions(){const vu={};for(const q of choix.questions||[]){const z=zoneQ(q.id),oui=!q.si||(vu[q.si.q]||[]).some(v=>q.si.r.includes(v));z.hidden=z.disabled=!oui;if(oui)vu[q.id]=reponsesDe(q);
+    if(q.t==='cases')$('input',z).setCustomValidity(oui&&!q.facultatif&&!vu[q.id].length?'Cochez au moins une réponse.':'');}return vu;}
+function libelle(){const date=choix.jours?creneauChoisi():undefined,plein=(!choix.jours||date)&&etatDe(choix,date).plein;valider.textContent=plein&&choix.attente?'Rejoindre la liste d’attente':choix.bouton||mot('envoyer','S’inscrire');dessinePass();}
 function embarquer(e){
-  if(parMail){location.href=courrier(e);return;}
-  choix=e;form.reset();form.mail.setCustomValidity('');form.classList.remove('valide','en-attente');$('.pass',carte).setAttribute('aria-hidden','true');$('.agenda',carte).hidden=true;dit('');valider.disabled=false;
-  $('.quoi',carte).textContent=e.titre+(e.jours||!e.debut?'':`, ${long(e.debut)}${e.heure?', '+e.heure:''}`);
+  if(parMail&&!e.apercu){location.href=courrier(e);return;}
+  choix=e;form.reset();form.mail.setCustomValidity('');form.classList.remove('valide','en-attente');$('.pass',carte).setAttribute('aria-hidden','true');$('.agenda',carte).hidden=true;$('.suite',carte).hidden=true;$('.demo',carte).hidden=!e.apercu&&!demo;$('.demo',carte).textContent=(e.apercu?'Aperçu':'Démonstration')+' : rien n’est envoyé ni enregistré.';dit('');valider.disabled=false;
+  $('.quoi',carte).textContent=e.titre+(e.jours||!e.debut?'':`, ${long(e.debut)}${e.heure?', '+motHeure(e.heure):''}`);
   dessineJours();dessineHoraires();if(e.jours)compter();      // places à jour à l'ouverture
   $('[data-adherent]',carte).hidden=!e.adherents;form.adherent.required=!!e.adherents;
-  // questions et documents choisis dans la fiche, en mode admin
-  $('[data-questions]',carte).replaceChildren(...(e.questions||[]).map((q,i)=>{const f=el('fieldset');f.append(el('legend','',q),...['Oui','Non'].map(v=>{const l=el('label'),r=el('input');r.type='radio';r.name='q'+i;r.value=v;r.required=true;l.append(r,v);return l;}));return f;}));
-  $('[data-documents]',carte).replaceChildren(...(e.documents||[]).map((d,i)=>{const l=el('label','fichier'),f=el('input'),t=el('span','',d.nom+(d.facultatif?' (facultatif)':'')),n=el('small','','PDF ou photo, 5 Mo max'),b=el('i','','Choisir');f.type='file';f.onchange=()=>{const x=f.files[0];l.classList.toggle('plein',!!x);n.textContent=x?x.name:'PDF ou photo, 5 Mo max';b.textContent=x?'Changer':'Choisir';};f.name='d'+i;f.accept='application/pdf,image/jpeg,image/png';f.required=!d.facultatif;t.append(n);l.append(f,t,b);return l;}));
-  $('[data-docs]',carte).hidden=!e.documents?.length;$('[data-reste]',carte).hidden=!e.documents?.length&&!e.questions?.length;
+  // questions choisies dans la fiche, en mode admin
+  $('[data-questions]',carte).replaceChildren(...(e.questions||[]).map(dessineQuestion));suitQuestions();
+  $('[data-docs]',carte).hidden=!e.questions?.some(q=>q.t==='fichier');$('[data-reste]',carte).hidden=!e.questions?.length;
   libelle();
   carte.showModal();carte.scrollTop=0;if(!telephone)(form.querySelector('[name=creneau]:enabled')||form.prenom).focus();      // sur téléphone, le clavier cacherait la carte dès l'ouverture
 }
-form.addEventListener('input',ev=>{if(ev.target.name==='creneau')dessineHoraires();if(!occupe)dit('');libelle();});
+form.addEventListener('input',ev=>{if(ev.target.name==='creneau')dessineHoraires();if(ev.target.closest('[data-questions]'))suitQuestions();if(!occupe)dit('');libelle();});
 // l'adresse doit être celle de l'école (domaines réglés dans data/reglages.json) ; le service d'inscription le vérifie aussi
 const mailEcole=m=>domaines.some(d=>m.trim().toLowerCase().endsWith('@'+d));
 form.mail.addEventListener('input',()=>form.mail.setCustomValidity(!form.mail.value||mailEcole(form.mail.value)?'':'Utilisez votre adresse de l’école, en @'+domaines.join(' ou @')+'.'));
@@ -203,9 +229,10 @@ async function piece(f,nom){
   return new Promise((o,n)=>{const r=new FileReader();r.onload=()=>o({nom,contenu:r.result.split(',')[1]});r.onerror=n;r.readAsDataURL(b);});}
 form.addEventListener('submit',async ev=>{ev.preventDefault();if(occupe)return;if(form.classList.contains('valide')){carte.close();return;}
   occupe=true;valider.disabled=true;dit('Envoi en cours…');const f=form;
-  try{const docs=[];for(const [i,d] of (choix.documents||[]).entries()){const x=f['d'+i].files[0];if(x)docs.push(await piece(x,d.nom));}
-    const r=await appel({action:'inscrire',ev:choix.id,creneau:creneauChoisi(),prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',reponses:Object.fromEntries((choix.questions||[]).map((q,i)=>[q,f['q'+i].value])),docs,site:f.site.value}),mail=r.demo?' C’est une démonstration : aucune inscription n’a été enregistrée.':r.mail?' Vous recevez un e-mail de confirmation.':'';
-    dit(r.etat==='attente'?`${r.deja?'Cette adresse est déjà sur la liste d’attente':'C’est complet, vous êtes sur la liste d’attente'}, en position ${r.rang}.${mail}`:r.deja?'Cette adresse est déjà inscrite. Votre place est réservée.':'Votre place est réservée.'+mail);
+  try{const docs=[],reponses={},vu=suitQuestions();for(const q of choix.questions||[]){const v=vu[q.id];if(!v?.length)continue;if(q.t==='fichier')docs.push({...await piece(v[0],q.q),q:q.id});else reponses[q.id]=q.t==='cases'?v:v[0];}
+    const r=choix.apercu?{etat:'confirme'}:await appel({action:'inscrire',ev:choix.id,creneau:creneauChoisi(),prenom:f.prenom.value,nom:f.nom.value,numero:f.numero.value,mail:f.mail.value,adherent:f.adherent.checked?'Oui':'',reponses,docs,site:f.site.value}),mail=choix.apercu?' C’est un aperçu : rien n’a été enregistré.':r.demo?' C’est une démonstration : aucune inscription n’a été enregistrée.':r.mail?' '+mot('okMail','Vous recevez un e-mail de confirmation.'):'';
+    dit(r.etat==='attente'?`${r.deja?'Cette adresse est déjà sur la liste d’attente':mot('okAttente','C’est complet, vous êtes sur la liste d’attente')}, en position ${r.rang}.${mail}`:(r.deja?'Cette adresse est déjà inscrite. ':'')+mot('ok','Votre place est réservée.')+(r.deja?'':mail));
+    $('.suite',carte).textContent=choix.message||'';$('.suite',carte).hidden=!choix.message||r.etat==='attente';
     const d=choix.jours?creneauChoisi():choix.debut||'',ag=$('.agenda',carte);dessinePass(r.etat==='attente'?r.rang:0);$('.pass',carte).removeAttribute('aria-hidden');ag.hidden=!d||r.etat==='attente';if(!ag.hidden)ag.href=lienAgenda(d);
     f.classList.toggle('en-attente',r.etat==='attente');f.classList.add('valide');valider.textContent='Fermer';carte.scrollTop=0;retour.focus({preventScroll:true});
   }catch(e){dit(e.clair?e.message:'L’inscription n’est pas partie. Vérifiez votre connexion, puis réessayez.',true);}
