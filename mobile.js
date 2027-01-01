@@ -1,4 +1,4 @@
-// Confort sur téléphone, commun à toutes les pages : menu plein écran, barre qui revient quand on remonte, balayage des photos, 3D allégée.
+// Confort sur téléphone, commun à toutes les pages : barre du bas, menu, logo et Adhérer qui reviennent quand on remonte, balayage des photos, 3D allégée.
 // Chargé avant les autres scripts. Sans JavaScript, le menu d'origine reste affiché (voir html.js dans projet.css).
 const telephone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700;
 
@@ -87,33 +87,43 @@ const Site=(()=>{const lus={},lis=f=>lus[f]||=fetch(`data/${f}.json`).then(r=>{i
  document.addEventListener('pointerdown',e=>{if(!bas.contains(e.target))deplie(false);});bas.addEventListener('keydown',e=>{if(e.key==='Escape'&&!volet.hidden){deplie(false);cases.querySelector('[aria-controls]').focus();}});
  volet.addEventListener('click',()=>deplie(false));
 
- // barre du haut, quand celle du bas n'a pas la place (téléphone couché) : cachée en haut de page et quand on descend, visible dès qu'on remonte
+ // barre du haut, avec le logo et Adhérer : cachée en haut de page et quand on descend, visible dès qu'on remonte. Téléphone couché, elle porte aussi le menu
  const barre=cree('div','haut-mobile'),l2=logo.cloneNode(true);l2.querySelector('img').style.filter=getComputedStyle(logo.querySelector('img')).filter;
  const adh2=adherer.cloneNode(true);adh.push(adh2);barre.append(l2,adh2,bouton());barre.inert=true;document.body.append(barre);
  let y0=scrollY,cumul=0,prevu=0;
  const suit=()=>{prevu=0;const y=Math.max(0,scrollY),d=y-y0;y0=y;cumul=d*cumul>0?cumul+d:d;
-   const montre=y>innerHeight*.9&&(barre.inert?cumul<-24:cumul<24);if(montre===barre.inert){barre.inert=!montre;barre.classList.toggle('visible',montre);}};
+   const montre=y>innerHeight*.9&&(barre.inert?cumul<-24:cumul<24);if(montre===barre.inert){barre.inert=!montre;barre.classList.toggle('visible',montre);document.documentElement.classList.toggle('barre-haute',montre);}};
  addEventListener('scroll',()=>{prevu||=requestAnimationFrame(suit);},{passive:true});}
 
 // ---------- Bas de page : les cases du cartouche viennent de data/pied.json (mode admin) ; une case peut reprendre le menu ou la liste des projets ----------
 {const c=document.querySelector('footer .cartouche'),{cree,lis,montres}=Site;
  if(c)Promise.all([lis('pied'),lis('projets').catch(()=>({})),lis('pages').catch(()=>({}))]).then(([{cases},{projets},{menu}])=>{
-   c.replaceChildren(...cases.map((k,n)=>{if(k.masque)return'';const d=cree('div'),u=cree('ul');d.dataset.fiche='pied.cases.'+n;
+   c.replaceChildren(...cases.map((k,n)=>{if(k.masque)return'';const d=cree('div',(k.menu||k.projets)&&!k.lignes?.length?'double':''),u=cree('ul');d.dataset.fiche='pied.cases.'+n;   // « double » : déjà dans la barre du bas sur téléphone
      for(const [t,l] of [...(k.menu?montres(menu).filter(x=>!x.projets).map(x=>[x.nom,x.lien]):[]),...(k.projets?montres(projets).filter(p=>p.page).map(p=>[p.nom,p.page]):[]),...(k.lignes||[])]){const i=cree('li');Site.estLien(l)?i.append(Site.lien(t,l)):i.textContent=t;u.append(i);}
      d.append(cree('h3','',k.titre),u);return d;}).filter(Boolean));}).catch(e=>console.error(e));}
 
 // ---------- « Nos autres projets », sur les pages projet ----------
-{const n=document.querySelector('nav.autres');if(n)Site.lis('projets').then(({projets})=>{const l=Site.montres(projets).filter(p=>p.page&&p.page!==Site.ici);for(const a of n.querySelectorAll('a'))a.remove();n.append(...l.map(p=>Site.lien(p.nom,p.page)));n.hidden=!l.length;}).catch(()=>{});}
+{const n=document.querySelector('nav.autres');if(n)Site.lis('projets').then(({projets})=>{const l=Site.montres(projets).filter(p=>p.page&&p.page!==Site.ici);for(const a of n.querySelectorAll('a'))a.remove();n.append(...l.map(p=>{const a=Site.lien('',p.page);if(p.ecusson){const i=Site.cree('img');i.src=p.ecusson;i.alt='';i.loading='lazy';a.append(i);}a.append(Site.cree('b','',p.nom));return a;}));n.hidden=!l.length;}).catch(()=>{});}
 
-// Galerie : un clic agrandit la photo, avec sa légende (texte alt) ; on passe à la suivante au bouton, au clavier ou en balayant
-{const vignettes=[...document.querySelectorAll('.galerie button')];
-if(vignettes.length){
-  const d=document.createElement('dialog');let rang=0;d.className='agrandi';d.setAttribute('aria-label','Photo agrandie');
-  d.innerHTML='<img alt=""><p></p><div><button type="button" data-pas="-1">Précédente</button><button type="button" data-pas="0">Fermer</button><button type="button" data-pas="1">Suivante</button></div>';document.body.append(d);
-  const montre=()=>{const i=vignettes[rang].querySelector('img');d.querySelector('img').src=i.src;d.querySelector('p').textContent=d.querySelector('img').alt=i.alt;};
-  const pas=n=>{do rang=(rang+n+vignettes.length)%vignettes.length;while(vignettes[rang].closest('[data-masque]'));montre();};
-  vignettes.forEach((v,i)=>v.addEventListener('click',()=>{rang=i;montre();d.showModal();}));
-  d.addEventListener('click',e=>{const p=e.target.dataset?.pas;if(p==='1'||p==='-1')pas(+p);else if(e.target.tagName!=='IMG')d.close();});
+// ---------- Photos et plans : un clic les ouvre en grand, avec leur légende ----------
+// Galeries sur toutes les pages ; sur les pages projet et les pages créées en mode admin, toutes les images du texte aussi.
+// On passe à la suivante au bouton, au clavier ou en balayant ; sur téléphone, toucher l'image ouverte la rapproche, pour lire un plan.
+{const TEXTE='body:not(.accueil,.contact,.event,.sport) :is(main,.blocs) :is(figure,.trio article,.bloc .photo,.bloc.cote) img',GALERIE='.galerie button img',sel=`${TEXTE},${GALERIE}`,toutes=[...document.querySelectorAll(sel)];
+if(toutes.length){
+  for(const i of toutes)if(!i.closest('button,a')){i.tabIndex=0;i.setAttribute('role','button');i.setAttribute('aria-label','Agrandir : '+(i.alt||'photo'));i.classList.add('agrandissable');i.parentElement.classList.add('a-agrandir');}
+  const d=document.createElement('dialog'),petit=matchMedia('(max-width:800px)');let suite=[],rang=0;d.className='agrandi';d.setAttribute('aria-label','Photo agrandie');
+  d.innerHTML='<div class="cadre"><img alt=""></div><p></p><p class="astuce">Touchez l’image pour la rapprocher.</p><div class="pas"><button type="button" data-pas="-1">Précédente</button><button type="button" data-pas="0">Fermer</button><button type="button" data-pas="1">Suivante</button></div>';document.body.append(d);
+  const cadre=d.querySelector('.cadre'),grande=cadre.firstChild,astuce=d.querySelector('.astuce');
+  const pres=(o,x=.5,y=.5)=>{cadre.classList.toggle('pres',o);astuce.textContent=o?'Glissez pour la parcourir, touchez pour revenir.':'Touchez l’image pour la rapprocher.';if(o){cadre.scrollLeft=x*cadre.scrollWidth-cadre.clientWidth/2;cadre.scrollTop=y*cadre.scrollHeight-cadre.clientHeight/2;}};
+  const montre=()=>{const i=suite[rang];pres(false);grande.src=i.src;d.querySelector('p').textContent=grande.alt=i.alt;};
+  const pas=n=>{if(suite.length<2||cadre.classList.contains('pres'))return;rang=(rang+n+suite.length)%suite.length;montre();};
+  // une galerie se feuillette à part ; les autres images, avec celles de la même partie de la page
+  const ouvre=i=>{const g=i.closest('.galerie'),z=g||i.closest('[role=tabpanel],.bloc,main')||document;suite=[...z.querySelectorAll(sel)].filter(x=>!x.closest('[data-masque]')&&x.closest('.galerie')===g);rang=Math.max(0,suite.indexOf(i));
+    for(const b of d.querySelectorAll('[data-pas="1"],[data-pas="-1"]'))b.hidden=suite.length<2;montre();d.showModal();};
+  document.addEventListener('click',e=>{const i=e.target.matches?.(sel)?e.target:e.target.closest?.('.galerie button')?.querySelector('img');if(i&&!i.closest('a'))ouvre(i);});
+  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('img.agrandissable')){e.preventDefault();ouvre(e.target);}});
+  d.addEventListener('click',e=>{const p=e.target.dataset?.pas;if(p==='1'||p==='-1')pas(+p);else if(e.target!==grande)d.close();
+    else if(petit.matches){const r=grande.getBoundingClientRect();pres(!cadre.classList.contains('pres'),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);}});
   d.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pas(1);if(e.key==='ArrowLeft')pas(-1);});balayage(d,pas);
 }}
 

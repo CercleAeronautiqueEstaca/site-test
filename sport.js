@@ -1,9 +1,11 @@
 // Page Sport : les activités viennent de data/sport.json, le Rafale de img/sp/rafale.mp4 (source et licence : img/sp/SOURCE.txt).
+// Sur téléphone, le simulateur se réserve dès le haut de la page, sans chercher sa section plus bas.
+function avecReserver(a,l){const r=el('div','rang'),b=el('button','bouton','Réserver');b.type='button';b.setAttribute('aria-label',`Réserver : ${a.titre}`);b.onclick=()=>embarquer({...a,mot:'Activité',debut:'',jours:joursOuverts(a)});r.append(l,b);return r;}
 // Une activité liée à un type d'événement (« type » dans sa fiche) affiche les dates de « aVenir », puis de « passes » une fois le jour venu.
 fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).then(({activites,aVenir=[],passes=[]})=>{
   const annonces=visibles(aVenir),finis=[...annonces.filter(([e])=>estPasse(e)).map(([e,n])=>[e,n,'aVenir']),...visibles(passes).map(([e,n])=>[e,n,'passes'])];
   for(const [a,n] of visibles(activites)){
-    const l=el('a','',a.titre);l.href='#'+a.id;l.append(el('span','',a.court));$('.activites').append(l);
+    const l=el('a','',a.titre);l.href='#'+a.id;l.append(el('span','',a.court));$('.activites').append(a.jourSemaine!==undefined&&a.inscription==='formulaire'&&joursOuverts(a).length?avecReserver(a,l):l);
     const s=el('section','activite'),h=el('h2','',a.titre),i=el('img'),c=el('div','corps'),g=el('div'),d=el('div'),dl=el('dl');
     s.id=a.id;s.dataset.fiche='sport.activites.'+n;h.id='t-'+a.id;s.setAttribute('aria-labelledby',h.id);if(a.photo)i.src=photoDe('img/sp/',a.photo);i.alt=a.alt||'';i.loading='lazy';
     g.append(...a.texte.map(t=>el('p','',t)));if(a.photos?.length)g.append(vignettes(a,'img/sp/'));
@@ -24,10 +26,15 @@ fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).the
     c.append(g,d);s.append(h,...(a.photo?[i]:[]),c);
     if(a.type){const z=el('div','dates');z.dataset.collection='sport.aVenir';z.dataset.neuf=JSON.stringify({type:a.type});z.dataset.un={vol:'une journée vol',stage:'un stage'}[a.type];z.append(...dates.map(([e,k])=>annonce({...e,mot:'Activité'},'sport.aVenir.'+k)));s.append(z);}
     const avant=[...visibles(a.editions).map(([e,k])=>[e,'img/sp/',`sport.activites.${n}.editions.${k}`]),...(a.type?finis.filter(([e])=>e.type===a.type).map(([e,k,ou])=>[e,'img/sp/',`sport.${ou}.${k}`]):[])].sort(([x],[y])=>y.debut.localeCompare(x.debut));
-    if(avant.length)s.append(el('h3','','Déjà passés'),...avant.map(([e,dossier,fiche])=>ligneCarnet(e,dossier,'',fiche)));
+    if(avant.length)s.append(petitEcran?plie(s,avant.length):el('h3','','Déjà passés'),...avant.map(([e,dossier,fiche])=>ligneCarnet(e,dossier,'',fiche)));
     $('#liste').append(s);}
-  suivreAncre();
+  suivreAncre(()=>deplie(document.getElementById(location.hash.slice(1))?.closest('.activite')));
 }).catch(e=>{console.error(e);$('#liste').append(el('p','','Les activités ne se sont pas chargées. Rechargez la page.'));});
+
+// téléphone : les dates passées sont repliées, pour que la page reste courte
+function plie(s,n){const h=el('h3'),b=el('button','','Déjà passés');b.type='button';b.append(el('span','',n+(n>1?' dates':' date')));b.setAttribute('aria-expanded','false');s.classList.add('replie');
+  b.onclick=()=>b.setAttribute('aria-expanded',!s.classList.toggle('replie'));h.append(b);return h;}
+function deplie(s){s?.classList.remove('replie');s?.querySelector('h3 [aria-expanded]')?.setAttribute('aria-expanded','true');}
 
 // ---------- Le Rafale ----------
 // Vraie vidéo de l'avion, verrouillée au centre de l'image. Chaque image contient l'avion en haut et sa transparence en bas : la carte graphique recompose les deux.

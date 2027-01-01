@@ -112,7 +112,8 @@ body.accueil .billet-a .bouton{margin-top:auto;background:var(--sur);color:var(-
   .partenaires{padding-bottom:64px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.envol{height:auto}.envol .fixe{position:relative}.recit span{opacity:1}.atelier article{animation:none}.billet-a>.talon,.lignes a{transition:none}}
-@media(max-width:800px){.titre .bouton{min-width:min(100%,280px)}.aussi a,.suivre a{display:inline-flex;align-items:center;min-height:48px}.atelier article .bouton{width:100%;text-align:center}}
+.aussi.liens{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.aussi.liens a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:1.5px solid currentColor;border-radius:6px;font-weight:600;text-decoration:none}@media(hover:hover){.aussi.liens a:hover{background:var(--marine);color:#fff}}
+@media(max-width:800px){.titre .bouton{min-width:min(100%,280px)}.aussi.liens a{flex:1 1 100%}.suivre a{padding:14px 0}.atelier article .bouton{width:100%;text-align:center}}
 /* Billets : sur un écran étroit le talon passe sous le billet */
 @media(max-width:480px){
   .billet-a{grid-template-columns:1fr}.billet-a>div{border-radius:14px 14px 0 0;padding:24px 20px}.billet-a .bouton{width:100%;text-align:center}
@@ -125,4 +126,5 @@ body.accueil .billet-a .bouton{margin-top:auto;background:var(--sur);color:var(-
 /* téléphone : l'avion en image, à la place exacte où la 3D viendra (spitfire.js). Le moyeu de l'hélice est à 30 % de la hauteur */
 #vue picture{display:none}
 @media(max-width:800px) and (max-aspect-ratio:9/10){#vue picture{display:block;position:absolute;left:2.308%;width:92.564%;top:30%;transform:translateY(-54.49%)}#vue picture img{display:block;width:100%;height:auto;aspect-ratio:1083/414}}
+@media(max-width:800px){body.accueil main section+section{margin-top:64px}}
 @media(max-width:800px){.debut main>section,.debut footer{content-visibility:auto;contain-intrinsic-size:auto 800px}.plans .profil{width:112vw}}

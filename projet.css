@@ -121,6 +121,7 @@ html:not(.cae-admin) [data-masque]{display:none!important}
 .ouvre-menu,.haut-mobile,.menu-mobile:not([open]){display:none}
 .ouvre-menu,.ferme-menu{font:600 .95rem Poppins,sans-serif;color:inherit;background:none;border:1.5px solid currentColor;border-radius:6px;min-height:44px;padding:0 15px;cursor:pointer}
 @media(hover:none){.bouton:active,.adherer:active,.valider:active,.ouvre-menu:active,.ferme-menu:active,.choix button:active,.galerie button:active,.photos button:active,.lignes a:active,.sponsors a:active,.defile a:active{opacity:.65}}
+.agrandissable{cursor:zoom-in}.vers-suite,.autres img,.astuce{display:none}.autres b{font:inherit}.agrandi img{background:#fff}
 @media(max-width:800px){
   html{scroll-padding-top:76px}
   .js nav:not(.autres,.activites){flex-wrap:nowrap;gap:10px!important;font-size:.95rem!important;padding-top:14px;padding-bottom:14px}
@@ -141,12 +142,26 @@ html:not(.cae-admin) [data-masque]{display:none!important}
   body footer .appel .bouton{padding:14px clamp(14px,5vw,28px)}
   footer .cartouche{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cartouche>*{padding:18px 16px}footer li{padding:0;overflow-wrap:anywhere}footer li a{display:inline-block;padding:9px 0}
   footer .cartouche>:nth-child(n+3){grid-column:1/-1}footer .cartouche>:nth-child(4) ul{display:flex;flex-wrap:wrap;gap:0 24px}
-  .autres{gap:0 28px;padding-bottom:64px}.autres span{width:100%}.autres a{padding:10px 0}
+  .autres{display:block;padding-bottom:64px}.autres span{display:block;margin-bottom:8px}
+  .autres a{display:flex!important;align-items:center;gap:16px;min-height:76px;padding:10px 4px!important;border-top:1px solid var(--trait);text-decoration:none}.autres a:last-child{border-bottom:1px solid var(--trait)}
+  .js nav.autres img{display:block;flex:none;width:54px;height:54px;object-fit:contain}.autres a::after{content:'';flex:none;width:9px;height:9px;margin-left:auto;margin-right:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+  .autres a:active{opacity:.65}
+  /* onglets d'un projet : ils restent en haut pendant la lecture, et descendent quand le logo et Adhérer reviennent */
+  .js .choix{position:sticky;z-index:30;top:10px;background:var(--nuit);box-shadow:0 0 16px 12px var(--nuit);transition:top .25s ease-out}.js.barre-haute .choix{top:70px}
+  [role=tabpanel]{scroll-margin-top:88px}
+  .vers-suite{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;margin-top:34px;border:0;border-radius:8px;background:var(--actif);color:var(--sur-actif);font:600 1.05rem Poppins,sans-serif;cursor:pointer}.vers-suite:active{opacity:.65}
+  .vers-suite::after{content:'';width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+  /* image qu'on peut ouvrir en grand : un repère dans le coin */
+  .a-agrandir{position:relative}.a-agrandir::after{content:'';position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;pointer-events:none;background:rgba(8,16,28,.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.5 9.5h5v5M14.5 22.5h-5v-5M22.5 9.5l-5 5M9.5 22.5l5-5'/%3E%3C/svg%3E")}
   main{padding-bottom:80px}.choix{margin-bottom:46px}.choix button{padding:11px 26px}ol{margin-top:34px}ol li{padding:32px 0}
   .galerie{gap:10px}
+  .agrandi::backdrop{background:rgba(4,8,14,.95)}
   .agrandi{max-width:100vw}.agrandi img{max-width:100vw;max-height:72vh;max-height:72dvh;border-radius:0}.agrandi p{padding:0 16px}
+  .agrandi .astuce{display:block;font-size:.9rem;opacity:.8}
+  /* image rapprochée : elle dépasse de l'écran et se parcourt du doigt */
+  .cadre.pres{width:100vw;height:72vh;height:72dvh;overflow:auto;overscroll-behavior:contain;display:grid}.cadre.pres img{max-width:none;max-height:none;width:max(250vw,100%);margin:auto}
 }
-.agrandi div{display:flex;justify-content:center;gap:8px;margin-top:10px}.agrandi button{margin:0;min-height:44px}
+.agrandi .pas{display:flex;justify-content:center;gap:8px;margin-top:10px}.agrandi button{margin:0;min-height:44px}
 .menu-mobile{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;padding:14px clamp(16px,4vw,56px) 28px;background:var(--actif);color:var(--sur-actif);overflow:hidden auto;overscroll-behavior:contain}
 .menu-mobile[open]{display:flex;flex-direction:column;align-items:flex-start;animation:menu .2s ease-out}@keyframes menu{from{opacity:0}}
 .menu-mobile .ferme-menu{align-self:flex-end;flex:none;margin-bottom:10px}
@@ -161,8 +176,10 @@ html:not(.cae-admin) [data-masque]{display:none!important}
 .barre-bas,.accroche,.descendre{display:none}
 @media(max-width:800px) and (min-height:501px){
   .js{--bas:80px}.cae-admin{--bas:0px}
-  html.js{scroll-padding:18px 0 96px}.js .acces{padding-bottom:calc(20px + var(--bas))}.js body:not(:has(.acces)){padding-bottom:var(--bas)}
-  .js:not(.cae-admin) nav .ouvre-menu,.js:not(.cae-admin) .haut-mobile{display:none}
+  html.js{scroll-padding:72px 0 96px}.js .acces{padding-bottom:calc(20px + var(--bas))}.js body:not(:has(.acces)){padding-bottom:var(--bas)}
+  .js:not(.cae-admin) nav .ouvre-menu,.js:not(.cae-admin) .haut-mobile .ouvre-menu{display:none}
+  /* le menu et les projets sont déjà dans la barre du bas : le bas de page garde l'essentiel */
+  .js:not(.cae-admin) footer :is(.double,.appel img){display:none}
   /* verre dépoli, aux couleurs de la page */
   .js:not(.cae-admin) .barre-bas{display:block;position:fixed;z-index:45;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;color:var(--texte);font-family:Poppins,system-ui,sans-serif}
   .barre-bas ul{list-style:none}
@@ -198,7 +215,7 @@ html:not(.cae-admin) [data-masque]{display:none!important}
 /* ===== Téléphone : rien sous 14 px, et des liens de 48 px ===== */
 @media(max-width:800px){
   figcaption,footer .credit,.acces{font-size:.9rem}.autres span{font-size:.92rem}
-  footer li a,footer .cartouche a{min-height:48px;display:inline-flex!important;align-items:center;min-width:48px;padding:0!important}.acces button{min-height:48px}.autres a{min-height:48px;display:inline-flex;align-items:center}
+  footer li a,footer .cartouche a{min-height:48px;display:inline-flex!important;align-items:center;min-width:48px;padding:0!important}.acces button{min-height:48px}
   .sponsors a,.defile a{display:flex;align-items:center;min-height:48px}
 }
 /* grand téléphone couché ou petite tablette : trois photos par ligne */
