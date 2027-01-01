@@ -1,5 +1,40 @@
 {
- "aVenir": [],
+ "aVenir": [
+  {
+   "type": "visite",
+   "texte": [],
+   "inscription": "formulaire",
+   "attente": true,
+   "titre": "Hangars de maintenance Air France à Roissy CDG",
+   "debut": "2027-02-25",
+   "heure": "13h00",
+   "lieu": "Aéroport de Roissy-CDG",
+   "ouverture": "2027-02-10",
+   "places": 9,
+   "adherents": true,
+   "panneau": "Visite Hangars AirFrance",
+   "id": "hangars-de-maintenance-air-fra-5egb"
+  },
+  {
+   "type": "visite",
+   "texte": [
+    "Le CAE vous propose une journée de visite exceptionnelle ! Au programme :",
+    "Visite du Bureau Enquête Accident pour la sécurité aéronautique d'état (BEAé) sur la BA 107 de Vélizy, suivi de la découverte du site de la DGA pour les essais propulseurs/moteurs à Saclay.",
+    "Le nombre de places est limité à 14 : premier arrivé, premier servi ;)"
+   ],
+   "inscription": "formulaire",
+   "attente": true,
+   "titre": "Visite BEAé et DGA Essais Propulseurs",
+   "debut": "2027-03-11",
+   "heure": "13h00",
+   "lieu": "BEAé : BA107 Vélizy-Villacoubay | DGA Essais Propulseurs : Saclay",
+   "ouverture": "2027-01-12",
+   "places": 14,
+   "adherents": true,
+   "panneau": "Visite BEAé et DGA EP",
+   "id": "visite-beae-et-dga-essais-prop-2rcv"
+  }
+ ],
  "passes": [
   {
    "id": "raaf",
