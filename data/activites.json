@@ -42,7 +42,7 @@
     {
      "id": "pgobcz",
      "q": "Souhaites-tu participer au covoiturage ?",
-     "t": "cases",
+     "t": "choix",
      "choix": [
       "Oui, je veux m'inscrire",
       "Non, je viendrai par mes propres moyens"
