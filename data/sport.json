@@ -17,10 +17,6 @@
      "À préciser"
     ],
     [
-     "Départ",
-     "Les Mureaux ou Saint-Cyr"
-    ],
-    [
      "Avec",
      "Aéroclub du Val de Seine et Aéroclub des Alcyons"
     ]
@@ -137,7 +133,8 @@
      ]
     }
    ],
-   "type": "vol"
+   "type": "vol",
+   "inscription": ""
   },
   {
    "id": "simulateur",
@@ -261,7 +258,8 @@
      "Pour les étudiants de 2ᵉ année"
     ]
    ],
-   "inscription": "formulaire"
+   "inscription": "formulaire",
+   "type": "stage"
   }
  ],
  "aVenir": [
