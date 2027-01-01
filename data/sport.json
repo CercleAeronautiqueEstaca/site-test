@@ -47,16 +47,17 @@
     ]
    },
    "places": 2,
-   "sansSeance": [
-    "2026-12-31"
-   ],
-   "lieu": "Labo N103",
+   "sansSeance": [],
+   "lieu": "Labo N103 (voir image jointe)",
    "photos": [
     {
      "image": "img/sp/simu"
     },
     {
      "image": "img/sp/simu2"
+    },
+    {
+     "image": "img/ajouts/plan_simulateur_verin-mydjmm8je09"
     }
    ],
    "adherents": true
