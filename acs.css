@@ -16,4 +16,4 @@ body.acs .scene::before{height:150px;background:linear-gradient(rgba(3,4,7,.94) 
 @media(max-aspect-ratio:1/1){.titre{left:0;width:46%;font-size:min(14vw,7rem)}.titre.droite{right:0}}
 @media(max-height:500px) and (orientation:landscape){.scene{--l:max(100vw,1.4824*var(--ecran));--o:calc((max(var(--ecran),300px) - var(--h))*.15)}}
 /* téléphone : la phrase tient dans le ciel, sous les titres ; le bas est assombri pour le lien */
-@media(max-width:800px) and (min-height:501px){.accroche{top:calc(var(--o) + var(--h)*.248 + 9vw);text-shadow:0 1px 10px rgba(0,0,0,.75)}body.acs .scene::after{content:'';position:absolute;z-index:1;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgba(3,4,7,.9) 70%);pointer-events:none}}
+@media(max-width:800px) and (min-height:501px){.accroche{top:calc(var(--o) + var(--h)*.248 + 9vw);text-shadow:0 1px 10px rgba(0,0,0,.75)}body.acs .scene::after{content:'';position:absolute;z-index:1;left:0;right:0;bottom:0;height:calc(150px + var(--bas));background:linear-gradient(transparent,rgba(3,4,7,.92) 60%);pointer-events:none}}

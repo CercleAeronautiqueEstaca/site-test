@@ -62,19 +62,28 @@ const Site=(()=>{const lus={},lis=f=>lus[f]||=fetch(`data/${f}.json`).then(r=>{i
  matchMedia('(max-width:800px)').addEventListener('change',e=>{if(!e.matches&&menu.open)menu.close();});
 
  // barre du bas, sur téléphone tenu debout : les pages à portée de pouce. Au-delà de cinq, la dernière case ouvre le menu complet
- const DESSINS={accueil:'M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5',evenements:'M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8M8 14.5h3',sport:'M12 2.8c.9 0 1.4 1.2 1.4 2.6v3.7l7.6 4.6v2l-7.6-2.3v4.1l2.1 1.6v1.5L12 19.7l-3.5.9v-1.5l2.1-1.6v-4.1L3 15.7v-2l7.6-4.6V5.4c0-1.4.5-2.6 1.4-2.6z',projets:'M12 3.5 20 8v8l-8 4.5L4 16V8zM4 8l8 4.5L20 8M12 12.5v8',contact:'M3.5 6h17v12.5h-17zM3.5 7l8.5 6.5L20.5 7',menu:'M4 7h16M4 12h16M4 17h16',autre:'M6 3.5h8l4 4V20.5H6zM14 3.5v4h4M9 12h6M9 16h6'};
+ // pictogrammes dessinés pour le CAE, 28 × 28 : .c est le corps (au trait, puis plein sur la page ouverte), .d les détails
+ const c=(d,t='')=>`<path class="c" d="${d}"${t}/>`,d=(x,t='')=>`<path class="d" d="${x}"${t}/>`,PALE='M12.7 12.1C10.9 8.7 11 4.6 13.4 2.5c.9-.6 2.1-.1 2.5 1 .9 2.8.4 5.9-.7 8.5z';
+ const DESSINS={
+  accueil:'<path d="M14 5.6V2.6M6.6 24.6h14.8"/>'+c('M11 14.8h6l1.3 9.8H9.7z')+c('M7.7 5.7h12.6a.9.9 0 0 1 .9 1.1l-1.7 6.9a1.5 1.5 0 0 1-1.5 1.1H10a1.5 1.5 0 0 1-1.5-1.1L6.8 6.8a.9.9 0 0 1 .9-1.1z')+d('M8 9.3h12M12 9.3l.5 5M16 9.3l-.5 5M14 18.6v2.6'),
+  evenements:`<g transform="rotate(-10 14 14)">${c('M5.4 7h11.3a1.6 1.6 0 0 0 3.2 0h2.7A2.4 2.4 0 0 1 25 9.4v9.2a2.4 2.4 0 0 1-2.4 2.4h-2.7a1.6 1.6 0 0 0-3.2 0H5.4A2.4 2.4 0 0 1 3 18.6V9.4A2.4 2.4 0 0 1 5.4 7z')+d('M18.3 11v.9M18.3 13.6v.9M18.3 16.2v.9M7 12h7.2M7 16h4.4')}</g>`,
+  sport:`<g transform="rotate(42 14 14)">${c('M14 2.3c1.1 1.4 1.7 3.6 1.8 6.2l.1 2.1 9.3 7v2.5l-9-1.6-.3 3 2.8 2.1v1.6L14 24.1l-4.7 1.1v-1.6l2.8-2.1-.3-3-9 1.6v-2.5l9.3-7 .1-2.1c.1-2.6.7-4.8 1.8-6.2z')+d('M14 7.4v3.2')}</g>`,
+  projets:`<g transform="translate(0 1)">${c(PALE)+c(PALE,' transform="rotate(120 14 14)"')+c(PALE,' transform="rotate(240 14 14)"')}<circle class="m" cx="14" cy="14" r="2.7"/></g>`,
+  contact:c('M5.6 6.2h16.8A2.6 2.6 0 0 1 25 8.8v10.4a2.6 2.6 0 0 1-2.6 2.6H5.6A2.6 2.6 0 0 1 3 19.2V8.8a2.6 2.6 0 0 1 2.6-2.6z')+d('M4 8.1l8.3 6.3a2.8 2.8 0 0 0 3.4 0L24 8.1M8.3 17.6l-1 1.6M11.5 17.6l-1 1.6'),
+  menu:d('M5 8.5h18M5 14h18M5 19.5h11'),
+  autre:c('M7.5 3.8h8.6l5.4 5.4v12.6a2.4 2.4 0 0 1-2.4 2.4H8.9a2.4 2.4 0 0 1-2.4-2.4V4.8a1 1 0 0 1 1-1z')+d('M10.5 13.5h7M10.5 17.7h4.6')};
  const bas=cree('div','barre-bas'),cases=cree('ul'),volet=cree('ul','projets-bas');bas.setAttribute('role','navigation');bas.setAttribute('aria-label','Pages du site');volet.id='projets-bas';volet.hidden=true;bas.append(volet,cases);document.body.append(bas);
  let surProjet=!!document.querySelector('.scene');
  const deplie=o=>{volet.hidden=!o;cases.querySelector('[aria-controls]')?.setAttribute('aria-expanded',o);};
  function enBas(l){const trop=l.length>5,deja=!volet.hidden;
-   cases.replaceChildren(...[...(trop?l.slice(0,4):l),...(trop?[{nom:'Menu',menu:true}]:[])].map(x=>{const i=cree('li'),bouton=x.projets||x.menu,c=bouton?cree('button'):Site.lien('',x.lien);
-     const d=x.menu?'menu':x.projets?'projets':{'index.html':'accueil','evenements.html':'evenements','sport.html':'sport','contact.html':'contact'}[x.lien]||'autre';
-     c.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DESSINS[d]}"/></svg>`;c.append(cree('span','',x.nom));
-     if(bouton)c.type='button';if(x.menu)c.onclick=()=>menu.showModal();
-     if(x.projets){c.setAttribute('aria-controls','projets-bas');c.setAttribute('aria-expanded','false');c.onclick=()=>deplie(volet.hidden);if(surProjet)c.classList.add('ici');}
-     if(x.lien===Site.ici)c.setAttribute('aria-current','page');i.append(c);return i;}));deplie(deja);}
+   cases.replaceChildren(...[...(trop?l.slice(0,4):l),...(trop?[{nom:'Menu',menu:true}]:[])].map(x=>{const i=cree('li'),bouton=x.projets||x.menu,e=bouton?cree('button'):Site.lien('',x.lien);
+     const k=x.menu?'menu':x.projets?'projets':{'index.html':'accueil','evenements.html':'evenements','sport.html':'sport','contact.html':'contact'}[x.lien]||'autre';
+     e.innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true">${DESSINS[k]}</svg>`;e.append(cree('span','',x.nom));
+     if(bouton)e.type='button';if(x.menu)e.onclick=()=>menu.showModal();
+     if(x.projets){e.setAttribute('aria-controls','projets-bas');e.setAttribute('aria-expanded','false');e.onclick=()=>deplie(volet.hidden);if(surProjet)e.classList.add('ici');}
+     if(x.lien===Site.ici)e.setAttribute('aria-current','page');i.append(e);return i;}));deplie(deja);}
  enBas([...liste.children].map(i=>i.querySelector('a')).map(a=>a===liste.querySelector('a[href$="#projets"]')?{nom:a.textContent,projets:true}:{nom:a.textContent,lien:a.getAttribute('href')}));
- Site.lis('projets').then(({projets})=>{volet.append(...Site.montres(projets).filter(p=>p.page).map(p=>{const i=cree('li'),a=Site.lien(p.nom,p.page);if(Site.ici===p.page)a.setAttribute('aria-current','page');i.append(a);return i;}));}).catch(()=>{});
+ Site.lis('projets').then(({projets})=>{volet.append(...Site.montres(projets).filter(p=>p.page).map(p=>{const i=cree('li'),a=Site.lien('',p.page);if(p.ecusson){const m=cree('img');m.src=p.ecusson;m.alt='';m.loading='lazy';a.append(m);}else a.append(cree('i'));a.append(cree('span','',p.nom));if(Site.ici===p.page)a.setAttribute('aria-current','page');i.append(a);return i;}));}).catch(()=>{});
  document.addEventListener('pointerdown',e=>{if(!bas.contains(e.target))deplie(false);});bas.addEventListener('keydown',e=>{if(e.key==='Escape'&&!volet.hidden){deplie(false);cases.querySelector('[aria-controls]').focus();}});
  volet.addEventListener('click',()=>deplie(false));
 

@@ -7,7 +7,7 @@ body.acs{--nuit:#070a10;--texte:#f4f1ea;--doux:#b4b9c2;--trait:rgba(255,170,90,.
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 a,button,summary,label,select{touch-action:manipulation}
-:root{--bas:0px;--haut-ecran:100vh;--ecran:calc(var(--haut-ecran) - var(--bas))}@supports(height:1svh){:root{--haut-ecran:100svh}}
+:root{--bas:0px;--haut-ecran:100vh;--ecran:var(--haut-ecran)}@supports(height:1svh){:root{--haut-ecran:100svh}}
 body{background:var(--nuit);color:var(--texte);font-family:Poppins,system-ui,sans-serif;line-height:1.65;overflow-x:hidden}
 h2,h3{font-weight:600;line-height:1.2}
 a{color:inherit}
@@ -160,27 +160,41 @@ html:not(.cae-admin) [data-masque]{display:none!important}
 /* barre du bas : téléphone tenu debout. --bas est la hauteur qu'elle prend, retirée aux premiers écrans */
 .barre-bas,.accroche,.descendre{display:none}
 @media(max-width:800px) and (min-height:501px){
-  .js{--bas:60px}.cae-admin{--bas:0px}
-  html.js{scroll-padding:18px 0 78px}.js body{padding-bottom:var(--bas)}
+  .js{--bas:80px}.cae-admin{--bas:0px}
+  html.js{scroll-padding:18px 0 96px}.js .acces{padding-bottom:calc(20px + var(--bas))}.js body:not(:has(.acces)){padding-bottom:var(--bas)}
   .js:not(.cae-admin) nav .ouvre-menu,.js:not(.cae-admin) .haut-mobile{display:none}
-  .js:not(.cae-admin) .barre-bas{display:block;position:fixed;z-index:45;left:0;right:0;bottom:0;background:var(--nuit);color:var(--texte);border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom);font-family:Poppins,system-ui,sans-serif}
-  .barre-bas ul{list-style:none}.barre-bas>ul:last-child{display:flex;justify-content:space-around;max-width:560px;margin:0 auto}.barre-bas>ul:last-child li{flex:1 1 auto;min-width:0}
-  .barre-bas>ul:last-child :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:59px;padding:0;border:0;background:none;color:inherit;text-decoration:none;font:500 min(12px,3.3vw)/1.2 Poppins,sans-serif;letter-spacing:-.01em;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .barre-bas span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .barre-bas svg{width:46px;height:27px;padding:2.5px 0;border-radius:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;transition:background .15s}
-  .barre-bas :is([aria-current],.ici,[aria-expanded=true]){font-weight:600}.barre-bas :is([aria-current],.ici,[aria-expanded=true]) svg{background:var(--actif);color:var(--sur-actif)}
-  .barre-bas :is(a,button):active svg{opacity:.6}.barre-bas :focus-visible{outline-offset:-3px}
-  .projets-bas:not([hidden]){position:absolute;right:10px;bottom:calc(100% + 10px);display:block;min-width:min(260px,calc(100vw - 20px));padding:8px;border-radius:12px;background:var(--actif);color:var(--sur-actif);box-shadow:0 14px 40px -8px rgba(5,16,36,.55);animation:menu .15s ease-out}
-  .projets-bas a{display:flex;align-items:center;min-height:50px;padding:0 16px;border-radius:7px;text-decoration:none;font-weight:600}.projets-bas a[aria-current]{text-decoration:underline;text-underline-offset:5px}.projets-bas :focus-visible{outline-color:currentColor}
+  /* verre dépoli, aux couleurs de la page */
+  .js:not(.cae-admin) .barre-bas{display:block;position:fixed;z-index:45;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;color:var(--texte);font-family:Poppins,system-ui,sans-serif}
+  .barre-bas ul{list-style:none}
+  .barre-bas>ul{background:var(--nuit);background:color-mix(in srgb,var(--nuit) 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--texte) 13%,transparent),0 1px 2px rgba(5,14,32,.14),0 14px 34px -10px rgba(5,14,32,.42)}
+  .barre-bas>ul:last-child{view-transition-name:barre-bas;display:flex;gap:2px;padding:5px;border-radius:23px}.barre-bas>ul:last-child li{flex:1 1 auto;min-width:0}
+  .barre-bas>ul:last-child :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:54px;padding:0 3px;border:0;border-radius:18px;background:none;color:inherit;text-decoration:none;font:500 min(12px,3.2vw)/1.2 Poppins,sans-serif;letter-spacing:-.01em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .28s cubic-bezier(.2,1.5,.4,1),background .2s}
+  .barre-bas>ul:last-child :is(a,button):active{transform:scale(.93);transition-duration:.08s,.2s}
+  .barre-bas>ul:last-child span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .barre-bas svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}.barre-bas .m{fill:var(--nuit)}
+  .barre-bas [aria-expanded=true]{background:color-mix(in srgb,var(--texte) 11%,transparent)!important}
+  /* page ouverte : la case s'allume et le pictogramme se remplit */
+  .barre-bas>ul:last-child :is([aria-current],.ici){background:var(--actif)!important;color:var(--sur-actif);font-weight:600;view-transition-name:case-ouverte}
+  .barre-bas :is([aria-current],.ici) .c{fill:currentColor}.barre-bas :is([aria-current],.ici) .d{stroke:var(--actif)}.barre-bas :is([aria-current],.ici) .m{fill:currentColor;stroke:var(--actif)}
+  .barre-bas :focus-visible{outline-offset:-3px}
+  .projets-bas:not([hidden]){position:absolute;left:0;right:0;bottom:calc(100% + 9px);display:block;padding:7px;border-radius:23px;transform-origin:70% 100%;animation:volet .26s cubic-bezier(.2,1.1,.4,1)}@keyframes volet{from{opacity:0;transform:translateY(12px) scale(.96)}}
+  .projets-bas{--nuit-v:94%}.barre-bas>.projets-bas{background:color-mix(in srgb,var(--nuit) var(--nuit-v),transparent)}
+  .projets-bas a{display:flex;align-items:center;gap:14px;min-height:62px;padding:6px 18px 6px 10px;border-radius:17px;text-decoration:none;font-weight:600;font-size:1.02rem;-webkit-tap-highlight-color:transparent}
+  .projets-bas :is(img,i){flex:none;width:48px;height:48px;object-fit:contain}.projets-bas i{border-radius:50%;background:color-mix(in srgb,var(--texte) 16%,transparent)}
+  .projets-bas a::after{content:'';flex:none;width:8px;height:8px;margin-left:auto;border:solid currentColor;border-width:1.8px 1.8px 0 0;transform:rotate(45deg);opacity:.55}
+  .projets-bas a:active,.projets-bas a[aria-current]{background:color-mix(in srgb,var(--texte) 10%,transparent)}.projets-bas a[aria-current]::after{width:9px;height:9px;border:0;border-radius:50%;background:currentColor;opacity:1}
   /* pages projets : une phrase sous le titre, et de quoi descendre */
   .accroche{display:block;position:absolute;z-index:2;left:24px;right:24px;top:calc(clamp(84px,12vh,130px) + 23vw);text-align:center;text-wrap:balance;font-weight:500;font-size:1.05rem;line-height:1.45;pointer-events:none}
-  .descendre{display:flex;flex-direction:column;align-items:center;position:absolute;z-index:2;left:50%;bottom:10px;transform:translateX(-50%);padding:10px 20px 8px;text-decoration:none;font-weight:600;white-space:nowrap}
+  .descendre{display:flex;flex-direction:column;align-items:center;position:absolute;z-index:2;left:50%;bottom:calc(var(--bas) + 8px);transform:translateX(-50%);padding:10px 20px 8px;text-decoration:none;font-weight:600;white-space:nowrap}
   .descendre::after{content:'';width:10px;height:10px;margin-top:4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .scene #vue{bottom:var(--bas)}
   .fond .accroche{position:static;margin-top:16px;padding:0 24px}   /* page créée en mode admin : la phrase suit le titre, même sur deux lignes */
   #message{padding-top:120px}
   @media(max-height:640px){.accroche{font-size:.92rem;left:16px;right:16px;line-height:1.35}}
 }
-@media(prefers-reduced-motion:reduce){.projets-bas:not([hidden]){animation:none}}
+/* d'une page à l'autre, la case allumée glisse jusqu'à sa nouvelle place */
+@media(max-width:800px) and (min-height:501px) and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(case-ouverte){animation-duration:.34s;animation-timing-function:cubic-bezier(.3,1.25,.5,1)}::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}}
+@media(prefers-reduced-motion:reduce){.projets-bas:not([hidden]){animation:none}.barre-bas :is(a,button){transition:none!important}}
 /* ===== Téléphone : rien sous 14 px, et des liens de 48 px ===== */
 @media(max-width:800px){
   figcaption,footer .credit,.acces{font-size:.9rem}.autres span{font-size:.92rem}
