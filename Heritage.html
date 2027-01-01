@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>if(sessionStorage.getItem('cae-cle'))document.write('<script src="admin/apercu.js"><\/script>')</script>
 <meta charset="UTF-8"><meta name="robots" content="noindex, nofollow, noimageindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c3e74"><meta name="format-detection" content="telephone=no,date=no,address=no">
@@ -77,6 +78,7 @@
   <div class="appel"><div><h2 data-m="m75">Une question sur l’aéroplane ?</h2><p data-m="m76">Héritage 1876 est un projet du Cercle Aéronautique de l’ESTACA.</p><a data-m="m77" class="bouton" href="contact.html?sujet=heritage">Écrire à l’équipe Héritage</a></div><img data-m="m78" src="img/accueil/plan-heritage.webp?v=3374a39f" width="1156" height="638" alt="" loading="lazy"></div>
   <div class="cartouche" data-collection="pied.cases"><noscript><p>ESTACA Campus, 12 avenue Paul Delouvrier, 78180 Montigny-le-Bretonneux. <a href="mailto:cercleaero@estaca.eu">cercleaero@estaca.eu</a></p></noscript></div>
 </footer>
+<div class="acces"><button type="button" id="acces-admin">Administration</button></div>
 
 <script src="mobile.js?v=82c2492e"></script>
 <script src="projet.js?v=d04144ad"></script>
@@ -307,5 +309,6 @@ rendu.setAnimationLoop(t=>{if(!visible)return;regle(t);
 window.__maquette={cam,avion,rendu,scene,THREE};
 }catch(e){console.error(e);message.textContent="Le modèle 3D ne peut pas s'afficher sur cet appareil. L'histoire du projet est juste en dessous.";}
 </script>
+<script src="admin/bouton.js"></script>
 </body>
 </html>
