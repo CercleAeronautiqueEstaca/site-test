@@ -257,11 +257,13 @@ function verifie(preuve){return avecVerrou(()=>{const c=CacheService.getScriptCa
 const ROLES=['responsable','pole','projet'],DUREE=30;   // un appareil reste connecté 30 jours
 const equipe=()=>JSON.parse(props().getProperty('EQUIPE')||'[]'),sessions=()=>JSON.parse(props().getProperty('SESSIONS')||'[]').filter(x=>x.fin>Date.now());
 function qui(cle){if(!cle)return null;const e=sha(String(cle));if(EMPREINTE&&e===EMPREINTE)return{nom:'Responsable',role:'responsable',secours:true};const s=sessions().find(x=>x.e===e);return s&&equipe().find(x=>x.mail===s.mail)||null;}
+// le code et la bienvenue : envoyés par Google si le réglage est coché, sinon, ou si Google refuse, par la file de Power Automate
+function presse(m){if(props().getProperty('CODES_DIRECTS'))try{return MailApp.sendEmail(m);}catch(e){console.error(e);}poste(m);}
 // la réponse est la même que l'adresse soit connue ou non : on ne peut pas s'en servir pour deviner qui est dans l'équipe
 function envoieCode(d){const mail=String(d.mail||'').trim().toLowerCase().slice(0,120),c=CacheService.getScriptCache(),m=equipe().find(x=>x.mail===mail),q='n:'+sha(mail),n=+(c.get(q)||0);if(!m||n>=5)return{};
   c.put(q,String(n+1),3600);const code=String(parseInt(sha(Utilities.getUuid()+Utilities.getUuid()).slice(0,12),16)%1e6).padStart(6,'0');c.put('c:'+sha(mail),JSON.stringify({e:sha(mail+code),n:0}),1800);
   const t={to:mail,replyTo:CONTACT,name:'Site du CAE',subject:'Votre code : '+code,body:`Votre code pour modifier le site du CAE : ${code}\n\nIl est valable 30 minutes. Vous n’avez rien demandé ? Ignorez cet e-mail.`,htmlBody:page(TEINTES.contact,'Valable 30 minutes','','',`${titreDe('Votre code',TEINTES.contact)}<p style="margin:0 0 20px;font-size:40px;line-height:48px;font-weight:bold;letter-spacing:8px">${code}</p><p style="margin:0">Il est valable 30 minutes, pour modifier le site du CAE. Vous n’avez rien demandé ? Ignorez cet e-mail.</p>`,'Envoyé par le site du CAE.')};
-  if(props().getProperty('CODES_DIRECTS'))MailApp.sendEmail(t);else poste(t);return{};}
+  presse(t);return{};}
 function ouvre(d){return avecVerrou(()=>{const mail=String(d.mail||'').trim().toLowerCase(),c=CacheService.getScriptCache(),k='c:'+sha(mail),x=JSON.parse(c.get(k)||'null'),non=()=>refus(401,'Code incorrect ou trop ancien.');if(!x)throw non();
   if(x.e!==sha(mail+String(d.code||'').replace(/\D/g,''))){x.n++;if(x.n>=5)c.remove(k);else c.put(k,JSON.stringify(x),1800);throw non();}
   c.remove(k);const cle=(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,''),S=sessions();S.push({e:sha(cle),mail,fin:Date.now()+DUREE*864e5});props().setProperty('SESSIONS',JSON.stringify(S.slice(-40)));return{cle,...moi(qui(cle))};});}
@@ -315,7 +317,7 @@ function administre(d){const a=d.action.slice(6);
   const m=qui(d.cle);if(!m)throw refus(401,'Session terminée. Entrez de nouveau.');const chef=()=>{if(m.role!=='responsable')throw refus(403,'Réservé aux responsables.');};
   if(a==='moi')return{...moi(m),version:VERSION};
   if(a==='sortir'){const e=sha(String(d.cle));props().setProperty('SESSIONS',JSON.stringify(sessions().filter(s=>s.e!==e)));return{};}
-  if(a==='equipe'){chef();let prevenus=0;if(d.liste){const avant=equipe().map(x=>x.mail);for(const x of regleEquipe(d.liste))if(!avant.includes(x.mail))try{poste(accueille(x));prevenus++;}catch(e){console.error(e);}}if('directs' in d)d.directs?props().setProperty('CODES_DIRECTS','1'):props().deleteProperty('CODES_DIRECTS');return{liste:equipe(),prevenus,directs:!!props().getProperty('CODES_DIRECTS')};}
+  if(a==='equipe'){chef();let prevenus=0;if(d.liste){const avant=equipe().map(x=>x.mail);for(const x of regleEquipe(d.liste))if(!avant.includes(x.mail))try{presse(accueille(x));prevenus++;}catch(e){console.error(e);}}if('directs' in d)d.directs?props().setProperty('CODES_DIRECTS','1'):props().deleteProperty('CODES_DIRECTS');return{liste:equipe(),prevenus,directs:!!props().getProperty('CODES_DIRECTS')};}
   // pour recopier le script depuis n'importe quel ordinateur : ce que le mode admin doit y remettre
   if(a==='etiquettes'){chef();return{empreinte:EMPREINTE,coffre:coffre(),cible:CIBLE};}
   if(a==='motdepasse'){chef();verifie(d.preuve);const x=d.acces||{},t=Math.floor(x.tours);
