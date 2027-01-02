@@ -273,7 +273,8 @@ const octetsDe=t=>Utilities.base64Decode(String(t).replace(/\s/g,'')),sha8=b=>Ut
 function gh(chemin,corps,methode){const cle=props().getProperty('CLE_GITHUB');if(!cle)throw refus(503,'La clé GitHub n’est pas encore rangée dans le script Google.');
   const r=UrlFetchApp.fetch('https://api.github.com/repos/'+DEPOT+'/'+chemin,{method:methode||(corps?'post':'get'),headers:{Authorization:'Bearer '+cle.trim(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},contentType:'application/json',...(corps?{payload:JSON.stringify(corps)}:{}),muteHttpExceptions:true}),n=r.getResponseCode();
   const fin=(r.getAllHeaders?r.getAllHeaders():{})['github-authentication-token-expiration'];if(fin&&props().getProperty('CLE_FIN')!==String(fin).slice(0,10))props().setProperty('CLE_FIN',String(fin).slice(0,10));
-  if(n<300)return JSON.parse(r.getContentText());console.error(n,chemin,r.getContentText().slice(0,300));
+  if(n<300){if(!fin&&props().getProperty('CLE_FIN'))props().deleteProperty('CLE_FIN');return JSON.parse(r.getContentText());}   // clé sans date de fin : plus de rappel
+  console.error(n,chemin,r.getContentText().slice(0,300));
   if([401,403,404].includes(n))throw refus(502,'GitHub refuse la clé. Elle a peut-être expiré : il faut en créer une autre. Vos changements restent dans le brouillon.');
   if(n===409||n===422)throw refus(409,'Quelqu’un a publié entre-temps.');throw refus(502,'GitHub ne répond pas. Vos changements restent dans le brouillon.');}
 const arbre=s=>{const t=gh('git/trees/'+s+'?recursive=1');if(t.truncated)throw refus(502,'Le site est trop gros pour être lu d’un coup.');return Object.fromEntries(t.tree.filter(x=>x.type==='blob').map(x=>[x.path,x.sha]));};
