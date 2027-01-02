@@ -1,6 +1,6 @@
 // Page Événements : les activités de data/activites.json, sauf celles du pôle Sport.
 Promise.all([lisActivites(),typesPrets,
-  fetch('data/sport.json').then(r=>r.json()).then(({activites})=>{const a=activites.find(x=>x.id==='simulateur'&&!x.masque&&x.inscription==='formulaire'),j=a?joursOuverts(a):[];return j.length?{titre:a.titre,debut:j[0]}:null;}).catch(()=>null)]).then(([L,,simu])=>{
+  fetch('data/sport.json',{cache:'no-cache'}).then(r=>r.json()).then(({activites})=>{const a=activites.find(x=>x.id==='simulateur'&&!x.masque&&x.inscription==='formulaire'),j=a?joursOuverts(a):[];return j.length?{titre:a.titre,debut:j[0]}:null;}).catch(()=>null)]).then(([L,,simu])=>{
   // une fois la date passée, un événement quitte « À venir » tout seul et rejoint « Déjà passés », même si personne ne l'a déplacé en mode admin
   L=L.filter(([e])=>!surSport(e));const reste=aVenirDe(L),finis=passeesDe(L);
   tableau(reste,finis,simu);prochains(reste);if(simu)simulateur(simu);carnet(finis);

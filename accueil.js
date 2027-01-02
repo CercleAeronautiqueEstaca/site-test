@@ -1,5 +1,5 @@
 // Accueil : récit, choix du projet, réservation du simulateur, actus.
-const charge=f=>fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw r.status;return r.json();});
+const charge=f=>fetch(`data/${f}.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json();});
 
 // ---------- Prochaines dates : toutes les activités à venir, et la prochaine séance de simulateur ----------
 Promise.all([lisActivites(),charge('sport').catch(()=>({})),typesPrets]).then(([L,{activites=[]}])=>{

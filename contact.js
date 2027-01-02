@@ -7,7 +7,7 @@
  const invite=(t='Choisir un destinataire')=>{plie.hidden=false;plie.classList.add('invite');plie.replaceChildren(el('b','',t),el('span','','Événement, sport, projet, partenariat…'));};
  plie.onclick=()=>ouvre(!zone.classList.contains('ouverte'));zone.addEventListener('click',e=>{if(e.target.matches('input')&&e.detail&&zone.classList.contains('ouverte'))setTimeout(()=>{ouvre(false);plie.focus({preventScroll:true});},140);});
  const dit=(t,mal)=>{retour.textContent=t;retour.classList.toggle('mal',!!mal);};
- const lis=f=>fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw r.status;return r.json();});
+ const lis=f=>fetch(`data/${f}.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json();});
  function choisir(s){choisi=s;plie.hidden=false;plie.classList.remove('invite','manque');plie.replaceChildren(vignette(s),el('b','',s.nom),el('span','',s.court||''));$('.adresse b',lettre).textContent=s.nom;const i=$('.timbre img',lettre);i.src=s.ecusson||'img/accueil/logo-4.webp';
    for(const b of lettre.querySelectorAll('[data-demande]')){const oui=b.dataset.demande===s.demande;b.hidden=!oui;const c=$('input,select',b);c.disabled=!oui;c.required=oui&&c.matches('select');}
    lettre.classList.remove('postee');dit('');}

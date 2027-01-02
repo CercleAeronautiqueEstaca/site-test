@@ -13,7 +13,8 @@ const aRelire=new URLSearchParams(location.search).get('relire');
 const visibles=l=>(l||[]).map((x,i)=>[x,i]).filter(([x])=>!x.masque||(aRelire&&x.id===aRelire));
 // Toutes les activités datées, avec leur rang : une seule liste, data/activites.json. Le type décide de la page.
 const SPORT=['vol','stage','formation'],surSport=e=>SPORT.includes(e.type),pageDe=e=>surSport(e)?'sport.html':'evenements.html';
-const lisActivites=()=>fetch('data/activites.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).then(d=>visibles(d.activites).map(([e,n])=>[surSport(e)?{...e,mot:'Activité'}:e,n]));
+// no-cache : le navigateur demande à chaque page si la liste a changé, sinon une mise à jour peut mettre dix minutes à se voir
+const lisActivites=()=>fetch('data/activites.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json();}).then(d=>visibles(d.activites).map(([e,n])=>[surSport(e)?{...e,mot:'Activité'}:e,n]));
 // à venir : la plus proche d'abord, les dates à préciser à la fin. Passées : la plus récente d'abord, sans celles qui ont été annulées
 const aVenirDe=L=>L.filter(([e])=>!estPasse(e)).sort(([a],[b])=>(a.debut||'9').localeCompare(b.debut||'9')),passeesDe=L=>L.filter(([e])=>estPasse(e)&&e.etat!=='annule').sort(([a],[b])=>b.debut.localeCompare(a.debut));
 // résumé d'un texte : son premier paragraphe, sans une fin laissée en suspens (« Au programme : »)
@@ -32,7 +33,7 @@ function joursOuverts(e){const r=[],d=new Date();d.setHours(12,0,0,0);
 let TYPES={conference:['Conférence','Conférences'],visite:['Visite','Visites'],voyage:['Voyage','Voyages'],soiree:['Soirée','Soirées'],vol:['Journée vol','Journées vol'],stage:['Stage','Stages'],formation:['Formation','Formations']};
 
 // Réglages du site (data/reglages.json) : service d'inscription, types d'événements, phrases modifiables en mode admin
-const reglages=fetch('data/reglages.json').then(r=>r.json());
+const reglages=fetch('data/reglages.json',{cache:'no-cache'}).then(r=>r.json());
 const typesPrets=reglages.then(r=>{if(r.types?.length)TYPES={...Object.fromEntries(r.types.map(t=>[t.id,[t.nom,t.pluriel||t.nom]])),vol:TYPES.vol,stage:TYPES.stage,formation:TYPES.formation};}).catch(()=>{});
 const typeDe=e=>TYPES[e.type]||['Événement','Événements'];
 // une phrase du site : le texte d'origine, remplacé par celui des réglages s'il y en a un

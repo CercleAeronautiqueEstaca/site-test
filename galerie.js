@@ -1,6 +1,6 @@
 // Galerie : rassemble les photos déjà présentes sur le site, sans rien recopier. Ajouter une photo à un album ou à un projet suffit, elle arrive ici toute seule.
 // Sources : activités passées (data/activites.json), rubriques du pôle Sport (data/sport.json), actus (data/actus.json), images de la partie « Avancées » des pages projet. Elle ne se modifie jamais directement.
-const lisJson=f=>fetch('data/'+f+'.json').then(r=>{if(!r.ok)throw r.status;return r.json();});
+const lisJson=f=>fetch('data/'+f+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json();});
 const THEMES=[['','Tout'],['evenements','Événements'],['sport','Sport'],['projets','Projets']],anScolaire=d=>{const j=jour(d.length<8?d+'-01':d);return j.getFullYear()-(j.getMonth()<8?1:0);};
 Promise.all([lisActivites(),lisJson('sport'),lisJson('actus').catch(()=>({})),lisJson('projets').catch(()=>({})),fetch('img/proportions.json').then(r=>r.json()).catch(()=>({})),typesPrets]).then(async([L,sp,{actus=[]},pr,prop])=>{
   const albums=[],projets=visibles(pr.projets).map(([p])=>p),nomDe=id=>projets.find(p=>p.id===id);
@@ -10,7 +10,7 @@ Promise.all([lisActivites(),lisJson('sport'),lisJson('actus').catch(()=>({})),li
   // une actu sur une activité rejoint son thème ; une actu du CAE se range avec les événements
   const act=new Map(L.map(([e])=>[e.id,e]));for(const [e,n] of visibles(actus)){const p=e.projet&&nomDe(e.projet);if(e.projet&&!p)continue;met([{...e,rang:n,photos:[...new Set([e.couverture,...(e.photos||[]).map(f=>f.image)].filter(Boolean))].map(image=>({image}))}],p?'projets':act.get(e.activite)&&surSport(act.get(e.activite))?'sport':'evenements','img/ajouts/','actus.actus',()=>p?p.nom:'Actu');}
   // images des pages projet : la partie « Avancées » et les blocs ajoutés, pas les documents d'histoire
-  await Promise.all(projets.filter(p=>/^[\w-]+\.html$/.test(p.page||'')).map(async p=>{try{const d=new DOMParser().parseFromString(await (await fetch(p.page)).text(),'text/html'),vus=new Set(),photos=[];
+  await Promise.all(projets.filter(p=>/^[\w-]+\.html$/.test(p.page||'')).map(async p=>{try{const d=new DOMParser().parseFromString(await (await fetch(p.page,{cache:'no-cache'})).text(),'text/html'),vus=new Set(),photos=[];
     for(const i of d.querySelectorAll('#avancees img,.blocs img')){const s=i.getAttribute('src')||'';if(!/^img\//.test(s)||/\.svg/.test(s)||i.closest('[data-masque]')||vus.has(s))continue;vus.add(s);photos.push({src:s,petite:(i.getAttribute('srcset')||'').split(' ')[0],alt:i.alt});}
     if(photos.length)albums.push({titre:p.nom,debut:'',theme:'projets',photos,genre:'Projet'});}catch(e){console.error(e);}}));
   const src=(a,f,p='')=>f.src?(p&&f.petite)||f.src:photoDe(a.dossier,f.image,p);

@@ -2,7 +2,7 @@
 // Sur téléphone, le simulateur se réserve dès le haut de la page, sans chercher sa section plus bas.
 function avecReserver(a,l){const r=el('div','rang'),b=el('button','bouton','Réserver');b.type='button';b.setAttribute('aria-label',`Réserver : ${a.titre}`);b.onclick=()=>embarquer({...a,mot:'Activité',debut:'',jours:joursOuverts(a)});r.append(l,b);return r;}
 // Une rubrique liée à un type (« type » dans sa fiche) affiche les dates de ce type, lues dans data/activites.json.
-Promise.all([fetch('data/sport.json').then(r=>{if(!r.ok)throw r.status;return r.json();}),lisActivites()]).then(([{activites},L])=>{
+Promise.all([fetch('data/sport.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json();}),lisActivites()]).then(([{activites},L])=>{
   const annonces=aVenirDe(L),finis=passeesDe(L);
   for(const [a,n] of visibles(activites)){
     const l=el('a','',a.titre);l.href='#'+a.id;l.append(el('span','',a.court));$('.activites').append(a.jourSemaine!==undefined&&a.inscription==='formulaire'&&joursOuverts(a).length?avecReserver(a,l):l);

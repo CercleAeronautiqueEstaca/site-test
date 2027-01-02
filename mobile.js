@@ -19,7 +19,7 @@ function fluide(rendu){
 }
 
 // ---------- Contenus partagés par toutes les pages : menu (data/pages.json), projets, bas de page ----------
-const Site=(()=>{const lus={},lis=f=>lus[f]||=fetch(`data/${f}.json`).then(r=>{if(!r.ok)throw r.status;return r.json();}),cree=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;};
+const Site=(()=>{const lus={},lis=f=>lus[f]||=fetch(`data/${f}.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json();}),cree=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e;};
   const lien=(t,l)=>{const a=cree('a','',t);a.href=l;if(/^http/i.test(l)){a.target='_blank';a.rel='noopener';}return a;},estLien=l=>/^(https?:|mailto:|tel:|#|[\w-]+\.html)/i.test(l||'');
   return{lis,cree,lien,estLien,ici:location.pathname.split('/').pop()||'index.html',montres:l=>(l||[]).filter(x=>!x.masque)};})();
 
