@@ -60,8 +60,9 @@ charge('projets').then(({projets})=>{
 }).catch(e=>console.error(e));
 
 // ---------- Arrivée depuis une autre page (Adhérer, Projets) : on se place au bon endroit, et on y reste pendant que la page se remplit ----------
-if(location.hash.length>1){
-  const vise=document.getElementById(location.hash.slice(1));let suivi=!!vise;const stop=()=>{suivi=false;};
+const vise=location.hash.length>1&&document.getElementById(location.hash.slice(1));
+if(vise){
+  let suivi=true;const stop=()=>{suivi=false;};
   for(const e of ['wheel','touchstart','keydown','pointerdown'])addEventListener(e,stop,{once:true,passive:true});
   // on ne bouge que si la cible s'est déplacée, pour ne jamais lutter contre la personne qui défile
   let avant=null;const place=()=>{const y=Math.round(vise.getBoundingClientRect().top+scrollY);if(suivi&&y!==avant){avant=y;vise.scrollIntoView({behavior:'instant'});}};
